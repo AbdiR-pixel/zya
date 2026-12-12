@@ -1,42 +1,60 @@
 {
   "expo": {
-    "name": "zya",
-    "slug": "zya",
+    "name": "ASH",
+    "slug": "abdirahim",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "zya",
+    "scheme": "revision",
     "userInterfaceStyle": "automatic",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
+      "package": "com.revision.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+        "foregroundImage": "./assets/brand/adaptive-foreground.png",
+        "monochromeImage": "./assets/brand/adaptive-monochrome.png",
+        "backgroundColor": "#E6E2D8"
+      }
     },
-    "web": {
-      "output": "static",
-      "favicon": "./assets/images/favicon.png"
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.revision.app"
     },
     "plugins": [
       "expo-router",
+      "expo-sqlite",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "image": "./assets/brand/splash-ink.png",
+          "imageWidth": 150,
+          "resizeMode": "contain",
+          "backgroundColor": "#E6E2D8",
+          "dark": {
+            "image": "./assets/brand/splash-paper.png",
+            "backgroundColor": "#0E0D0A"
+          }
         }
-      ]
+      ],
+      "expo-font",
+      "expo-video",
+      "expo-sharing",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-status-bar"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
-    }
+      "typedRoutes": false
+    },
+    "icon": "./assets/brand/icon.png",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "f24e4912-a721-4fdd-bf8e-9e91abaad69f"
+      }
+    },
+    "owner": "abdir-pixels"
   }
 }

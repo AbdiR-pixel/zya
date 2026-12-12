@@ -25,8 +25,8 @@ export type StudySessionState = {
  * Toute la logique métier est déléguée aux services : ce hook ne fait que
  * garder la position dans la file et les totaux courants.
  */
-export function useStudySession(params: { subjectId: string; mode: StudyMode; size: number }) {
-  const { subjectId, mode, size } = params;
+export function useStudySession(params: { subjectId: string; mode: StudyMode; size: number; documentId?: string; retryOf?: string }) {
+  const { subjectId, mode, size, documentId, retryOf } = params;
   const [queue, setQueue] = useState<Card[]>([]);
   const [session, setSession] = useState<StudySession | null>(null);
   const [index, setIndex] = useState(0);
@@ -42,7 +42,7 @@ export function useStudySession(params: { subjectId: string; mode: StudyMode; si
     if (started.current) return;
     started.current = true;
     let alive = true;
-    startSession({ subjectId, mode, size })
+    startSession({ subjectId, mode, size, documentId, retryOf })
       .then((value) => {
         if (!alive) return;
         if (!value) {
@@ -63,7 +63,7 @@ export function useStudySession(params: { subjectId: string; mode: StudyMode; si
     return () => {
       alive = false;
     };
-  }, [mode, size, subjectId]);
+  }, [documentId, mode, retryOf, size, subjectId]);
 
   const card = queue[index] ?? null;
 
@@ -103,6 +103,11 @@ export function useStudySession(params: { subjectId: string; mode: StudyMode; si
     setPhase('finished');
   }, [index, queue.length, session]);
 
+  /** Répercute une carte modifiée pendant la session (explication ajoutée). */
+  const replaceCard = useCallback((updated: Card) => {
+    setQueue((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+  }, []);
+
   /** Quitter en cours de route : ce qui a été répondu est déjà enregistré. */
   const abandon = useCallback(async () => {
     if (!session || totals.current.reviewed === 0) return null;
@@ -127,5 +132,6 @@ export function useStudySession(params: { subjectId: string; mode: StudyMode; si
     answer,
     next,
     abandon,
+    replaceCard,
   };
 }

@@ -1,56 +1,101 @@
-# Welcome to your Expo app 👋
+# ASH
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application mobile de révision. Contexte et règles : `CLAUDE.md`, marque : `docs/brand.md`, API : `server/README.md`, licences : `THIRD_PARTY.md`.
+Expo SDK 58 · React Native 0.88 · TypeScript · SQLite. Hors ligne par défaut ; un compte facultatif ajoute l'IA (Claude) et la sauvegarde, via l'API du dossier `server/`.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Avec le compte et l'IA
 
 ```bash
-npm run reset-project
+cd server && npm install && cp .env.example .env   # remplir BETTER_AUTH_SECRET et ANTHROPIC_API_KEY
+npm run dev
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Puis dans `ash-app/.env` : `EXPO_PUBLIC_API_URL=http://<IP du PC>:3000` et `npx expo start --clear`.
 
-### Other setup steps
+## Démarrer
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm install
+npx expo install --fix     # aligne chaque paquet expo-* sur la version exacte du SDK installé
+npx expo-doctor            # vérifie qu'aucune incohérence de version ne subsiste
+npx expo start             # puis « a » pour Android
+```
 
-## Learn more
+`--fix` est l'étape qui compte : les numéros de version posés dans `package.json` sont des
+bases de départ raisonnables, pas des valeurs figées. Expo réécrit chaque paquet `expo-*` sur
+le numéro exact attaché à la version d'`expo` installée — c'est la méthode officielle, plus
+fiable que n'importe quelle liste de versions écrite à la main.
 
-To learn more about developing your project with Expo, look at the following resources:
+### Versions
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Les versions exactes sont dans `package.json` (SDK 58 : `expo` ~58.0.0, `react-native` 0.88.1, `react` 19.3.0, `react-native-reanimated` 4.7.1, `react-native-worklets` 0.13.0). `npx expo-doctor` doit passer sans erreur.
 
-## Join the community
+`react-dom` est épinglé explicitement sur la même version que `react` : sans ça, `npm install`
+résout `react-dom` sur sa toute dernière version, qui peut exiger un `react` plus récent que
+celui qu'Expo attend, et l'installation échoue en `ERESOLVE`. Si ça se reproduit après une
+mise à jour, aligner les deux versions résout le conflit.
 
-Join our community of developers creating universal apps.
+`expo-constants` et `expo-linking` sont listés en dépendance directe : ce sont des pairs
+requis par `expo-router`, `expo-doctor` les signale sinon comme manquants.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+`app.json` ne contient plus `newArchEnabled`, `splash` (top-level) ni `android.edgeToEdgeEnabled` :
+ces trois clés ont disparu du schéma de configuration depuis SDK 55 (New Architecture devenue
+la seule architecture, edge-to-edge obligatoire par défaut sur Android). Le splash passe
+maintenant par le plugin `expo-splash-screen` déclaré dans `plugins`.
+
+Le mode Expo Go suffit pour tout le MVP (SQLite, sélection de fichiers, haptique, animations).
+
+```bash
+npm test         # tests unitaires de la logique métier
+npm run typecheck
+```
+
+## Ce que fait l'application
+
+Boucle principale : **importer un cours → le découper → réviser → se tromper → comprendre → recommencer**.
+
+- Matières, documents (PDF ou texte collé), cartes (fiches et QCM)
+- Import PDF lu **sur l'appareil** (texte sélectionnable), erreurs claires (scanné, protégé, trop gros), repli vers le collage
+- « Je n'ai pas compris » : carte orange clair et explication modifiable (sans IA, rien n'est inventé)
+- Examens à choix multiples sur 5 niveaux, calcul généré localement et théorie tirée des cartes
+- Génération de supports **sans IA ni réseau** : définitions, QCM à distracteurs plausibles, textes à trous
+- Sessions courtes de 5, 10 ou 12 cartes — modes Rapide, Fiches, Quiz, Défi
+- Répétition espacée en boxes 0→3, niveaux de maîtrise Découverte → Maîtrise
+- XP, niveaux, série avec un jour de repos gratuit par semaine, alerte « série en danger », 6 badges
+- Carte de chaleur de l'activité, rappel quotidien local, trois suggestions en fin de session
+- Export JSON, suppression totale des données, thème clair/sombre/système
+
+## Architecture
+
+```
+UI (app/, src/components/) → hooks → services → repositories → SQLite
+```
+
+Aucun composant ne parle à la base directement. Les règles métier (Leitner, points, série,
+badges, génération) sont des fonctions pures testées sans React ni SQLite.
+
+```
+app/                    écrans (Expo Router)
+  (tabs)/               Accueil · Bibliothèque · Progrès · Réglages
+  subject/ content/ study/
+src/
+  components/ui/        suiss/ui (MIT), adapté aux tokens du thème
+  components/kit/       API simple des écrans, posée sur ui/
+  components/motion/    effet ASCII
+  components/{subjects,content,study,progress}/
+  features/             logique métier par domaine
+  db/                   migrations + repositories
+  hooks/ lib/ constants/ theme/ types/
+docs/                   architecture, design system, handoff, a11y, tests, déploiement
+```
+
+## Documentation
+
+| Fichier | Contenu |
+|---|---|
+| `docs/architecture.md` | décisions techniques et leurs compromis |
+| `docs/design-system.md` | tokens, composants, états |
+| `docs/handoff.md` | specs écran par écran |
+| `docs/accessibility.md` | audit WCAG 2.1 AA |
+| `docs/testing.md` | stratégie de test et plan de recette |
+| `docs/deploy-checklist.md` | avant de mettre l'app sur le téléphone |
