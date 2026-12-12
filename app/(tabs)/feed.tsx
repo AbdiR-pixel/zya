@@ -84,7 +84,13 @@ export default function FeedScreen() {
         <IconButton icon={DiceFive} label="Mélanger le fil" onPress={feed.shuffle} />
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, { paddingLeft: insets.left + spacing.md }]}>
+      {/* Une ScrollView horizontale grandit en hauteur par défaut (flexGrow: 1) : on la fige sur une rangée. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.chipRow}
+        contentContainerStyle={[styles.chips, { paddingLeft: insets.left + spacing.md }]}
+      >
         {chips.map((chip) => {
           const selected = sameFilter(chip.filter, feed.filter);
           return (
@@ -168,7 +174,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  chips: { gap: spacing.xs, paddingVertical: spacing.sm, paddingRight: spacing.md },
+  chipRow: { flexGrow: 0, flexShrink: 0 },
+  chips: { gap: spacing.xs, paddingVertical: spacing.sm, paddingRight: spacing.md, alignItems: 'center' },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radius.full, borderWidth: 1 },
   soon: { borderStyle: 'dashed' },
   // 7 : place du motif d'emboîtement (bloc décalé en bas à gauche).

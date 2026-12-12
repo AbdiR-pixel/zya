@@ -9,17 +9,11 @@ import { radius, spacing } from '@/constants/spacing';
 import { wipeDatabase } from '@/db/database';
 import { exportBackup } from '@/features/progress/export.service';
 import { disableDailyReminder, enableDailyReminder } from '@/features/settings/notifications.service';
-import { useSettings, type LanguageSetting, type ThemeMode } from '@/features/settings/settings.store';
+import { useSettings, type ThemeMode } from '@/features/settings/settings.store';
 import { Bloub } from '@/components/brand/Bloub';
 import { CaretRight } from '@/components/icons';
 import { useAccount } from '@/features/account/useAccount';
 import { useTheme } from '@/theme';
-
-const LANGUAGES: { value: LanguageSetting; label: string }[] = [
-  { value: 'system', label: 'Système' },
-  { value: 'fr', label: 'Français' },
-  { value: 'en', label: 'English' },
-];
 
 const MODES: { value: ThemeMode; label: string }[] = [
   { value: 'system', label: 'Système' },
@@ -110,11 +104,6 @@ export default function SettingsScreen() {
       <View style={styles.block}>
         <SectionHeader title="Apparence" />
         <Segmented options={MODES} value={settings.themeMode} onChange={(value) => update('themeMode', value)} />
-      </View>
-
-      <View style={styles.block}>
-        <SectionHeader title="Langue" />
-        <Segmented options={LANGUAGES} value={settings.language} onChange={(value) => update('language', value)} />
       </View>
 
       <View style={styles.block}>

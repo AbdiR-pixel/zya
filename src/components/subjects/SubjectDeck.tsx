@@ -181,6 +181,9 @@ export function SubjectDeck({ subjects, onOpen, onStudy }: SubjectDeckProps) {
       <View
         accessibilityActions={count > 1 ? [{ name: 'increment', label: 'Cours suivant' }] : undefined}
         onAccessibilityAction={next}
+        // Zya : la pile reste une vraie vue (pas aplatie par Android), pour que le zIndex des cartes
+        // ne passe pas devant le titre « Tes cours » ; un peu d'air au-dessus des cartes de derrière.
+        collapsable={false}
         style={[styles.stack, { height: stackHeight }]}
       >
         {subjects.map((subject, index) => (
@@ -232,7 +235,7 @@ export function SubjectDeck({ subjects, onOpen, onStudy }: SubjectDeckProps) {
 
 const styles = StyleSheet.create({
   deck: { gap: spacing.sm },
-  stack: { justifyContent: 'flex-end' },
+  stack: { justifyContent: 'flex-end', marginTop: spacing.xs, zIndex: 0 },
   card: {
     position: 'absolute',
     left: 0,

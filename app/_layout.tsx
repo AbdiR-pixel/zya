@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { resolveLanguage, setLanguage } from '@/i18n';
+import { setLanguage, type Language } from '@/i18n';
 import { View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { Caveat_500Medium } from '@expo-google-fonts/caveat/500Medium';
@@ -61,7 +61,9 @@ function RootNavigator() {
   });
   const ready = settingsReady && databaseReady && (fontsLoaded || Boolean(fontsError));
 
-  const language = resolveLanguage(settings.language);
+  // Zya : ses cours sont en français, toute l'interface aussi, quelle que soit la langue du téléphone.
+  // (ASH suivait la langue du téléphone ; les traductions anglaises restent dans src/i18n.)
+  const language: Language = 'fr';
   setLanguage(language);
 
   // Sans consentement enregistré, l'onboarding s'affiche, même avec un ancien drapeau `onboarded`.
