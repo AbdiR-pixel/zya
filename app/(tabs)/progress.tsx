@@ -44,7 +44,7 @@ export default function ProgressScreen() {
   return (
     <Screen title="Ta progression" onBack={() => router.navigate('/')}>
       <Surface style={styles.level}>
-        <Txt variant="eyebrow" tone="muted">
+        <Txt variant="eyebrow" tone="primary">
           NIVEAU {level.level}
         </Txt>
         <Txt variant="sectionTitle">{level.name}</Txt>

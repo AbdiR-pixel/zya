@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import type { MoodColor } from '@/constants/colors';
-import { radius, spacing } from '@/constants/spacing';
 import { useTheme } from '@/theme';
 import { Txt } from './Txt';
 
@@ -11,33 +10,26 @@ export type BadgeProps = {
   style?: ViewStyle;
 };
 
-/** Étiquette : le mot porte le sens, la teinte ne fait que l'accompagner. */
+/** Étiquette : blanche ou en humeur, bordure d'encre, coins de 10. Le mot porte le sens. */
 export function Badge({ label, tone = 'neutral', style }: BadgeProps) {
   const { colors } = useTheme();
-  const swatch =
+  const fill =
     tone === 'neutral'
-      ? { soft: colors.surfaceMuted, strong: colors.ink }
+      ? colors.raised
       : tone === 'primary'
-        ? colors.mood.lagoon
+        ? colors.primary
         : tone === 'success'
-          ? colors.mood.moss
+          ? colors.mood.moss.fill
           : tone === 'danger'
-            ? colors.mood.brick
-            : colors.mood[tone];
+            ? colors.mood.brick.soft
+            : colors.mood[tone].fill;
   return (
-    <View style={[styles.badge, { backgroundColor: swatch.soft }, style]}>
-      <Txt variant="eyebrow" style={{ color: swatch.strong }}>
-        {label}
-      </Txt>
+    <View style={[styles.badge, { backgroundColor: fill, borderColor: colors.ink }, style]}>
+      <Txt variant="badge">{label}</Txt>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  badge: {
-    alignSelf: 'flex-start',
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.sm - 2,
-    paddingVertical: spacing.xxs,
-  },
+  badge: { alignSelf: 'flex-start', borderRadius: 10, borderWidth: 2, paddingHorizontal: 8, paddingVertical: 3, borderCurve: 'continuous' },
 });

@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "zya",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "android": {
       "package": "com.zya.app",
       "adaptiveIcon": {
@@ -27,11 +27,7 @@
           "image": "./assets/brand/splash-ink.png",
           "imageWidth": 150,
           "resizeMode": "contain",
-          "backgroundColor": "#E6E2D8",
-          "dark": {
-            "image": "./assets/brand/splash-paper.png",
-            "backgroundColor": "#0E0D0A"
-          }
+          "backgroundColor": "#E6E2D8"
         }
       ],
       "expo-font",

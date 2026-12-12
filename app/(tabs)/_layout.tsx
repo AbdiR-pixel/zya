@@ -2,23 +2,35 @@ import React from 'react';
 import { t } from '@/i18n';
 import { StyleSheet, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
-import { BookOpen, House, Play, type Icon as AppIcon } from '@/components/icons';
+import { BookOpen, Cards, GearSix, House, type Icon as AppIcon } from '@/components/icons';
 import { FloatingTabBar } from '@/components/kit/FloatingTabBar';
 import { CoachMarks } from '@/components/onboarding/CoachMarks';
 import { useSettings } from '@/features/settings/settings.store';
-import { useTheme } from '@/theme';
+import { subjectsRepository } from '@/db/subjects.repository';
+import { nextToStudy } from '@/features/progress/buddy';
 
-/** Les zones de la pilule. Progrès et Réglages s'ouvrent depuis le haut de l'accueil. */
+/**
+ * Onglets de la barre, dans l'ordre : Accueil, Matières | lecture | Fil, Réglages.
+ * Progrès est une page pleine, ouverte depuis les puces de l'accueil.
+ */
 const PILL: Record<string, { label: string; icon: AppIcon }> = {
   index: { label: 'Accueil', icon: House },
-  feed: { label: 'Fil', icon: Play },
-  library: { label: 'Cours', icon: BookOpen },
+  library: { label: 'Matières', icon: BookOpen },
+  feed: { label: 'Fil', icon: Cards },
+  settings: { label: 'Réglages', icon: GearSix },
 };
+const ORDER = ['index', 'library', 'feed', 'settings'];
 
 export default function TabsLayout() {
-  const { colors } = useTheme();
   const { settings, update } = useSettings();
   const router = useRouter();
+
+  // Bouton lecture : même chose que « Commencer » sur l'accueil.
+  const startToday = async () => {
+    const subject = nextToStudy(await subjectsRepository.listWithStats());
+    if (subject) router.push(`/study/setup?subjectId=${subject.id}`);
+    else router.navigate(`/library?create=${Date.now()}`);
+  };
 
   return (
     <View style={styles.root}>
@@ -30,21 +42,22 @@ export default function TabsLayout() {
           if (!active || !PILL[active.name]) return null;
           const items = state.routes
             .filter((route) => PILL[route.name])
+            .sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name))
             .map((route) => ({ key: route.key, label: t(PILL[route.name]?.label ?? ''), icon: PILL[route.name]!.icon }));
           return (
             <FloatingTabBar
               items={items}
               activeKey={active.key}
               onSelect={(key) => navigateToTab(key)}
-              onAdd={() => router.navigate(`/library?create=${Date.now()}`)}
-              addLabel="Ajouter une matière"
+              onPlay={() => void startToday()}
+              playLabel="Lancer la révision du jour"
             />
           );
         }}
       >
         <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
+        <Tabs.Screen name="library" options={{ title: 'Matières' }} />
         <Tabs.Screen name="feed" options={{ title: 'Fil' }} />
-        <Tabs.Screen name="library" options={{ title: 'Cours' }} />
         <Tabs.Screen name="progress" options={{ title: 'Progrès' }} />
         <Tabs.Screen name="settings" options={{ title: 'Réglages' }} />
       </Tabs>

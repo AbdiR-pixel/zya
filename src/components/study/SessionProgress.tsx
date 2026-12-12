@@ -10,10 +10,10 @@ export function SessionProgress({ current, total, subjectName }: SessionProgress
   return (
     <View style={styles.wrapper}>
       <View style={styles.row}>
-        <Txt variant="eyebrow" tone="muted" numberOfLines={1} style={styles.name}>
+        <Txt variant="eyebrow" tone="primary" numberOfLines={1} style={styles.name}>
           {subjectName.toUpperCase()}
         </Txt>
-        <Txt variant="eyebrow" tone="muted">
+        <Txt variant="eyebrow" tone="primary">
           {Math.min(current, total)} / {total}
         </Txt>
       </View>

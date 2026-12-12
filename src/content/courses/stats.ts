@@ -8,6 +8,7 @@ export const stats = defineCourse({
   id: "stats",
   name: "Statistique et analyse de données",
   short: "Stats",
+  mood: "sky",
   icon: "math",
   description: "Statistics and data analysis · Abdek Mohamed · niveau 3",
   chapters: [

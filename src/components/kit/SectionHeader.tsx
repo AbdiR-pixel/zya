@@ -14,7 +14,7 @@ export type SectionHeaderProps = {
 export function SectionHeader({ title, actionLabel, onAction }: SectionHeaderProps) {
   return (
     <View style={styles.row}>
-      <Txt variant="sectionTitle" accessibilityRole="header">
+      <Txt variant="section" accessibilityRole="header">
         {title}
       </Txt>
       {actionLabel && onAction ? (

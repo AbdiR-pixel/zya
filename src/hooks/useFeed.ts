@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
+import type { MoodColor } from '@/constants/colors';
 import { COURSES } from '@/content';
 import { cardsRepository } from '@/db/cards.repository';
 import { chapterDocumentId, courseSubjectId } from '@/features/content/course.mapper';
@@ -7,13 +8,14 @@ import { buildFeed, type FeedFilter, type FeedItem } from '@/features/feed/feed.
 import { schedule } from '@/features/study/leitner.service';
 import type { Card, LoadState } from '@/types';
 
-export type CourseMeta = { subjectId: string; short: string; name: string; index: number };
+export type CourseMeta = { subjectId: string; short: string; name: string; mood: MoodColor; index: number };
 
 /** Libellés des cours et chapitres, lus dans le registre (le contenu vient de l'app). */
 const COURSE_META: CourseMeta[] = COURSES.map((course, index) => ({
   subjectId: courseSubjectId(course.id),
   short: course.short,
   name: course.name,
+  mood: course.mood,
   index,
 }));
 const CHAPTER_TITLES = new Map<string, string>(

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { ThemeProvider as SuissThemeProvider, useTheme as useSuissTheme } from '@/components/ui/theme';
-import { darkPalette, lightPalette, ThemePalette } from '@/constants/colors';
+import { lightPalette, ThemePalette } from '@/constants/colors';
 import { useSettings } from '@/features/settings/settings.store';
 
 export type Theme = {
@@ -19,13 +19,12 @@ export type Theme = {
 const ReduceMotionContext = createContext(false);
 const ReduceTransparencyContext = createContext(false);
 
-/** Applique le choix clair / sombre / système des réglages au thème suiss. */
+/** Zya : thème clair seulement (sel et basalte), pas de mode sombre pour l'instant. */
 function ThemeModeSync() {
-  const { settings } = useSettings();
   const { setTheme } = useSuissTheme();
   useEffect(() => {
-    setTheme(settings.themeMode);
-  }, [setTheme, settings.themeMode]);
+    setTheme('light');
+  }, [setTheme]);
   return null;
 }
 
@@ -66,11 +65,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useTheme(): Theme {
-  const { isDark } = useSuissTheme();
   const reduceMotion = useContext(ReduceMotionContext);
   const reduceTransparency = useContext(ReduceTransparencyContext);
   return useMemo(
-    () => ({ colors: isDark ? darkPalette : lightPalette, isDark, reduceMotion, reduceTransparency }),
-    [isDark, reduceMotion, reduceTransparency],
+    () => ({ colors: lightPalette, isDark: false, reduceMotion, reduceTransparency }),
+    [reduceMotion, reduceTransparency],
   );
 }

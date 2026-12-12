@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { radius, spacing, springs } from '@/constants/spacing';
+import { spacing, springs } from '@/constants/spacing';
 import { t } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
@@ -26,7 +26,7 @@ export function Segmented<V extends string>({ options, value, onChange, style }:
   const [width, setWidth] = useState(0);
   const index = Math.max(0, options.findIndex((option) => option.value === value));
   const position = useSharedValue(index);
-  const itemWidth = width > 0 ? (width - spacing.xxs * 2) / options.length : 0;
+  const itemWidth = width > 0 ? (width - spacing.xxs * 2 - 4) / options.length : 0;
 
   useEffect(() => {
     position.value = reduceMotion ? withTiming(index, { duration: 0 }) : withSpring(index, springs.standard);
@@ -42,9 +42,9 @@ export function Segmented<V extends string>({ options, value, onChange, style }:
     <View
       accessibilityRole="radiogroup"
       onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
-      style={[styles.track, { backgroundColor: colors.surface, borderColor: colors.hairline }, style]}
+      style={[styles.track, { backgroundColor: colors.raised, borderColor: colors.ink }, style]}
     >
-      <Animated.View pointerEvents="none" style={[styles.pill, { backgroundColor: colors.primary }, pillStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.pill, { backgroundColor: colors.primarySoft, borderColor: colors.ink }, pillStyle]} />
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -61,7 +61,7 @@ export function Segmented<V extends string>({ options, value, onChange, style }:
             scaleTo={0.96}
             style={styles.item}
           >
-            <Txt variant="bodySm" style={{ color: selected ? colors.onPrimary : colors.inkMuted }}>
+            <Txt variant="chip" style={{ color: selected ? colors.ink : colors.inkMuted }}>
               {option.label}
             </Txt>
           </PressableScale>
@@ -75,15 +75,18 @@ const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
     padding: spacing.xxs,
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderCurve: 'continuous',
   },
   pill: {
     position: 'absolute',
     top: spacing.xxs,
     bottom: spacing.xxs,
     left: spacing.xxs,
-    borderRadius: radius.full,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderCurve: 'continuous',
   },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
 });

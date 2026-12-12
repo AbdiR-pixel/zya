@@ -24,7 +24,7 @@ export type EmptyStateProps = {
 export function EmptyState({ icon: Glyph, title, description, actionLabel, onAction, mascot, mood = 'curious' }: EmptyStateProps) {
   const { colors } = useTheme();
   return (
-    <Surface tone="card" interlock="sun" style={styles.container}>
+    <Surface tone="card" style={styles.container}>
       {mascot ? (
         <Bloub size={96} mood={mood} pokable />
       ) : (

@@ -130,7 +130,7 @@ export default function RecapScreen() {
 
           {newBadges.length > 0 ? (
             <View style={styles.block}>
-              <Txt variant="eyebrow" tone="muted">
+              <Txt variant="eyebrow" tone="primary">
                 {t('NOUVEAU BADGE')}
               </Txt>
               <View style={styles.badgeRow}>
@@ -179,20 +179,18 @@ export default function RecapScreen() {
               {t('Et maintenant ?')}
             </Txt>
             {sessionSuggestions(ratio).map((suggestion) => (
-              <PressableScale
+              <Surface
                 key={suggestion.target}
                 accessibilityRole="button"
                 accessibilityLabel={`${t(suggestion.title)}. ${t(suggestion.detail)}`}
                 onPress={() => open(suggestion.target)}
-                scaleTo={0.985}
+                style={styles.suggestion}
               >
-                <Surface style={styles.suggestion}>
-                  <Txt variant="bodyStrong">{t(suggestion.title)}</Txt>
-                  <Txt variant="caption" tone="muted">
-                    {t(suggestion.detail)}
-                  </Txt>
-                </Surface>
-              </PressableScale>
+                <Txt variant="bodyStrong">{t(suggestion.title)}</Txt>
+                <Txt variant="caption" tone="muted">
+                  {t(suggestion.detail)}
+                </Txt>
+              </Surface>
             ))}
           </View>
         </Animated.View>

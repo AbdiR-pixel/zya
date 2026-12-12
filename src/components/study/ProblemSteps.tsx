@@ -28,7 +28,7 @@ export function ProblemSteps({ question, steps, shown, solved, answer, check }: 
 
   return (
     <View style={styles.root}>
-      <Txt variant="eyebrow" tone="muted" raw>
+      <Txt variant="eyebrow" tone="primary" raw>
         {t('PROBLÈME DIFFICILE · {0} ÉTAPES', steps.length)}
       </Txt>
       <Rich variant="cardTitle" text={question} />
@@ -54,7 +54,7 @@ export function ProblemSteps({ question, steps, shown, solved, answer, check }: 
       {solved ? (
         <Animated.View entering={entering}>
           <Surface tone="moss" style={styles.answer}>
-            <Txt variant="eyebrow" tone="muted">
+            <Txt variant="eyebrow" tone="primary">
               RÉPONSE
             </Txt>
             <Rich variant="bodyStrong" text={answer} />

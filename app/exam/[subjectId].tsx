@@ -77,8 +77,8 @@ export default function ExamScreen() {
                   styles.level,
                   {
                     backgroundColor: selected ? colors.primarySoft : colors.surface,
-                    borderColor: selected ? colors.primary : colors.hairline,
-                    borderWidth: selected ? 2 : 1,
+                    borderColor: colors.ink,
+                    borderWidth: 2,
                   },
                 ]}
               >
@@ -218,7 +218,7 @@ export default function ExamScreen() {
 
 const styles = StyleSheet.create({
   list: { gap: spacing.xs },
-  level: { borderRadius: radius.lg, padding: spacing.md, gap: spacing.xxs, minHeight: 56 },
+  level: { borderRadius: 18, padding: spacing.md, gap: spacing.xxs, minHeight: 56 },
   correction: { gap: spacing.xs },
   summary: { borderRadius: radius.lg, borderWidth: 1, padding: spacing.md, gap: spacing.xxs, alignItems: 'flex-start' },
   counts: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.xxs },

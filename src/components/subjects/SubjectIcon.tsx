@@ -16,7 +16,9 @@ import {
   type Icon,
 } from '@/components/icons';
 import { radius } from '@/constants/spacing';
-import type { TintName } from '@/constants/colors';
+import type { MoodColor, TintName } from '@/constants/colors';
+import { COURSES } from '@/content';
+import { courseSubjectId } from '@/features/content/course.mapper';
 import { useTheme } from '@/theme';
 
 export type SubjectIconOption = { key: string; label: string; icon: Icon; tint: TintName };
@@ -96,3 +98,12 @@ export function SubjectIcon({ value, size = 44, filled = false, onCard = false }
 const styles = StyleSheet.create({
   tile: { alignItems: 'center', justifyContent: 'center' },
 });
+
+/** Humeur d'une matière ajoutée à la main, d'après la teinte de son icône (le lagon reste à l'action). */
+const TINT_MOOD: Record<TintName, MoodColor> = { blue: 'sky', violet: 'lilac', amber: 'sun', teal: 'moss', rose: 'berry', green: 'moss' };
+
+/** Couleur d'une matière partout dans l'app : celle de son cours intégré, sinon celle de son icône. */
+export function subjectMood(subject: { id: string; emoji?: string }): MoodColor {
+  const course = COURSES.find((item) => courseSubjectId(item.id) === subject.id);
+  return course ? course.mood : TINT_MOOD[subjectIconOption(subject.emoji).tint];
+}

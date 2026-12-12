@@ -1,110 +1,125 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BuddyCard } from '@/components/brand/BuddyCard';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bloub } from '@/components/brand/Bloub';
-import { BookOpen, Fire, Menu, Stats } from '@/components/icons';
-import { Button, EmptyState, ProgressBar, Screen, SectionHeader, Surface, Txt } from '@/components/kit';
-import { Enter } from '@/components/kit/Enter';
-import { SubjectDeck } from '@/components/subjects/SubjectDeck';
-import { radius, spacing } from '@/constants/spacing';
+import { TodayDeck } from '@/components/home/TodayDeck';
+import { BookOpen, CheckCircle, Fire, Target, Trophy, type Icon as AppIcon } from '@/components/icons';
+import { EmptyState, HardShadow, Screen, SectionHeader, SHADOW, Txt } from '@/components/kit';
+import { TAB_BAR_REACH, TAB_BAR_SPACE } from '@/components/kit/FloatingTabBar';
+import { subjectIconOption, subjectMood } from '@/components/subjects/SubjectIcon';
+import type { MoodColor } from '@/constants/colors';
+import { UPCOMING } from '@/content';
 import { useAccount } from '@/features/account/useAccount';
-import { buddyTip, dayOfYear } from '@/features/progress/buddy';
+import { buddyNudge, dayOfYear, nextToStudy } from '@/features/progress/buddy';
 import { DAILY_GOAL, streakRisk } from '@/features/progress/gamification.service';
 import { useProgress } from '@/hooks/useProgress';
 import { useSubjects } from '@/hooks/useSubjects';
 import { t } from '@/i18n';
-import { greeting, shortDate } from '@/lib/dates';
+import { hello } from '@/lib/dates';
 import { useTheme } from '@/theme';
 
+/** Puce de statistique : aplat d'humeur, tuile d'icône blanche, valeur et mot. */
+function StatChip({ mood, icon: Glyph, value, label, onPress }: { mood: MoodColor; icon: AppIcon; value: string; label: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <HardShadow
+      accessibilityRole="button"
+      accessibilityLabel={`${value} ${t(label)}`}
+      accessibilityHint={t('Ouvre tes progrès')}
+      onPress={onPress}
+      offset={SHADOW.regular}
+      radius={18}
+      color={colors.mood[mood].fill}
+      style={styles.stat}
+    >
+      <View style={[styles.iconTile, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
+        <Glyph size={14} color={colors.ink} />
+      </View>
+      <Txt variant="statValue" raw numberOfLines={1}>
+        {value}
+      </Txt>
+      <Txt variant="caption" numberOfLines={1}>
+        {label}
+      </Txt>
+    </HardShadow>
+  );
+}
+
 /**
- * Accueil : où en suis-je aujourd'hui ? Bloub en tête (son humeur résume la journée),
- * la carte du jour, puis la pile de cours. Les statistiques vivent dans Progrès.
+ * Accueil « le prochain paquet d'abord » : en-tête (avatar, salutation, série), la pile du jour
+ * avec « Commencer », trois puces de statistiques, le rail des matières, et Bloub dans son coin
+ * avec une seule phrase courte.
  */
 export default function HomeScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { subjects } = useSubjects();
-  const { goalDone, streak, stats } = useProgress();
+  const { goalDone, streak, stats, level } = useProgress();
   const account = useAccount();
-  const risk = streakRisk(stats);
-  const done = Math.min(goalDone, DAILY_GOAL);
-  const goalReached = done >= DAILY_GOAL;
   const now = new Date();
-  const tip = buddyTip({
+  const nudge = buddyNudge({
     subjects,
     goalDone,
     goalTarget: DAILY_GOAL,
-    streakRisk: risk,
+    streakRisk: streakRisk(stats),
     streak,
-    canSuggestAccount: account.enabled && !account.signedIn,
+    canSuggestAccount: false,
     day: dayOfYear(now),
     hour: now.getHours(),
   });
-  const next = subjects.filter((subject) => subject.stats.due > 0).sort((a, b) => b.stats.due - a.stats.due)[0];
+
+  // La pile s'ouvre sur la matière la plus en retard ; on garde le cours choisi d'un retour à l'autre.
+  const [frontId, setFrontId] = useState<string | null>(null);
+  useEffect(() => {
+    if (subjects.length > 0 && !subjects.some((subject) => subject.id === frontId)) setFrontId(nextToStudy(subjects)?.id ?? null);
+  }, [frontId, subjects]);
+  const frontIndex = Math.max(0, subjects.findIndex((subject) => subject.id === frontId));
+  const mastered = useMemo(() => subjects.reduce((sum, subject) => sum + subject.stats.mastered, 0), [subjects]);
+
+  const initial = (account.email?.[0] ?? 'Z').toLocaleUpperCase();
+  const study = (subjectId: string) => router.push(`/study/setup?subjectId=${subjectId}`);
+  const openProgress = () => router.navigate('/progress');
+  const barTop = Math.max(insets.bottom, 12) + 8 + TAB_BAR_REACH;
 
   return (
-    <Screen
-      tabBar
-      topLeft={{ icon: Menu, label: 'Réglages', onPress: () => router.navigate('/settings') }}
-      topRight={{ icon: Stats, label: 'Tes progrès', onPress: () => router.navigate('/progress') }}
-    >
-      <Enter index={0} style={styles.hello}>
-        <Txt variant="eyebrow" tone="muted">
-          {shortDate().toLocaleUpperCase()}
-        </Txt>
-        <Txt variant="display" accessibilityRole="header">
-          {greeting()}
-        </Txt>
-      </Enter>
-
-      <Enter index={1}>{tip ? <BuddyCard tip={tip} /> : <Bloub size={104} mood="hello" pokable />}</Enter>
-
-      <Enter index={2}>
-        <Surface
-          interlock={goalReached ? 'moss' : streak > 0 ? 'sun' : 'lagoon'}
-          style={styles.today}
-          accessible
-          accessibilityLabel={t('Objectif du jour : {0} cartes sur {1}.', done, DAILY_GOAL)}
-        >
-          <View style={styles.todayRow}>
-            <View style={styles.flex}>
-              <Txt variant="eyebrow" tone="muted">
-                AUJOURD’HUI
-              </Txt>
-              <View style={styles.score}>
-                <Txt variant="stat" raw>
-                  {done}
-                </Txt>
-                <Txt variant="bodyStrong" tone="muted" raw>
-                  {` / ${DAILY_GOAL}`}
-                </Txt>
-              </View>
-              <Txt variant="caption" tone="muted">
-                {goalReached ? 'Objectif atteint' : 'cartes révisées'}
-              </Txt>
-            </View>
-            {streak > 0 ? (
-              <View style={[styles.streak, { backgroundColor: colors.mood.sun.soft }]}>
-                <Fire size={20} color={colors.mood.sun.strong} weight="fill" />
-                <Txt variant="bodyStrong" style={{ color: colors.mood.sun.strong }}>
-                  {t('{0} j', streak)}
-                </Txt>
-              </View>
-            ) : null}
+    <View style={styles.root}>
+      <Screen tabBar contentStyle={{ gap: 14, paddingTop: insets.top + 16, paddingBottom: insets.bottom + TAB_BAR_SPACE + 140 }}>
+        <View style={styles.header}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('Réglages')}
+            onPress={() => router.navigate('/settings')}
+            style={[styles.avatar, { backgroundColor: colors.mood.lilac.fill, borderColor: colors.ink }]}
+          >
+            <Txt variant="greeting" raw>
+              {initial}
+            </Txt>
+          </Pressable>
+          <View style={styles.flex}>
+            <Txt variant="greeting" accessibilityRole="header" raw>
+              {`${t(hello(now))} !`}
+            </Txt>
+            <Txt variant="caption" tone="muted">
+              Content de te revoir
+            </Txt>
           </View>
-          <ProgressBar value={done / DAILY_GOAL} height={10} color={goalReached ? colors.success : undefined} label="Objectif du jour" />
-          {next ? (
-            <Button
-              label={goalReached ? 'Continuer sur ma lancée' : 'Réviser maintenant'}
-              onPress={() => router.push(`/study/setup?subjectId=${next.id}`)}
-            />
-          ) : null}
-        </Surface>
-      </Enter>
+          <HardShadow
+            accessible
+            accessibilityLabel={t('Série de {0} jours', streak)}
+            offset={SHADOW.small}
+            radius={15}
+            color={colors.mood.sun.fill}
+            style={styles.streak}
+          >
+            <Fire size={18} color={colors.ink} weight="fill" />
+            <Txt variant="name" raw>
+              {String(streak)}
+            </Txt>
+          </HardShadow>
+        </View>
 
-      <Enter index={3} style={styles.block}>
-        <SectionHeader title="Tes cours" />
         {subjects.length === 0 ? (
           <EmptyState
             mascot
@@ -116,23 +131,98 @@ export default function HomeScreen() {
             onAction={() => router.navigate(`/library?create=${Date.now()}`)}
           />
         ) : (
-          <SubjectDeck
+          <TodayDeck
             subjects={subjects}
-            onOpen={(subject) => router.push(`/subject/${subject.id}`)}
-            onStudy={(subject) => router.push(`/study/setup?subjectId=${subject.id}`)}
+            index={frontIndex}
+            onChange={(index) => setFrontId(subjects[index]?.id ?? null)}
+            onStart={(subject) => study(subject.id)}
           />
         )}
-      </Enter>
-    </Screen>
+
+        <View style={styles.stats}>
+          <StatChip mood="sky" icon={Target} value={`${Math.min(goalDone, DAILY_GOAL)}/${DAILY_GOAL}`} label="aujourd’hui" onPress={openProgress} />
+          <StatChip mood="moss" icon={CheckCircle} value={String(mastered)} label="maîtrisées" onPress={openProgress} />
+          <StatChip mood="lilac" icon={Trophy} value={String(stats.points)} label={t('XP · niv. {0}', level.level)} onPress={openProgress} />
+        </View>
+
+        <View style={styles.block}>
+          <SectionHeader title="Tes matières" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.railContent}>
+            {subjects.map((subject) => {
+              const Glyph = subjectIconOption(subject.emoji).icon;
+              return (
+                <HardShadow
+                  key={subject.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${subject.name}, ${t('{0} à revoir', subject.stats.due)}`}
+                  onPress={() => router.push(`/subject/${subject.id}`)}
+                  offset={SHADOW.regular}
+                  radius={20}
+                  color={colors.mood[subjectMood(subject)].fill}
+                  style={styles.tile}
+                >
+                  <View style={[styles.iconTile, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
+                    <Glyph size={14} color={colors.ink} />
+                  </View>
+                  <View>
+                    <Txt variant="name" raw numberOfLines={2}>
+                      {subject.name}
+                    </Txt>
+                    <Txt variant="meta">{subject.stats.due > 0 ? t('{0} à revoir', subject.stats.due) : 'À jour'}</Txt>
+                  </View>
+                </HardShadow>
+              );
+            })}
+            {UPCOMING.map((course) => (
+              <HardShadow key={course.id} dashed radius={20} accessible accessibilityLabel={t('{0}, bientôt', course.name)} style={styles.tile}>
+                <View />
+                <View>
+                  <Txt variant="name" raw numberOfLines={2}>
+                    {course.name}
+                  </Txt>
+                  <Txt variant="meta" tone="muted">
+                    bientôt
+                  </Txt>
+                </View>
+              </HardShadow>
+            ))}
+          </ScrollView>
+        </View>
+      </Screen>
+
+      {nudge ? (
+        <View pointerEvents="box-none" style={[styles.corner, { bottom: barTop + 8, right: insets.right + 20 }]}>
+          <Pressable
+            accessibilityRole={nudge.subjectId ? 'button' : 'text'}
+            accessibilityLabel={t('Bloub dit : {0}', t(nudge.message, ...nudge.values))}
+            disabled={!nudge.subjectId}
+            onPress={() => nudge.subjectId && study(nudge.subjectId)}
+            style={({ pressed }) => [styles.bubble, { backgroundColor: colors.raised, borderColor: colors.ink }, pressed && { opacity: 0.7 }]}
+          >
+            <Txt variant="meta" raw>
+              {t(nudge.message, ...nudge.values)}
+            </Txt>
+          </Pressable>
+          <Bloub size={80} mood={nudge.mood} ink pokable />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   flex: { flex: 1 },
-  hello: { gap: spacing.xxs },
-  today: { gap: spacing.md, padding: spacing.lg },
-  todayRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  score: { flexDirection: 'row', alignItems: 'baseline' },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
-  block: { gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: { width: 46, height: 46, borderRadius: 23, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  streak: { height: 42, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 },
+  stats: { flexDirection: 'row', gap: 10 },
+  stat: { flex: 1, padding: 10, gap: 4 },
+  iconTile: { width: 26, height: 26, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  block: { gap: 10 },
+  rail: { flexGrow: 0, marginHorizontal: -20 },
+  railContent: { gap: 10, paddingHorizontal: 20 },
+  tile: { width: 130, minHeight: 104, padding: 12, justifyContent: 'space-between', gap: 8 },
+  corner: { position: 'absolute', alignItems: 'flex-end', gap: 6 },
+  bubble: { maxWidth: 130, borderWidth: 2, borderRadius: 14, borderCurve: 'continuous', paddingVertical: 7, paddingHorizontal: 10 },
 });

@@ -22,7 +22,7 @@ export type Settings = {
 };
 
 const DEFAULTS: Settings = {
-  themeMode: 'dark',
+  themeMode: 'light',
   animations: true,
   sounds: false, // §58 : les sons sont désactivés par défaut.
   haptics: true,
@@ -55,9 +55,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         if (raw) {
           try {
             const parsed = JSON.parse(raw) as Partial<Settings>;
-            // Une installation d'avant le thème sombre par défaut passe aussi en sombre, une seule fois.
-            const fromOldVersion = parsed.coachSeen === undefined && parsed.themeMode === 'system';
-            setSettings({ ...DEFAULTS, ...parsed, ...(fromOldVersion ? { themeMode: 'dark' as const } : {}) });
+            // Zya : thème clair seulement, quel que soit le choix enregistré.
+            setSettings({ ...DEFAULTS, ...parsed, themeMode: 'light' as const });
           } catch {
             setSettings(DEFAULTS);
           }

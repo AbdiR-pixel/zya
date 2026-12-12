@@ -29,18 +29,18 @@ export const Input = forwardRef<React.ComponentRef<typeof TextInput>, InputProps
   const [focused, setFocused] = useState(false);
   const ring = useDerivedValue(() => withTiming(focused ? 1 : 0, { duration: durations.fade }), [focused]);
   const ringStyle = useAnimatedStyle(() => ({
-    borderColor: error ? colors.danger : interpolateColor(ring.value, [0, 1], [colors.hairline, colors.focus]),
+    borderColor: error ? colors.danger : interpolateColor(ring.value, [0, 1], [colors.ink, colors.focus]),
   }));
 
   return (
     <View style={styles.wrapper}>
-      <Txt variant="eyebrow" tone="muted" style={styles.label}>
+      <Txt variant="eyebrow" tone="primary" style={styles.label}>
         {label}
       </Txt>
       <Animated.View
         style={[
           styles.field,
-          { backgroundColor: error ? colors.dangerSoft : colors.surfaceMuted },
+          { backgroundColor: error ? colors.dangerSoft : colors.raised },
           multiline && { height: multilineHeight ?? 160 },
           ringStyle,
         ]}
@@ -89,6 +89,6 @@ export const Input = forwardRef<React.ComponentRef<typeof TextInput>, InputProps
 const styles = StyleSheet.create({
   wrapper: { gap: spacing.xs },
   label: { marginLeft: spacing.xxs },
-  field: { borderRadius: radius.md, borderCurve: 'continuous', borderWidth: 2 },
+  field: { borderRadius: 18, borderCurve: 'continuous', borderWidth: 2 },
   input: { minHeight: 52, paddingHorizontal: spacing.md },
 });

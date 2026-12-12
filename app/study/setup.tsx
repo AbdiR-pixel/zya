@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, EmptyState, PressableScale, Screen, Surface, Txt, Segmented } from '@/components/kit';
 import { radius, spacing } from '@/constants/spacing';
-import { MODE_LABELS, SESSION_SIZES } from '@/features/study/study.service';
+import { DEFAULT_SESSION_SIZE, MODE_LABELS, SESSION_SIZES } from '@/features/study/study.service';
 import { useSubject } from '@/hooks/useSubject';
 import { useTheme } from '@/theme';
 import type { StudyMode } from '@/types';
@@ -34,7 +34,7 @@ export default function StudySetupScreen() {
   );
 
   const [mode, setMode] = useState<StudyMode>(params.mode && MODES.includes(params.mode) ? params.mode : 'quick');
-  const [size, setSize] = useState<number>(10);
+  const [size, setSize] = useState<number>(DEFAULT_SESSION_SIZE);
 
   const availability = useMemo(() => {
     const flash = cards.filter((card) => card.type === 'flashcard' || card.type === 'open').length;
@@ -84,7 +84,7 @@ export default function StudySetupScreen() {
     >
       {documents.length > 0 ? (
         <View style={styles.block}>
-          <Txt variant="eyebrow" tone="muted">
+          <Txt variant="eyebrow" tone="primary">
             CONTENU
           </Txt>
           <View style={styles.topics}>
@@ -102,7 +102,7 @@ export default function StudySetupScreen() {
                     styles.topic,
                     {
                       backgroundColor: selected ? colors.primarySoft : colors.surface,
-                      borderColor: selected ? colors.primary : colors.hairline,
+                      borderColor: colors.ink,
                     },
                   ]}
                 >
@@ -117,7 +117,7 @@ export default function StudySetupScreen() {
       ) : null}
 
       <View style={styles.block}>
-        <Txt variant="eyebrow" tone="muted">
+        <Txt variant="eyebrow" tone="primary">
           MODE
         </Txt>
         <View style={styles.modes}>
@@ -136,7 +136,7 @@ export default function StudySetupScreen() {
                   styles.mode,
                   {
                     backgroundColor: selected ? colors.primarySoft : colors.surface,
-                    borderColor: selected ? colors.primary : colors.hairline,
+                    borderColor: colors.ink,
                   },
                 ]}
               >
@@ -154,7 +154,7 @@ export default function StudySetupScreen() {
       </View>
 
       <View style={styles.block}>
-        <Txt variant="eyebrow" tone="muted">
+        <Txt variant="eyebrow" tone="primary">
           LONGUEUR
         </Txt>
         <Segmented
@@ -186,17 +186,17 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     minHeight: 48,
     justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.full,
-    borderWidth: 1,
+    paddingHorizontal: 14,
+    borderRadius: 15,
+    borderWidth: 2,
   },
   block: { gap: spacing.xs },
   modes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   mode: {
     flexGrow: 1,
     flexBasis: '46%',
-    borderRadius: radius.lg,
-    borderWidth: 1,
+    borderRadius: 18,
+    borderWidth: 2,
     padding: spacing.md,
     gap: 2,
     minHeight: 100,

@@ -15,6 +15,7 @@ export const energie = defineCourse({
   id: 'energie',                      // ne plus jamais le changer
   name: 'Systèmes énergétiques',
   short: 'Énergie',                   // nom court des filtres du fil
+  mood: 'coral',                      // couleur du cours (sun, sky, coral, lilac, moss, berry)
   icon: 'physics',                    // une clé de SUBJECT_ICONS (book, math, physics…)
   description: 'Energy systems · enseignant · niveau',
   chapters: [

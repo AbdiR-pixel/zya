@@ -117,24 +117,22 @@ export default function SubjectScreen() {
       </View>
 
       {problems > 0 ? (
-        <PressableScale
+        <Surface
           accessibilityRole="button"
           accessibilityLabel={t('Problèmes difficiles, {0}', problems)}
           accessibilityHint="Des problèmes en plusieurs étapes, solution dévoilée pas à pas"
           onPress={() => router.push(`/study/setup?subjectId=${subject.id}&mode=problems`)}
-          scaleTo={0.985}
+          tone="lilac" style={styles.docRow}
         >
-          <Surface tone="lilac" style={styles.docRow}>
-            <Brain size={24} color={colors.mood.lilac.strong} />
-            <View style={styles.docText}>
-              <Txt variant="cardTitle">Problèmes difficiles</Txt>
-              <Txt variant="caption" tone="muted">
-                {t('{0} problèmes en plusieurs étapes', problems)}
-              </Txt>
-            </View>
-            <CaretRight size={20} color={colors.inkMuted} />
-          </Surface>
-        </PressableScale>
+          <Brain size={24} color={colors.mood.lilac.strong} />
+          <View style={styles.docText}>
+            <Txt variant="cardTitle">Problèmes difficiles</Txt>
+            <Txt variant="caption" tone="muted">
+              {t('{0} problèmes en plusieurs étapes', problems)}
+            </Txt>
+          </View>
+          <CaretRight size={20} color={colors.inkMuted} />
+        </Surface>
       ) : null}
 
       <View style={styles.block}>
@@ -154,32 +152,30 @@ export default function SubjectScreen() {
         ) : (
           <View style={styles.list}>
             {documents.map((document) => (
-              <PressableScale
+              <Surface
                 key={document.id}
                 accessibilityRole="button"
                 accessibilityLabel={`${document.title}, ${t('{0} cartes', document.cards)}`}
                 onPress={() => router.push(`/cards/${subject.id}?documentId=${document.id}`)}
-                scaleTo={0.985}
+                style={styles.docRow}
               >
-                <Surface style={styles.docRow}>
-                  {document.type === 'course' ? (
-                    <BookOpen size={24} color={colors.primary} />
-                  ) : document.type === 'pdf' ? (
-                    <FilePdf size={24} color={colors.dangerStrong} />
-                  ) : (
-                    <FileText size={24} color={colors.primary} />
-                  )}
-                  <View style={styles.docText}>
-                    <Txt variant="cardTitle" numberOfLines={1} raw>
-                      {document.title}
-                    </Txt>
-                    <Txt variant="caption" tone="muted">
-                      {document.cards} carte{document.cards > 1 ? 's' : ''}
-                    </Txt>
-                  </View>
-                  <CaretRight size={20} color={colors.inkMuted} />
-                </Surface>
-              </PressableScale>
+                {document.type === 'course' ? (
+                  <BookOpen size={24} color={colors.primary} />
+                ) : document.type === 'pdf' ? (
+                  <FilePdf size={24} color={colors.dangerStrong} />
+                ) : (
+                  <FileText size={24} color={colors.primary} />
+                )}
+                <View style={styles.docText}>
+                  <Txt variant="cardTitle" numberOfLines={1} raw>
+                    {document.title}
+                  </Txt>
+                  <Txt variant="caption" tone="muted">
+                    {document.cards} carte{document.cards > 1 ? 's' : ''}
+                  </Txt>
+                </View>
+                <CaretRight size={20} color={colors.inkMuted} />
+              </Surface>
             ))}
           </View>
         )}
@@ -191,7 +187,7 @@ export default function SubjectScreen() {
           accessibilityLabel={t('Consulter les {0} cartes', cards.length)}
           onPress={() => router.push(`/cards/${subject.id}`)}
           scaleTo={0.985}
-          style={[styles.allCards, { borderColor: colors.hairline }]}
+          style={[styles.allCards, { borderColor: colors.ink }]}
         >
           <Txt variant="bodySm" tone="primary">
             {t('Consulter les {0} cartes', cards.length)}
@@ -215,8 +211,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: 18,
+    borderWidth: 2,
     borderStyle: 'dashed',
   },
 });

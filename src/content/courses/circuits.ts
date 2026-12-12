@@ -7,6 +7,7 @@ export const circuits = defineCourse({
   id: "circuits",
   name: "Circuits électriques",
   short: "Circuits",
+  mood: "sun",
   icon: "physics",
   description: "Electrical Devices and Circuits · Dr Deka Moussa Djama · chapitres 3 à 6",
   chapters: [

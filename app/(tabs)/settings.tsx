@@ -2,24 +2,18 @@ import React, { useState } from 'react';
 import { t } from '@/i18n';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Button, PressableScale, Screen, SectionHeader, Surface, Txt, confirmDestructive, useToast, Segmented } from '@/components/kit';
+import { Button, PressableScale, Screen, SectionHeader, Surface, Txt, confirmDestructive, useToast } from '@/components/kit';
 import { Switch } from '@/components/ui/switch';
 import { LEGAL_LINKS } from '@/constants/links';
 import { radius, spacing } from '@/constants/spacing';
 import { wipeDatabase } from '@/db/database';
 import { exportBackup } from '@/features/progress/export.service';
 import { disableDailyReminder, enableDailyReminder } from '@/features/settings/notifications.service';
-import { useSettings, type ThemeMode } from '@/features/settings/settings.store';
+import { useSettings } from '@/features/settings/settings.store';
 import { Bloub } from '@/components/brand/Bloub';
 import { CaretRight } from '@/components/icons';
 import { useAccount } from '@/features/account/useAccount';
 import { useTheme } from '@/theme';
-
-const MODES: { value: ThemeMode; label: string }[] = [
-  { value: 'system', label: 'Système' },
-  { value: 'light', label: 'Clair' },
-  { value: 'dark', label: 'Sombre' },
-];
 
 /** Réglages (§58) : peu d'options, toutes compréhensibles sans explication. */
 export default function SettingsScreen() {
@@ -77,34 +71,27 @@ export default function SettingsScreen() {
   );
 
   return (
-    <Screen title="Réglages" onBack={() => router.navigate('/')}>
+    <Screen title="Réglages" tabBar>
       {account.enabled ? (
         <View style={styles.block}>
           <SectionHeader title="Compte" />
-          <PressableScale
+          <Surface
             accessibilityRole="button"
             accessibilityLabel={t('Ouvrir le compte')}
             onPress={() => router.push('/account')}
-            scaleTo={0.98}
+            style={styles.accountRow}
           >
-            <Surface style={styles.accountRow}>
-              <Bloub size={48} blinking={false} />
-              <View style={styles.rowText}>
-                <Txt variant="body">{account.signedIn ? 'Mon compte' : 'Se connecter'}</Txt>
-                <Txt variant="caption" tone="muted" raw={account.signedIn}>
-                  {account.signedIn ? (account.email ?? '') : t('IA pour tes cartes et sauvegarde de tes cours')}
-                </Txt>
-              </View>
-              <CaretRight size={20} color={colors.inkMuted} />
-            </Surface>
-          </PressableScale>
+            <Bloub size={48} blinking={false} />
+            <View style={styles.rowText}>
+              <Txt variant="body">{account.signedIn ? 'Mon compte' : 'Se connecter'}</Txt>
+              <Txt variant="caption" tone="muted" raw={account.signedIn}>
+                {account.signedIn ? (account.email ?? '') : t('IA pour tes cartes et sauvegarde de tes cours')}
+              </Txt>
+            </View>
+            <CaretRight size={20} color={colors.inkMuted} />
+          </Surface>
         </View>
       ) : null}
-
-      <View style={styles.block}>
-        <SectionHeader title="Apparence" />
-        <Segmented options={MODES} value={settings.themeMode} onChange={(value) => update('themeMode', value)} />
-      </View>
 
       <View style={styles.block}>
         <SectionHeader title="Sensations" />

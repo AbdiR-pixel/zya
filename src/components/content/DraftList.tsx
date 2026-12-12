@@ -22,42 +22,38 @@ export function DraftList({ drafts, onToggle }: DraftListProps) {
   return (
     <View style={styles.list}>
       {drafts.map((draft) => (
-        <PressableScale
+        <Surface
           key={draft.tempId}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: draft.selected }}
           accessibilityLabel={draft.question}
           accessibilityHint={draft.selected ? 'Ne pas créer cette carte' : 'Créer cette carte'}
           onPress={() => onToggle(draft.tempId)}
-          scaleTo={0.99}
-        >
-          <Surface
-            style={[
+          style={[
               styles.card,
               { borderColor: draft.selected ? colors.primary : colors.hairline },
             ]}
-          >
-            <View style={styles.head}>
-              <Badge label={draft.type === 'mcq' ? 'QCM' : 'FICHE'} tone="primary" />
-              <View style={styles.spacer} />
-              <View
-                style={[
-                  styles.check,
-                  {
-                    borderColor: draft.selected ? colors.primary : colors.hairline,
-                    backgroundColor: draft.selected ? colors.primary : 'transparent',
-                  },
-                ]}
-              >
-                {draft.selected ? <Check size={20} color={colors.onPrimary} weight="bold" /> : null}
-              </View>
+        >
+          <View style={styles.head}>
+            <Badge label={draft.type === 'mcq' ? 'QCM' : 'FICHE'} tone="primary" />
+            <View style={styles.spacer} />
+            <View
+              style={[
+                styles.check,
+                {
+                  borderColor: draft.selected ? colors.primary : colors.hairline,
+                  backgroundColor: draft.selected ? colors.primary : 'transparent',
+                },
+              ]}
+            >
+              {draft.selected ? <Check size={20} color={colors.onPrimary} weight="bold" /> : null}
             </View>
-            <Txt variant="bodyStrong" raw>{draft.question}</Txt>
-            <Txt variant="bodySm" tone="muted" numberOfLines={3} raw>
-              {draft.answer}
-            </Txt>
-          </Surface>
-        </PressableScale>
+          </View>
+          <Txt variant="bodyStrong" raw>{draft.question}</Txt>
+          <Txt variant="bodySm" tone="muted" numberOfLines={3} raw>
+            {draft.answer}
+          </Txt>
+        </Surface>
       ))}
     </View>
   );

@@ -342,6 +342,8 @@ export type BloubProps = {
   blinking?: boolean;
   /** Réagit quand on le touche (il s'écrase, cligne, et vibre légèrement). */
   pokable?: boolean;
+  /** Zya : corps toujours à l'encre, quelle que soit l'humeur (visage et accessoire changent). */
+  ink?: boolean;
 };
 
 /**
@@ -350,11 +352,12 @@ export type BloubProps = {
  * Chaque humeur change sa couleur, son visage, son mouvement et son accessoire.
  * Mouvement réduit : la pose et l'accessoire restent, sans mouvement.
  */
-export function Bloub({ size = 96, mood = 'idle', blinking = true, pokable = false }: BloubProps) {
+export function Bloub({ size = 96, mood = 'idle', blinking = true, pokable = false, ink = false }: BloubProps) {
   const { colors, reduceMotion } = useTheme();
   const spec = moodSpec(mood);
-  const bodyColor = spec.body === 'ink' ? colors.bloub.body : colors.mood[spec.body].fill;
-  const accent = spec.body === 'ink' ? colors.mood.sun.fill : colors.mood[spec.body].strong;
+  const inkBody = ink || spec.body === 'ink';
+  const bodyColor = inkBody ? colors.bloub.body : colors.mood[spec.body as Exclude<typeof spec.body, 'ink'>].fill;
+  const accent = inkBody ? colors.mood.sun.fill : colors.mood[spec.body as Exclude<typeof spec.body, 'ink'>].strong;
   const featureColor = colors.bloub.body;
 
   const stretch = useSharedValue(0);

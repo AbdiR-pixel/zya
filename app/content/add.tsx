@@ -42,27 +42,25 @@ export default function AddContentScreen() {
     <Screen title="Ajouter du contenu" onBack={() => router.back()}>
       <View style={styles.list}>
         {methods.map((method) => (
-          <PressableScale
+          <Surface
             key={method.title}
             accessibilityRole="button"
             accessibilityLabel={method.title}
             accessibilityHint={method.description}
             onPress={() => router.push(method.route)}
-            scaleTo={0.985}
+            style={styles.row}
           >
-            <Surface style={styles.row}>
-              <View style={[styles.tile, { backgroundColor: colors.primarySoft }]}>
-                <method.icon size={24} color={colors.primary} />
-              </View>
-              <View style={styles.text}>
-                <Txt variant="cardTitle">{method.title}</Txt>
-                <Txt variant="caption" tone="muted">
-                  {method.description}
-                </Txt>
-              </View>
-              <CaretRight size={20} color={colors.inkMuted} />
-            </Surface>
-          </PressableScale>
+            <View style={[styles.tile, { backgroundColor: colors.primarySoft }]}>
+              <method.icon size={24} color={colors.primary} />
+            </View>
+            <View style={styles.text}>
+              <Txt variant="cardTitle">{method.title}</Txt>
+              <Txt variant="caption" tone="muted">
+                {method.description}
+              </Txt>
+            </View>
+            <CaretRight size={20} color={colors.inkMuted} />
+          </Surface>
         ))}
       </View>
       <Txt variant="caption" tone="faint">

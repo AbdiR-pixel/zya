@@ -95,3 +95,34 @@ export function dayOfYear(date: Date = new Date()): number {
   const start = new Date(date.getFullYear(), 0, 0);
   return Math.floor((date.getTime() - start.getTime()) / 86_400_000);
 }
+
+type StudySubject = { id: string; name: string; stats: { due: number; cards: number } };
+
+/** La matière de « Commencer » et du bouton lecture : la plus en retard, sinon la première qui a des cartes. */
+export function nextToStudy<T extends StudySubject>(subjects: readonly T[]): T | undefined {
+  const due = [...subjects].filter((subject) => subject.stats.due > 0).sort((a, b) => b.stats.due - a.stats.due);
+  return due[0] ?? subjects.find((subject) => subject.stats.cards > 0) ?? subjects[0];
+}
+
+/** Durée annoncée d'une session : environ 30 secondes par carte, une minute au moins. */
+export const sessionMinutes = (cards: number) => Math.max(1, Math.ceil(cards / 2));
+
+export type BuddyNudge = { key: string; mood: BloubMood; message: string; values: (string | number)[]; subjectId?: string };
+
+/**
+ * Zya : la bulle de Bloub sur l'accueil tient en une ligne courte, avec une seule action
+ * (toucher la bulle lance la matière proposée).
+ */
+export function buddyNudge(input: BuddyInput): BuddyNudge | null {
+  if (input.subjects.length === 0) return null;
+  const hour = input.hour ?? 12;
+  const first = input.subjects.filter((subject) => subject.stats.due > 0).sort((a, b) => b.stats.due - a.stats.due)[0];
+  const subjectId = first?.id;
+  if (input.streakRisk && input.streakRisk !== 'none' && input.goalDone < input.goalTarget) {
+    return { key: 'risk', mood: 'worried', message: 'Ta série est en danger ! Une session ?', values: [], subjectId };
+  }
+  if (input.goalDone >= input.goalTarget) return { key: 'goal', mood: 'proud', message: 'Objectif du jour atteint, bravo !', values: [] };
+  if (hour >= 23 || hour < 5) return { key: 'late', mood: 'sleepy', message: 'Cinq cartes et au lit ?', values: [], subjectId };
+  if (first) return { key: 'due', mood: hour < 11 ? 'hello' : 'idle', message: 'Psst ! On attaque {0} ?', values: [first.name], subjectId };
+  return { key: 'cheer', mood: 'happy', message: 'Tout est à jour. Bien joué !', values: [] };
+}

@@ -1,21 +1,20 @@
 import { t, tp } from '@/i18n';
 import React, { useCallback, useEffect, useState } from 'react';
-import { BookOpen, Menu, Stats } from '@/components/icons';
+import { BookOpen, Plus, Search } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { BottomSheet, EmptyState, Screen, useToast } from '@/components/kit';
-import { SubjectCard } from '@/components/subjects/SubjectCard';
+import { BottomSheet, EmptyState, HardShadow, IconButton, Input, Screen, SHADOW, useToast } from '@/components/kit';
+import { subjectMood } from '@/components/subjects/SubjectIcon';
+import type { SubjectWithStats } from '@/types';
 import { Txt } from '@/components/kit';
 import { UPCOMING } from '@/content';
-import { radius } from '@/constants/spacing';
 import { useTheme } from '@/theme';
 import { SubjectForm, SubjectFormValues } from '@/components/subjects/SubjectForm';
-import { spacing } from '@/constants/spacing';
 import { subjectService } from '@/features/subjects/subject.service';
 import { useSubjects } from '@/hooks/useSubjects';
 import { haptics } from '@/lib/haptics';
 
-/** Bibliothèque (§9) : toutes les matières, et un seul point d'entrée pour en créer une. */
+/** Matières : grille de piles (une par matière), recherche, et le « + » pour en créer une. */
 export default function LibraryScreen() {
   const router = useRouter();
   const toast = useToast();
@@ -53,13 +52,31 @@ export default function LibraryScreen() {
     [refresh, toast],
   );
 
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLocaleLowerCase();
+  const shown = needle ? subjects.filter((subject) => subject.name.toLocaleLowerCase().includes(needle)) : subjects;
+  const upcoming = needle ? UPCOMING.filter((course) => course.name.toLocaleLowerCase().includes(needle)) : UPCOMING;
+
   return (
-    <Screen
-      title="Tes cours"
-      subtitle={subjects.length > 0 ? tp(subjects.length, '{0} matière', '{0} matières') : undefined}
-      topLeft={{ icon: Menu, label: 'Réglages', onPress: () => router.navigate('/settings') }}
-      topRight={{ icon: Stats, label: 'Tes progrès', onPress: () => router.navigate('/progress') }}
-    >
+    <Screen tabBar>
+      <View style={styles.header}>
+        <Txt variant="largeTitle" accessibilityRole="header" style={styles.flex}>
+          Matières
+        </Txt>
+        <IconButton
+          icon={Search}
+          label={searching ? 'Fermer la recherche' : 'Chercher une matière'}
+          onPress={() => {
+            setSearching((value) => !value);
+            setQuery('');
+          }}
+        />
+        <IconButton icon={Plus} label="Ajouter une matière" tone="primary" onPress={() => setSheetOpen(true)} />
+      </View>
+
+      {searching ? <Input label="Chercher une matière" value={query} onChangeText={setQuery} placeholder="Nom de la matière" autoFocus /> : null}
+
       {subjects.length === 0 ? (
         <EmptyState
           mascot
@@ -70,30 +87,38 @@ export default function LibraryScreen() {
           onAction={() => setSheetOpen(true)}
         />
       ) : (
-        <View style={styles.list}>
-          {subjects.map((subject) => (
-            <SubjectCard
-              key={subject.id}
-              subject={subject}
-              onPress={() => router.push(`/subject/${subject.id}`)}
-            />
+        <View style={styles.grid}>
+          {shown.map((subject) => (
+            <SubjectStack key={subject.id} subject={subject} onPress={() => router.push(`/subject/${subject.id}`)} />
           ))}
           {/* Cours annoncés : ils arriveront avec une mise à jour de l'app (voir src/content). */}
-          {UPCOMING.map((course) => (
-            <View
-              key={course.id}
-              accessible
-              accessibilityLabel={t('{0}, bientôt', course.name)}
-              style={[styles.soon, { borderColor: colors.hairline }]}
-            >
-              <Txt variant="bodyStrong" tone="muted" raw>
-                {course.name}
-              </Txt>
-              <Txt variant="caption" tone="faint">
-                bientôt
-              </Txt>
+          {upcoming.map((course) => (
+            <View key={course.id} style={styles.cell}>
+              <HardShadow dashed radius={22} accessible accessibilityLabel={t('{0}, bientôt', course.name)} style={styles.dashed}>
+                <Txt variant="name" raw numberOfLines={2} style={styles.name}>
+                  {course.name}
+                </Txt>
+                <Txt variant="meta" tone="muted">
+                  bientôt
+                </Txt>
+              </HardShadow>
             </View>
           ))}
+          {needle ? null : (
+            <View style={styles.cell}>
+              <HardShadow
+                dashed
+                radius={22}
+                accessibilityRole="button"
+                accessibilityLabel={t('Nouvelle matière')}
+                onPress={() => setSheetOpen(true)}
+                style={[styles.dashed, styles.center]}
+              >
+                <Plus size={24} color={colors.ink} />
+                <Txt variant="name">Nouvelle matière</Txt>
+              </HardShadow>
+            </View>
+          )}
         </View>
       )}
 
@@ -111,7 +136,52 @@ export default function LibraryScreen() {
   );
 }
 
+/** Une matière en pile : carte blanche inclinée derrière, carte de la couleur du cours devant. */
+function SubjectStack({ subject, onPress }: { subject: SubjectWithStats; onPress: () => void }) {
+  const { colors } = useTheme();
+  const { stats } = subject;
+  const meta = `${tp(stats.cards, '{0} carte', '{0} cartes')} · ${Math.round(stats.progress * 100)} %`;
+  return (
+    <View style={styles.cell}>
+      <View style={[styles.back, { backgroundColor: colors.raised, borderColor: colors.ink }]} />
+      <HardShadow
+        accessibilityRole="button"
+        accessibilityLabel={`${subject.name}. ${meta}. ${t('{0} à revoir', stats.due)}`}
+        onPress={onPress}
+        offset={SHADOW.regular}
+        radius={22}
+        color={colors.mood[subjectMood(subject)].fill}
+        style={styles.front}
+      >
+        <Txt variant="name" raw numberOfLines={3} style={styles.name}>
+          {subject.name}
+        </Txt>
+        <Txt variant="meta" style={styles.metaText}>
+          {meta}
+        </Txt>
+      </HardShadow>
+      {stats.due > 0 ? (
+        <View pointerEvents="none" style={[styles.badge, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
+          <Txt variant="badge">{t('{0} à revoir', stats.due)}</Txt>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const CARD_W = 148;
+const CARD_H = 126;
+
 const styles = StyleSheet.create({
-  list: { gap: spacing.sm },
-  soon: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, paddingHorizontal: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed' },
+  flex: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
+  cell: { width: '48%', maxWidth: 154, height: 136 + 8, alignItems: 'flex-start', justifyContent: 'flex-end' },
+  back: { position: 'absolute', left: 4, bottom: 10, width: CARD_W, height: CARD_H, borderRadius: 22, borderWidth: 2, borderCurve: 'continuous', transform: [{ rotate: '4deg' }] },
+  front: { width: CARD_W, height: CARD_H, padding: 14, gap: 4, justifyContent: 'flex-end' },
+  dashed: { width: CARD_W, height: CARD_H, padding: 14, gap: 4, justifyContent: 'flex-end', marginBottom: 4 },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  name: { fontSize: 16, lineHeight: 20 },
+  metaText: { fontFamily: 'Figtree_600SemiBold' },
+  badge: { position: 'absolute', top: 0, right: 0, borderRadius: 10, borderWidth: 2, paddingHorizontal: 8, paddingVertical: 3, borderCurve: 'continuous' },
 });

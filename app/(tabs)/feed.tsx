@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COURSE_MOODS, FeedNotion, FeedQuiz } from '@/components/feed/FeedCard';
-import { BookOpen, DiceFive, Menu } from '@/components/icons';
-import { EmptyState, IconButton, PressableScale, Txt } from '@/components/kit';
-import { TAB_BAR_SPACE } from '@/components/kit/FloatingTabBar';
+import { FeedNotion, FeedQuiz } from '@/components/feed/FeedCard';
+import { BookOpen, DiceFive } from '@/components/icons';
+import { EmptyState, HardShadow, IconButton, SHADOW, Txt } from '@/components/kit';
+import { TAB_BAR_REACH, TAB_BAR_SPACE } from '@/components/kit/FloatingTabBar';
 import { UPCOMING } from '@/content';
-import { radius, spacing } from '@/constants/spacing';
+import { spacing } from '@/constants/spacing';
 import type { FeedFilter, FeedItem } from '@/features/feed/feed.service';
 import { chapterTitle, courseMeta, useFeed } from '@/hooks/useFeed';
 import { t } from '@/i18n';
@@ -21,7 +20,6 @@ const sameFilter = (a: FeedFilter, b: FeedFilter) =>
  * Un quiz flash toutes les 4 cartes. Favori et « À revoir » à portée de pouce.
  */
 export default function FeedScreen() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const feed = useFeed();
@@ -49,7 +47,7 @@ export default function FeedScreen() {
 
   const total = feed.items.length;
   // La pilule flottante passe par-dessus le bas du fil : chaque page garde cette place libre.
-  const bottomSpace = Math.max(insets.bottom, 12) + 8 + (TAB_BAR_SPACE - 40) + spacing.sm;
+  const bottomSpace = Math.max(insets.bottom, 12) + 8 + TAB_BAR_REACH + spacing.sm;
   const renderItem = useCallback(
     ({ item, index }: { item: FeedItem; index: number }) => {
       const meta = courseMeta(item.card.subjectId);
@@ -57,14 +55,18 @@ export default function FeedScreen() {
         card: item.card,
         courseShort: meta?.short ?? '',
         chapter: chapterTitle(item.card.documentId),
-        mood: COURSE_MOODS[(meta?.index ?? 0) % COURSE_MOODS.length]!,
+        mood: meta?.mood ?? 'sun',
         position: index + 1,
         total,
       };
       return (
         <View style={[styles.page, { height: pageHeight, paddingBottom: bottomSpace }]}>
           {item.card.type === 'mcq' ? (
-            <FeedQuiz {...common} onAnswer={(correct) => void feed.answerQuiz(item.card, correct)} />
+            <FeedQuiz
+              {...common}
+              onAnswer={(correct) => void feed.answerQuiz(item.card, correct)}
+              onNext={index + 1 < total ? () => listRef.current?.scrollToIndex({ index: index + 1, animated: true }) : undefined}
+            />
           ) : (
             <FeedNotion {...common} onFavorite={() => void feed.toggleFavorite(item.card)} onFlag={() => void feed.toggleFlagged(item.card)} />
           )}
@@ -76,9 +78,8 @@ export default function FeedScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.canvas, paddingTop: insets.top + spacing.xs }]}>
-      <View style={[styles.header, { paddingLeft: insets.left + spacing.md, paddingRight: insets.right + spacing.md }]}>
-        <IconButton icon={Menu} label="Réglages" onPress={() => router.navigate('/settings')} />
-        <Txt variant="sectionTitle" accessibilityRole="header">
+      <View style={[styles.header, { paddingLeft: insets.left + 20, paddingRight: insets.right + 20 }]}>
+        <Txt variant="largeTitle" accessibilityRole="header">
           Fil
         </Txt>
         <IconButton icon={DiceFive} label="Mélanger le fil" onPress={feed.shuffle} />
@@ -89,40 +90,34 @@ export default function FeedScreen() {
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.chipRow}
-        contentContainerStyle={[styles.chips, { paddingLeft: insets.left + spacing.md }]}
+        contentContainerStyle={[styles.chips, { paddingLeft: insets.left + 20, paddingRight: insets.right + 20 }]}
       >
         {chips.map((chip) => {
           const selected = sameFilter(chip.filter, feed.filter);
           return (
-            <PressableScale
+            <HardShadow
               key={chip.key}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               accessibilityLabel={chip.count ? `${chip.label}, ${chip.count}` : chip.label}
               onPress={() => feed.setFilter(chip.filter)}
-              scaleTo={0.96}
-              style={[
-                styles.chip,
-                { backgroundColor: selected ? colors.primarySoft : colors.surface, borderColor: selected ? colors.primary : colors.hairline },
-              ]}
+              offset={SHADOW.small}
+              radius={15}
+              color={selected ? colors.primary : colors.raised}
+              style={styles.chip}
             >
-              <Txt variant="bodySm" tone={selected ? 'primary' : 'default'} raw>
+              <Txt variant="chip" raw>
                 {chip.count ? `${chip.label} · ${chip.count}` : chip.label}
               </Txt>
-            </PressableScale>
+            </HardShadow>
           );
         })}
         {UPCOMING.map((course) => (
-          <View
-            key={course.id}
-            accessible
-            accessibilityLabel={t('{0}, bientôt', course.name)}
-            style={[styles.chip, styles.soon, { borderColor: colors.hairline }]}
-          >
-            <Txt variant="bodySm" tone="faint" raw>
+          <HardShadow key={course.id} dashed radius={15} accessible accessibilityLabel={t('{0}, bientôt', course.name)} style={styles.chip}>
+            <Txt variant="chip" tone="muted" raw>
               {`${course.short} · ${t('bientôt')}`}
             </Txt>
-          </View>
+          </HardShadow>
         ))}
       </ScrollView>
 
@@ -175,10 +170,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   chipRow: { flexGrow: 0, flexShrink: 0 },
-  chips: { gap: spacing.xs, paddingVertical: spacing.sm, paddingRight: spacing.md, alignItems: 'center' },
-  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radius.full, borderWidth: 1 },
-  soon: { borderStyle: 'dashed' },
-  // 7 : place du motif d'emboîtement (bloc décalé en bas à gauche).
-  page: { paddingTop: spacing.xxs, paddingRight: spacing.md, paddingLeft: spacing.md },
+  chips: { gap: spacing.xs, paddingTop: spacing.sm, paddingBottom: spacing.sm, alignItems: 'flex-start' },
+  chip: { height: 40, justifyContent: 'center', paddingHorizontal: 14 },
+  page: { paddingTop: spacing.xxs, paddingRight: 20, paddingLeft: 20 },
   empty: { flex: 1, justifyContent: 'center', padding: spacing.md },
 });

@@ -1,116 +1,103 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Plus, type Icon as AppIcon } from '@/components/icons';
-import { motion } from '@/constants/motion';
-import { elevation, radius, spacing } from '@/constants/spacing';
+import { Play, type Icon as AppIcon } from '@/components/icons';
 import { t } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
-import { Glass } from './Glass';
-import { PressableScale } from './PressableScale';
+import { BORDER, HardShadow, SHADOW } from './HardShadow';
 import { Txt } from './Txt';
 
 export type TabItem = { key: string; label: string; icon: AppIcon };
 
 export type FloatingTabBarProps = {
+  /** Quatre onglets : les deux premiers à gauche du bouton lecture, les deux autres à droite. */
   items: TabItem[];
   activeKey: string;
   onSelect: (key: string) => void;
-  onAdd: () => void;
-  addLabel: string;
+  /** Bouton lecture du centre : lance la révision du jour. */
+  onPlay: () => void;
+  playLabel: string;
 };
 
-const HEIGHT = 64;
-const PAD = 6;
+const HEIGHT = 70;
+const PLAY = 64;
+const GAP = 76;
 
 /**
- * Barre d'onglets flottante en verre. La pastille lagon glisse jusqu'à l'onglet choisi
- * (ressort critique, repris depuis sa position si on change d'avis en route).
- * L'écart avec le bas s'adapte à chaque téléphone : zone sûre + 12 px au moins.
+ * Barre d'onglets flottante : blanche, bordée d'encre, posée sur son ombre dure. Au centre,
+ * le bouton lecture lagon dépasse à moitié au-dessus de la barre. Marges de 20, au-dessus de
+ * la zone sûre de chaque téléphone.
  */
-export function FloatingTabBar({ items, activeKey, onSelect, onAdd, addLabel }: FloatingTabBarProps) {
-  const { colors, reduceMotion } = useTheme();
+export function FloatingTabBar({ items, activeKey, onSelect, onPlay, playLabel }: FloatingTabBarProps) {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const [width, setWidth] = useState(0);
-  const index = Math.max(0, items.findIndex((item) => item.key === activeKey));
-  const itemWidth = width > 0 ? (width - PAD * 2) / items.length : 0;
-  const position = useSharedValue(index);
+  const half = Math.ceil(items.length / 2);
 
-  useEffect(() => {
-    position.value = reduceMotion ? index : withSpring(index, motion.snap);
-  }, [index, position, reduceMotion]);
-
-  const pill = useAnimatedStyle(() => ({
-    width: itemWidth,
-    opacity: itemWidth > 0 ? 1 : 0,
-    transform: [{ translateX: position.value * itemWidth }],
-  }));
+  const tab = (item: TabItem) => {
+    const active = item.key === activeKey;
+    const Glyph = item.icon;
+    const color = active ? colors.ink : colors.inkMuted;
+    return (
+      <Pressable
+        key={item.key}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: active }}
+        accessibilityLabel={t(item.label)}
+        onPress={() => {
+          if (active) return;
+          haptics.select();
+          onSelect(item.key);
+        }}
+        style={({ pressed }) => [styles.item, pressed && { opacity: 0.6 }]}
+      >
+        <Glyph size={22} color={color} weight={active ? 'fill' : 'regular'} />
+        <Txt variant="badge" style={[styles.label, { color, fontFamily: active ? 'Figtree_800ExtraBold' : 'Figtree_600SemiBold' }]}>
+          {item.label}
+        </Txt>
+      </Pressable>
+    );
+  };
 
   return (
-    <View pointerEvents="box-none" style={[styles.root, { bottom: Math.max(insets.bottom, 12) + 8, left: insets.left + spacing.md, right: insets.right + spacing.md }]}>
-      <Glass
-        intensity={50}
-        accessibilityRole="tablist"
-        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-        style={[styles.bar, { borderColor: colors.hairlineStrong }, elevation.floating]}
-      >
-        <Animated.View pointerEvents="none" style={[styles.pill, { backgroundColor: colors.primary }, pill]} />
-        {items.map((item) => {
-          const active = item.key === activeKey;
-          const Glyph = item.icon;
-          const color = active ? colors.onPrimary : colors.inkMuted;
-          return (
-            <PressableScale
-              key={item.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={t(item.label)}
-              scaleTo={0.94}
-              haptic={false}
-              onPress={() => {
-                if (active) return;
-                haptics.select();
-                onSelect(item.key);
-              }}
-              style={styles.item}
-            >
-              <Glyph size={22} color={color} weight={active ? 'fill' : 'regular'} />
-              <Txt variant="caption" style={{ color }}>
-                {item.label}
-              </Txt>
-            </PressableScale>
-          );
-        })}
-      </Glass>
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel={t(addLabel)}
-        onPress={onAdd}
-        scaleTo={0.9}
-        style={[styles.add, { backgroundColor: colors.heroButton }, elevation.floating]}
-      >
-        <Plus size={26} color={colors.onHeroButton} weight="bold" />
-      </PressableScale>
+    <View
+      pointerEvents="box-none"
+      style={[styles.root, { bottom: Math.max(insets.bottom, 12) + 8, left: insets.left + 20, right: insets.right + 20 }]}
+    >
+      <HardShadow accessibilityRole="tablist" offset={SHADOW.regular} radius={26} color={colors.raised} style={styles.bar}>
+        {items.slice(0, half).map(tab)}
+        <View style={styles.gap} />
+        {items.slice(half).map(tab)}
+      </HardShadow>
+      <View pointerEvents="box-none" style={styles.playSlot}>
+        <HardShadow
+          accessibilityRole="button"
+          accessibilityLabel={t(playLabel)}
+          onPress={onPlay}
+          offset={SHADOW.regular}
+          radius={22}
+          color={colors.primary}
+          style={styles.play}
+        >
+          <Play size={26} color={colors.ink} weight="fill" />
+        </HardShadow>
+      </View>
     </View>
   );
 }
 
 /** Hauteur réservée en bas des écrans à onglets, pour que rien ne passe sous la barre. */
 export const TAB_BAR_SPACE = HEIGHT + 40;
+/** Haut du bouton lecture, mesuré depuis le bas de la barre (barre + ombre + moitié du bouton). */
+export const TAB_BAR_REACH = HEIGHT + SHADOW.regular + PLAY / 2;
 
 const styles = StyleSheet.create({
-  root: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  bar: {
-    flex: 1,
-    height: HEIGHT,
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    padding: PAD,
-  },
-  pill: { position: 'absolute', top: PAD, bottom: PAD, left: PAD, borderRadius: radius.full },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  add: { width: HEIGHT, height: HEIGHT, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
+  root: { position: 'absolute' },
+  bar: { height: HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 - BORDER },
+  item: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  label: { fontSize: 11 },
+  gap: { width: GAP },
+  // Le bouton lecture est centré et dépasse de moitié au-dessus de la barre.
+  playSlot: { position: 'absolute', top: -PLAY / 2, left: 0, right: 0, alignItems: 'center' },
+  play: { width: PLAY, height: PLAY, alignItems: 'center', justifyContent: 'center' },
 });

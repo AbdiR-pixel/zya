@@ -1,3 +1,5 @@
+import type { MoodColor } from '@/constants/colors';
+
 /**
  * Format d'un cours intégré à Zya.
  *
@@ -55,11 +57,13 @@ export type Course = {
   icon: string;
   /** Une ligne : enseignant, niveau, source. */
   description?: string;
+  /** Couleur d'humeur du cours, partout dans l'app (pile, tuiles, fil). */
+  mood: MoodColor;
   chapters: Chapter[];
 };
 
 /** Cours annoncé, sans contenu encore. */
-export type UpcomingCourse = { id: string; short: string; name: string };
+export type UpcomingCourse = { id: string; short: string; name: string; mood: MoodColor };
 
 export const isHardProblem = (question: QuizQuestion | HardProblem): question is HardProblem =>
   'type' in question && question.type === 'pb';

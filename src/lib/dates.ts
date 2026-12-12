@@ -43,6 +43,14 @@ export function greeting(date: Date = new Date()): string {
   return 'Bonsoir';
 }
 
+/** Salutation courte de l'accueil Zya : Bonjour le matin, Salut l'après-midi, Bonsoir ensuite. */
+export function hello(date: Date = new Date()): string {
+  const h = date.getHours();
+  if (h >= 5 && h < 12) return 'Bonjour';
+  if (h >= 12 && h < 18) return 'Salut';
+  return 'Bonsoir';
+}
+
 export function relativeDay(timestamp: number, now: number = Date.now()): string {
   const diff = Math.round((timestamp - now) / DAY_MS);
   if (diff <= 0) return 'à revoir';

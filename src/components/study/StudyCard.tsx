@@ -14,7 +14,7 @@ import { Rich } from '@/components/content/Rich';
 import { plainText } from '@/features/content/rich';
 import { PressableScale } from '@/components/kit/PressableScale';
 import { motion } from '@/constants/motion';
-import { elevation, radius, spacing } from '@/constants/spacing';
+import { radius, spacing } from '@/constants/spacing';
 import { swipeDecision } from '@/lib/gesture';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
@@ -107,13 +107,13 @@ export function StudyCard({ question, answer, formula, example, revealed, onReve
   const knewStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, x.value / (width * 0.3))) }));
   const againStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, -x.value / (width * 0.3))) }));
 
-  const face = [styles.face, { backgroundColor: colors.raised, borderColor: colors.hairline }];
+  const face = [styles.face, { backgroundColor: colors.raised, borderColor: colors.ink }];
 
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.container, { minHeight: faceHeight }, cardStyle]}>
-        {/* Bloc lilas qui dépasse : le motif d'emboîtement, couleur de la concentration. */}
-        <View style={[styles.block, { backgroundColor: colors.mood.lilac.fill }]} />
+        {/* Ombre dure : bloc d'encre plein, décalé tout droit vers le bas. */}
+        <View style={[styles.block, { backgroundColor: colors.ink }]} />
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={revealed ? `Réponse : ${plainText(answer)}` : `Question : ${plainText(question)}`}
@@ -123,8 +123,8 @@ export function StudyCard({ question, answer, formula, example, revealed, onReve
           scaleTo={0.985}
           style={[styles.fill, { minHeight: faceHeight }]}
         >
-          <Animated.View onLayout={(event) => measure(event.nativeEvent.layout.height)} style={[...face, elevation.raised, frontStyle]}>
-            <Txt variant="eyebrow" tone="muted">
+          <Animated.View onLayout={(event) => measure(event.nativeEvent.layout.height)} style={[...face, frontStyle]}>
+            <Txt variant="eyebrow" tone="primary">
               QUESTION
             </Txt>
             <Rich variant="study" center text={question} />
@@ -135,7 +135,7 @@ export function StudyCard({ question, answer, formula, example, revealed, onReve
             </View>
           </Animated.View>
 
-          <Animated.View onLayout={(event) => measure(event.nativeEvent.layout.height)} style={[...face, elevation.raised, backStyle]}>
+          <Animated.View onLayout={(event) => measure(event.nativeEvent.layout.height)} style={[...face, backStyle]}>
             <Txt variant="eyebrow" tone="primary">
               RÉPONSE
             </Txt>
@@ -173,18 +173,18 @@ export function StudyCard({ question, answer, formula, example, revealed, onReve
 const HEIGHT = 300;
 
 const styles = StyleSheet.create({
-  container: { minHeight: HEIGHT, marginLeft: 8, marginBottom: 8 },
+  container: { minHeight: HEIGHT, marginBottom: 6 },
   fill: { minHeight: HEIGHT },
-  block: { position: 'absolute', left: -8, right: 8, top: 8, bottom: -8, borderRadius: radius.xxl, borderCurve: 'continuous' },
+  block: { position: 'absolute', left: 0, right: 0, top: 6, bottom: -6, borderRadius: 30, borderCurve: 'continuous' },
   face: {
     position: 'absolute',
     left: 0,
     right: 0,
     top: 0,
     minHeight: HEIGHT,
-    borderRadius: radius.xxl,
+    borderRadius: 30,
     borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 2,
     padding: spacing.lg,
     // Place pour la consigne du bas, même quand une longue réponse agrandit la carte.
     paddingBottom: spacing.xxxl,

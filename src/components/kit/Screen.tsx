@@ -55,7 +55,7 @@ export function Screen({ children, title, rawTitle, subtitle, eyebrow, topLeft, 
       {leading}
       <View style={styles.headerText}>
         {eyebrow ? (
-          <Txt variant="eyebrow" tone="muted">
+          <Txt variant="eyebrow" tone="primary">
             {eyebrow.toLocaleUpperCase()}
           </Txt>
         ) : null}
@@ -82,7 +82,7 @@ export function Screen({ children, title, rawTitle, subtitle, eyebrow, topLeft, 
       </View>
     ) : null;
 
-  const padding = { paddingTop: insets.top + spacing.xs, paddingLeft: insets.left + spacing.md, paddingRight: insets.right + spacing.md };
+  const padding = { paddingTop: insets.top + spacing.xs, paddingLeft: insets.left + 20, paddingRight: insets.right + 20 };
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.canvas }]}>

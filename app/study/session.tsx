@@ -214,7 +214,7 @@ export default function SessionScreen() {
               />
               {revealed ? (
                 <Surface style={styles.expected}>
-                  <Txt variant="eyebrow" tone="muted">
+                  <Txt variant="eyebrow" tone="primary">
                     RÉPONSE ATTENDUE
                   </Txt>
                   <Rich variant="bodySm" text={card.answer} />

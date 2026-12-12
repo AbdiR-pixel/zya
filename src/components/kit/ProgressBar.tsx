@@ -34,7 +34,7 @@ export function ProgressBar({ value, height = 8, label, color }: ProgressBarProp
       accessibilityLabel={label ? t(label) : undefined}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      style={[styles.track, { height, backgroundColor: colors.surfaceMuted }]}
+      style={[styles.track, { height: height + 4, backgroundColor: colors.raised, borderColor: colors.ink }]}
     >
       <Animated.View style={[styles.fill, { backgroundColor: color ?? colors.primary }, fill]} />
     </View>
@@ -42,6 +42,6 @@ export function ProgressBar({ value, height = 8, label, color }: ProgressBarProp
 }
 
 const styles = StyleSheet.create({
-  track: { borderRadius: radius.full, overflow: 'hidden', alignSelf: 'stretch' },
+  track: { borderRadius: radius.full, borderWidth: 2, overflow: 'hidden', alignSelf: 'stretch' },
   fill: { height: '100%', borderRadius: radius.full },
 });

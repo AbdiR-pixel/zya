@@ -149,7 +149,7 @@ export default function ManualCardScreen() {
                 style={[
                   styles.letter,
                   {
-                    borderColor: correctIndex === index ? colors.primary : colors.hairline,
+                    borderColor: colors.ink,
                     backgroundColor: correctIndex === index ? colors.primarySoft : colors.surface,
                   },
                 ]}
@@ -157,7 +157,7 @@ export default function ManualCardScreen() {
                 {correctIndex === index ? (
                   <Check size={20} color={colors.ink} weight="bold" />
                 ) : (
-                  <Txt variant="eyebrow" tone="muted">
+                  <Txt variant="eyebrow" tone="primary">
                     {LETTERS[index]}
                   </Txt>
                 )}
@@ -187,7 +187,7 @@ export default function ManualCardScreen() {
       )}
 
       <View style={styles.block}>
-        <Txt variant="eyebrow" tone="muted">
+        <Txt variant="eyebrow" tone="primary">
           Difficulté
         </Txt>
         <Segmented options={DIFFICULTIES} value={difficulty} onChange={setDifficulty} />

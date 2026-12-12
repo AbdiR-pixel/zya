@@ -18,17 +18,17 @@ export function CoachMarks({ onDone }: { onDone: () => void }) {
     <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(150)} style={styles.layer}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Visite de l’accueil : menu en haut à gauche, progrès en haut à droite, cours et ajout en bas. Touche pour fermer."
+        accessibilityLabel="Visite de l’accueil : réglages en haut à gauche, ta série en haut à droite, matières, révision du jour et fil en bas. Touche pour fermer."
         onPress={onDone}
         style={styles.fill}
       >
         <View style={[styles.top, { top: insets.top + 56 }]}>
           <HandNote text="Tes réglages" arrow="upLeft" arrowFirst color="#ffffff" />
-          <HandNote text="Tes progrès" arrow="upRight" arrowFirst color="#ffffff" />
+          <HandNote text="Ta série" arrow="upRight" arrowFirst color="#ffffff" />
         </View>
         <View style={[styles.bottom, { bottom: insets.bottom + NAV_OFFSET }]}>
-          <HandNote text="Tes cours ici" arrow="downLeft" color="#ffffff" />
-          <HandNote text="Ajoute une matière" arrow="downRight" color="#ffffff" />
+          <HandNote text="Tes matières" arrow="downLeft" color="#ffffff" />
+          <HandNote text="Le fil de tes cours" arrow="downRight" color="#ffffff" />
         </View>
         <View style={styles.center}>
           <Txt variant="bodySm" center style={styles.hint}>

@@ -59,7 +59,7 @@ export function SubjectForm({ initial, submitLabel, submitting, error, onSubmit 
         onSubmitEditing={handleSubmit}
       />
       <View style={styles.emojiBlock}>
-        <Txt variant="eyebrow" tone="muted">
+        <Txt variant="eyebrow" tone="primary">
           Icône
         </Txt>
         <View style={styles.emojiRow}>
@@ -79,7 +79,7 @@ export function SubjectForm({ initial, submitLabel, submitting, error, onSubmit 
                   styles.emoji,
                   {
                     backgroundColor: selected ? tint.soft : colors.surfaceMuted,
-                    borderColor: selected ? tint.strong : 'transparent',
+                    borderColor: selected ? colors.ink : 'transparent',
                   },
                 ]}
               >

@@ -5,6 +5,7 @@ export { confirmDestructive } from './confirm';
 export { EmptyState } from './EmptyState';
 export { HandNote, HandArrow } from './HandNote';
 export { IconButton } from './IconButton';
+export { HardShadow, SHADOW, BORDER } from './HardShadow';
 export { Input } from './Input';
 export { PressableScale, usePressScale } from './PressableScale';
 export { ProgressBar } from './ProgressBar';

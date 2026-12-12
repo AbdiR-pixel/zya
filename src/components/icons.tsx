@@ -70,6 +70,7 @@ export const PencilSimple = icon('PencilSimple');
 export const Play = icon('Play');
 export const Plus = icon('Plus');
 export const SmileyMeh = icon('SmileyMeh');
+export const Search = icon('Search');
 export const Sparkles = icon('Sparkles');
 export const Star = icon('Star');
 export const Stats = icon('Stats');
