@@ -1,3 +1,7 @@
+import { Rich } from '@/components/content/Rich';
+import { COURSE_PREFIX } from '@/features/content/course.mapper';
+import { hasMarkup } from '@/features/content/rich';
+import type { Card } from '@/types';
 import { t, tp } from '@/i18n';
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -17,6 +21,14 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 type Phase = 'setup' | 'question' | 'result';
 
 /** Examen à choix multiples : un niveau, dix questions, la correction expliquée à la fin. */
+/**
+ * Cours intégrés : les problèmes difficiles et les cartes du fil (longs paragraphes) feraient de mauvais
+ * leurres ; l'examen y puise seulement les QCM. Les cartes de l'utilisatrice restent toutes utilisées.
+ */
+function examCards(cards: Card[]): Card[] {
+  return cards.filter((card) => card.type !== 'problem' && !(card.id.startsWith(COURSE_PREFIX) && card.type === 'flashcard'));
+}
+
 export default function ExamScreen() {
   const { subjectId } = useLocalSearchParams<{ subjectId: string }>();
   const router = useRouter();
@@ -35,7 +47,7 @@ export default function ExamScreen() {
   );
 
   const start = () => {
-    const generated = localExamProvider.generate({ level, cards, seed: Date.now() % 2147483647 });
+    const generated = localExamProvider.generate({ level, cards: examCards(cards), seed: Date.now() % 2147483647 });
     setQuestions(generated);
     setAnswers(generated.map(() => null));
     setIndex(0);
@@ -104,7 +116,7 @@ export default function ExamScreen() {
         }
       >
         <ProgressBar value={(index + 1) / questions.length} label="Avancement de l’examen" />
-        <Txt variant="study">{question.prompt}</Txt>
+        {hasMarkup(question.prompt) ? <Rich variant="study" text={question.prompt} /> : <Txt variant="study">{question.prompt}</Txt>}
         <View style={styles.list}>
           {question.choices.map((choice, i) => (
             <QuizOption
@@ -185,18 +197,18 @@ export default function ExamScreen() {
                 Question {i + 1}
               </Txt>
             </View>
-            <Txt variant="bodyStrong">{question.prompt}</Txt>
+            {hasMarkup(question.prompt) ? <Rich variant="bodyStrong" text={question.prompt} /> : <Txt variant="bodyStrong">{question.prompt}</Txt>}
             {!correct && given !== null ? (
-              <Txt variant="bodySm" tone="danger">
-                {t('Ta réponse : {0}. {1}', LETTERS[given], question.choices[given])}
-              </Txt>
+              <Rich variant="bodySm" tone="danger" text={t('Ta réponse : {0}. {1}', LETTERS[given], question.choices[given])} />
             ) : null}
-            <Txt variant="bodySm" tone="success">
-              {t('Bonne réponse : {0}. {1}', LETTERS[question.correctIndex], question.choices[question.correctIndex])}
-            </Txt>
-            <Txt variant="bodySm" tone="muted">
-              {question.explanation}
-            </Txt>
+            <Rich variant="bodySm" tone="success" text={t('Bonne réponse : {0}. {1}', LETTERS[question.correctIndex], question.choices[question.correctIndex])} />
+            {hasMarkup(question.explanation) ? (
+              <Rich variant="bodySm" tone="muted" text={question.explanation} />
+            ) : (
+              <Txt variant="bodySm" tone="muted">
+                {question.explanation}
+              </Txt>
+            )}
           </Surface>
         );
       })}

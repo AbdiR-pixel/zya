@@ -1,7 +1,20 @@
+@AGENTS.md
+
 # CLAUDE.md — contexte du projet (lu automatiquement par Claude Code)
 
 ## Le projet
-App mobile de révision (nom de travail : Revision App / ASH). Faite pour la copine de l'auteur : réviser ses cours de façon ludique, sans ennui, et rester motivée. Utilisateur principal : une étudiante. Pays de l'auteur : Djibouti (langue de l'UI : français).
+**Zya** : copie d'ASH (dépôt `ash-app`, à ne pas modifier) pour les cours d'électrotechnique de la copine de l'auteur. Même code, même design, même moteur de révision ; seuls changent le nom et le contenu : ses cours sont **intégrés à l'app** (`src/content`), en français.
+- Cours installés : Circuits électriques (chapitres 3 à 6) et Statistique et analyse de données. À venir : Systèmes énergétiques, Mesure et instrumentation (voir `docs/adding-a-course.md`).
+- Deux fonctions propres à Zya : le **Fil** (onglet, cartes plein écran à faire défiler, quiz flash toutes les 4 cartes, favoris, « À revoir ») et les **Problèmes difficiles** (mode de révision `problems`, solution dévoilée étape par étape).
+- Le reste vient d'ASH tel quel : matières ajoutées à la main, import PDF/texte, sessions Leitner, examens, progrès, Bloub, compte facultatif.
+Utilisatrice principale : une étudiante. Pays de l'auteur : Djibouti (langue de l'UI : français).
+
+## Cours intégrés (spécifique à Zya)
+- Format : `src/content/types.ts`. Un cours = `src/content/courses/<id>.ts` + une ligne dans `src/content/index.ts`.
+- Correspondance avec le modèle d'ASH (`src/features/content/course.mapper.ts`) : cours → matière `zya-<id>`, chapitre → document `course`, carte du fil → fiche, QCM → `mcq`, problème → carte `problem` (colonne `steps`).
+- Installation au lancement (`src/db/courses.repository.ts`, appelée par `getDatabase`) : insère le nouveau, met à jour le texte, garde la progression, saute tout si l'empreinte n'a pas changé. Les identifiants de cartes dépendent du texte de la question (pas de la position) : corriger une coquille dans une question remet cette carte à zéro, rien d'autre.
+- Balisage des textes : `<b> <sub> <sup> <br>`, `fr()`, `sq()`, lu par `src/features/content/rich.ts` et affiché par `<Rich>` (`src/components/content/Rich.tsx`). Tout texte de carte s'affiche avec `<Rich>`, jamais `<Txt raw>`.
+- Migration 4 : colonnes `formula`, `steps`, `favorite`, `flagged`, `seenAt` et table `course_versions`.
 
 ## Stack (ne pas en changer sans demander)
 - Expo SDK 58, React Native 0.88.1, React 19.3.0, TypeScript strict, expo-router, expo-sqlite (hors ligne, SQLite = source de vérité).
@@ -21,7 +34,7 @@ App mobile de révision (nom de travail : Revision App / ASH). Faite pour la cop
 - Les pages légales (confidentialité, CGU, cookies, remboursement, suppression de compte) vivent sur le **site vitrine**, pas dans l'app. L'app n'a que des **liens** (onboarding, réglages) et une case de consentement.
 
 ## Marque
-ASH « Sel & Basalte » : logo (deux blocs emboîtés + fenêtre ronde), sel `#F4F1EA` / basalte `#16140F`, lagon `#19C2AE` pour l'action principale (texte encre dessus), 7 couleurs d'humeur pour le sens. Bricolage Grotesque + Figtree. Bloub = le logo vivant, 16 humeurs (`bloub-moods.ts`). Livre de marque : `docs/brand.md` (et le système en ligne « ASH Brand System »), direction : `docs/design/direction.md`, kit : `assets/brand/kit/`.
+Zya garde la marque et le design d'ASH (seul le nom affiché change). ASH « Sel & Basalte » : logo (deux blocs emboîtés + fenêtre ronde), sel `#F4F1EA` / basalte `#16140F`, lagon `#19C2AE` pour l'action principale (texte encre dessus), 7 couleurs d'humeur pour le sens. Bricolage Grotesque + Figtree. Bloub = le logo vivant, 16 humeurs (`bloub-moods.ts`). Livre de marque : `docs/brand.md` (et le système en ligne « ASH Brand System »), direction : `docs/design/direction.md`, kit : `assets/brand/kit/`.
 
 ## Design (résumé)
 Surface calme (sel et basalte), moments vifs (humeurs). Une seule couleur d'action par écran (lagon). Coins continus = 1/6 du côté ; motif d'emboîtement sur une ou deux cartes par écran. Ressorts au format Apple (`constants/motion.ts`) : sans rebond par défaut, rebond seulement après un geste ou une fête. Matières en verre (`Glass`), pleines si « réduire la transparence ». Contraste vérifié par les tests (versions `...Strong` pour le texte), cibles 48 px, texte jusqu'à ×1,6, mouvement réduit = fondus. Formulaires utilisables au clavier, labels d'accessibilité partout, zones sûres.

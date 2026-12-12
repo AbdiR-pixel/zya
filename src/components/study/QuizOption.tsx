@@ -2,6 +2,8 @@ import React from 'react';
 import { Check, X } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 import { Txt } from '@/components/kit';
+import { Rich } from '@/components/content/Rich';
+import { plainText } from '@/features/content/rich';
 import { PressableScale } from '@/components/kit/PressableScale';
 import { radius, spacing } from '@/constants/spacing';
 import { useTheme } from '@/theme';
@@ -38,7 +40,7 @@ export function QuizOption({ letter, label, state, disabled, onPress }: QuizOpti
     <PressableScale
       accessibilityRole="radio"
       accessibilityState={{ selected: state !== 'idle', disabled }}
-      accessibilityLabel={`${letter}. ${label}${suffix}`}
+      accessibilityLabel={`${letter}. ${plainText(label)}${suffix}`}
       disabled={disabled}
       onPress={onPress}
       scaleTo={0.985}
@@ -60,9 +62,7 @@ export function QuizOption({ letter, label, state, disabled, onPress }: QuizOpti
           <Txt variant="eyebrow">{letter}</Txt>
         )}
       </View>
-      <Txt variant="body" style={styles.label} raw>
-        {label}
-      </Txt>
+      <Rich variant="body" style={styles.label} text={label} />
     </PressableScale>
   );
 }

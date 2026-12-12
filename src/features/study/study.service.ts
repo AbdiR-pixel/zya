@@ -12,11 +12,15 @@ import type { Card, CardType, StudyMode, StudySession, UserStats } from '@/types
 export const SESSION_SIZES = [5, 10, 12] as const;
 export type SessionSize = (typeof SESSION_SIZES)[number];
 
+/** Les problèmes difficiles ont leur propre mode : ils ne se glissent pas dans une session rapide. */
+const EVERYDAY_TYPES: CardType[] = ['flashcard', 'open', 'mcq', 'true_false'];
+
 const TYPES_BY_MODE: Record<StudyMode, CardType[] | undefined> = {
-  quick: undefined,
+  quick: EVERYDAY_TYPES,
   flashcards: ['flashcard', 'open'],
   quiz: ['mcq', 'true_false'],
-  challenge: undefined,
+  challenge: EVERYDAY_TYPES,
+  problems: ['problem'],
 };
 
 export const MODE_LABELS: Record<StudyMode, { title: string; description: string }> = {
@@ -24,6 +28,7 @@ export const MODE_LABELS: Record<StudyMode, { title: string; description: string
   flashcards: { title: 'Fiches', description: 'Question, réponse, auto-évaluation' },
   quiz: { title: 'Quiz', description: 'Questions à choix multiples' },
   challenge: { title: 'Défi', description: 'Fiches et QCM mélangés' },
+  problems: { title: 'Problèmes', description: 'Difficiles, en plusieurs étapes' },
 };
 
 export type StartedSession = { session: StudySession; queue: Card[] };
@@ -45,7 +50,7 @@ export async function buildQueue(
     const mixed = interleave(flash, quiz).slice(0, size);
     // Si une famille manque, on complète avec ce qui reste de plus prioritaire.
     if (mixed.length < size) {
-      const extra = await cardsRepository.queueForSubject(subjectId, size, now, undefined, documentId);
+      const extra = await cardsRepository.queueForSubject(subjectId, size, now, EVERYDAY_TYPES, documentId);
       for (const card of extra) {
         if (mixed.length >= size) break;
         if (!mixed.some((c) => c.id === card.id)) mixed.push(card);

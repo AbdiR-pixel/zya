@@ -1,7 +1,8 @@
 import { t, tp } from '@/i18n';
 import React from 'react';
 import { SubjectIcon } from '@/components/subjects/SubjectIcon';
-import { Cards, CaretRight, Exam, FilePdf, FileText, PencilSimple, Trash } from '@/components/icons';
+import { BookOpen, Brain, Cards, CaretRight, Exam, FilePdf, FileText, PencilSimple, Trash } from '@/components/icons';
+import { isCourseSubject } from '@/features/content/course.mapper';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -39,6 +40,10 @@ export default function SubjectScreen() {
       </Screen>
     );
   }
+
+  // Cours intégré : contenu fourni par l'app, ni renommé ni supprimé ; ses problèmes difficiles ont un accès direct.
+  const builtIn = isCourseSubject(subject.id);
+  const problems = cards.filter((card) => card.type === 'problem').length;
 
   const handleDelete = () => {
     confirmDestructive({
@@ -103,15 +108,38 @@ export default function SubjectScreen() {
       </Surface>
 
       <View style={styles.actions}>
-        <IconButton icon={PencilSimple} label="Modifier la matière" onPress={() => router.push(`/subject/edit/${subject.id}`)} />
+        {builtIn ? null : (
+          <IconButton icon={PencilSimple} label="Modifier la matière" onPress={() => router.push(`/subject/edit/${subject.id}`)} />
+        )}
         <IconButton icon={Cards} label="Consulter les cartes" onPress={() => router.push(`/cards/${subject.id}`)} />
         <IconButton icon={Exam} label="Passer un examen" onPress={() => router.push(`/exam/${subject.id}`)} />
-        <IconButton icon={Trash} label="Supprimer la matière" tone="danger" onPress={handleDelete} />
+        {builtIn ? null : <IconButton icon={Trash} label="Supprimer la matière" tone="danger" onPress={handleDelete} />}
       </View>
+
+      {problems > 0 ? (
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={t('Problèmes difficiles, {0}', problems)}
+          accessibilityHint="Des problèmes en plusieurs étapes, solution dévoilée pas à pas"
+          onPress={() => router.push(`/study/setup?subjectId=${subject.id}&mode=problems`)}
+          scaleTo={0.985}
+        >
+          <Surface tone="lilac" style={styles.docRow}>
+            <Brain size={24} color={colors.mood.lilac.strong} />
+            <View style={styles.docText}>
+              <Txt variant="cardTitle">Problèmes difficiles</Txt>
+              <Txt variant="caption" tone="muted">
+                {t('{0} problèmes en plusieurs étapes', problems)}
+              </Txt>
+            </View>
+            <CaretRight size={20} color={colors.inkMuted} />
+          </Surface>
+        </PressableScale>
+      ) : null}
 
       <View style={styles.block}>
         <SectionHeader
-          title="Contenu"
+          title={builtIn ? 'Chapitres' : 'Contenu'}
           actionLabel="+ Ajouter"
           onAction={() => router.push(`/content/add?subjectId=${subject.id}`)}
         />
@@ -134,7 +162,9 @@ export default function SubjectScreen() {
                 scaleTo={0.985}
               >
                 <Surface style={styles.docRow}>
-                  {document.type === 'pdf' ? (
+                  {document.type === 'course' ? (
+                    <BookOpen size={24} color={colors.primary} />
+                  ) : document.type === 'pdf' ? (
                     <FilePdf size={24} color={colors.dangerStrong} />
                   ) : (
                     <FileText size={24} color={colors.primary} />

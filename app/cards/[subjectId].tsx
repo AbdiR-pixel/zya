@@ -1,3 +1,5 @@
+import { Rich } from '@/components/content/Rich';
+import { COURSE_PREFIX } from '@/features/content/course.mapper';
 import React, { useMemo } from 'react';
 import { t, tp } from '@/i18n';
 import { Cards, PencilSimple, Trash } from '@/components/icons';
@@ -58,9 +60,12 @@ export default function CardsScreen() {
           {visible.map((card) => (
             <Surface key={card.id} style={styles.card}>
               <View style={styles.head}>
-                <Badge label={card.type === 'mcq' ? 'QCM' : 'FICHE'} tone="primary" />
+                <Badge label={card.type === 'mcq' ? 'QCM' : card.type === 'problem' ? 'PROBLÈME' : 'FICHE'} tone="primary" />
                 <Badge label={MASTERY_LABELS[card.level] ?? 'Découverte'} />
                 <View style={styles.spacer} />
+                {/* Cartes d'un cours intégré : le texte vient de l'app, il n'est ni modifié ni supprimé ici. */}
+                {card.id.startsWith(COURSE_PREFIX) ? null : (
+                <>
                 <IconButton
                   icon={PencilSimple}
                   label="Modifier cette carte"
@@ -83,11 +88,11 @@ export default function CardsScreen() {
                     })
                   }
                 />
+                </>
+                )}
               </View>
-              <Txt variant="cardTitle" raw>{card.question}</Txt>
-              <Txt variant="bodySm" tone="muted" raw>
-                {card.answer}
-              </Txt>
+              <Rich variant="cardTitle" text={card.question} />
+              <Rich variant="bodySm" tone="muted" text={card.answer} numberOfLines={4} />
               <Txt variant="caption" tone="faint">
                 Box {card.box} · {relativeDay(card.nextReviewAt)}
               </Txt>

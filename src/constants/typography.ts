@@ -29,6 +29,8 @@ export const typography = {
   /** Notes manuscrites. */
   hand: { fontFamily: fontFamilies.hand, fontSize: 22, lineHeight: 26 },
   body: { fontFamily: fontFamilies.body, fontSize: 16, lineHeight: 24 },
+  /** Corps d'une carte du fil : un peu plus grand, lu d'un coup d'œil. */
+  bodyLarge: { fontFamily: fontFamilies.body, fontSize: 17, lineHeight: 26 },
   bodyStrong: { fontFamily: fontFamilies.bodyStrong, fontSize: 16, lineHeight: 24 },
   bodySm: { fontFamily: fontFamilies.body, fontSize: 15, lineHeight: 22, letterSpacing: track(15, 0.003) },
   button: { fontFamily: fontFamilies.bodyBold, fontSize: 16, lineHeight: 20, letterSpacing: track(16, 0.005) },

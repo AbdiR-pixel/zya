@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "ASH",
-    "slug": "abdirahim",
+    "name": "Zya",
+    "slug": "zya",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "revision",
+    "scheme": "zya",
     "userInterfaceStyle": "automatic",
     "android": {
-      "package": "com.revision.app",
+      "package": "com.zya.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/adaptive-foreground.png",
         "monochromeImage": "./assets/brand/adaptive-monochrome.png",
@@ -16,7 +16,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.revision.app"
+      "bundleIdentifier": "com.zya.app"
     },
     "plugins": [
       "expo-router",
@@ -50,9 +50,6 @@
         "asyncRoutes": {
           "web": true
         }
-      },
-      "eas": {
-        "projectId": "f24e4912-a721-4fdd-bf8e-9e91abaad69f"
       }
     },
     "owner": "abdir-pixels"

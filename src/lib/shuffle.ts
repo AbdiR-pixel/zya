@@ -1,8 +1,8 @@
-/** Fisher–Yates. Copie l'entrée : aucune mutation du tableau source. */
-export function shuffle<T>(input: readonly T[]): T[] {
+/** Fisher–Yates. Copie l'entrée : aucune mutation du tableau source. `random` : pour les tests. */
+export function shuffle<T>(input: readonly T[], random: () => number = Math.random): T[] {
   const out = [...input];
   for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     const a = out[i] as T;
     const b = out[j] as T;
     out[i] = b;

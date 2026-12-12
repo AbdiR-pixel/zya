@@ -1,6 +1,6 @@
 import { t, tp } from '@/i18n';
 import React, { useMemo, useState } from 'react';
-import { Cards, CheckCircle, DiceFive, type Icon as AppIcon, Lightning } from '@/components/icons';
+import { Brain, Cards, CheckCircle, DiceFive, type Icon as AppIcon, Lightning } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, EmptyState, PressableScale, Screen, Surface, Txt, Segmented } from '@/components/kit';
@@ -10,7 +10,7 @@ import { useSubject } from '@/hooks/useSubject';
 import { useTheme } from '@/theme';
 import type { StudyMode } from '@/types';
 
-const MODES: StudyMode[] = ['quick', 'flashcards', 'quiz', 'challenge'];
+const MODES: StudyMode[] = ['quick', 'flashcards', 'quiz', 'challenge', 'problems'];
 
 /** Choix du mode et de la longueur (§19, §51) : des sessions courtes, annoncées en minutes. */
 const MODE_ICONS: Record<StudyMode, AppIcon> = {
@@ -18,30 +18,41 @@ const MODE_ICONS: Record<StudyMode, AppIcon> = {
   flashcards: Cards,
   quiz: CheckCircle,
   challenge: DiceFive,
+  problems: Brain,
 };
 
 export default function StudySetupScreen() {
-  const { subjectId } = useLocalSearchParams<{ subjectId: string }>();
+  const params = useLocalSearchParams<{ subjectId: string; mode?: StudyMode; documentId?: string }>();
+  const subjectId = params.subjectId;
   const router = useRouter();
   const { colors } = useTheme();
   const { subject, cards: allCards, documents, due } = useSubject(subjectId);
-  const [documentId, setDocumentId] = useState<string | null>(null);
+  const [documentId, setDocumentId] = useState<string | null>(params.documentId ?? null);
   const cards = useMemo(
     () => (documentId ? allCards.filter((card) => card.documentId === documentId) : allCards),
     [allCards, documentId],
   );
 
-  const [mode, setMode] = useState<StudyMode>('quick');
+  const [mode, setMode] = useState<StudyMode>(params.mode && MODES.includes(params.mode) ? params.mode : 'quick');
   const [size, setSize] = useState<number>(10);
 
   const availability = useMemo(() => {
     const flash = cards.filter((card) => card.type === 'flashcard' || card.type === 'open').length;
     const quiz = cards.filter((card) => card.type === 'mcq' || card.type === 'true_false').length;
-    return { flash, quiz };
+    const problems = cards.filter((card) => card.type === 'problem').length;
+    return { flash, quiz, problems };
   }, [cards]);
 
+  // Le mode Problèmes n'apparaît que là où il y en a (cours intégrés).
+  const modes = useMemo(
+    () => MODES.filter((value) => value !== 'problems' || allCards.some((card) => card.type === 'problem')),
+    [allCards],
+  );
+
   const unavailable =
-    (mode === 'flashcards' && availability.flash === 0) || (mode === 'quiz' && availability.quiz === 0);
+    (mode === 'flashcards' && availability.flash === 0) ||
+    (mode === 'quiz' && availability.quiz === 0) ||
+    (mode === 'problems' && availability.problems === 0);
 
   if (allCards.length === 0) {
     return (
@@ -110,7 +121,7 @@ export default function StudySetupScreen() {
           MODE
         </Txt>
         <View style={styles.modes}>
-          {MODES.map((value) => {
+          {modes.map((value) => {
             const selected = mode === value;
             const info = MODE_LABELS[value];
             return (
@@ -159,8 +170,9 @@ export default function StudySetupScreen() {
       {unavailable ? (
         <Surface style={styles.warning}>
           <Txt variant="bodySm" tone="secondary">
-            Cette matière n’a pas encore de {mode === 'quiz' ? 'QCM' : 'fiches'}. Choisis un autre mode ou
-            ajoute du contenu.
+            {mode === 'problems'
+              ? 'Ce chapitre n’a pas de problème difficile. Choisis toute la matière ou un autre chapitre.'
+              : `Cette matière n’a pas encore de ${mode === 'quiz' ? 'QCM' : 'fiches'}. Choisis un autre mode ou ajoute du contenu.`}
           </Txt>
         </Surface>
       ) : null}

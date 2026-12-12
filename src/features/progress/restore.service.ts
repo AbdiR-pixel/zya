@@ -1,5 +1,5 @@
 import { cardsRepository } from '@/db/cards.repository';
-import { getDatabase, wipeDatabase } from '@/db/database';
+import { getDatabase, reinstallCourses, wipeDatabase } from '@/db/database';
 import { documentsRepository } from '@/db/documents.repository';
 import { sessionsRepository } from '@/db/sessions.repository';
 import { statsRepository } from '@/db/stats.repository';
@@ -48,7 +48,7 @@ export function parseBackup(raw: unknown): ParsedBackup | null {
 export async function restoreBackup(backup: ParsedBackup): Promise<void> {
   const db = await getDatabase();
   await db.withTransactionAsync(async () => {
-    await wipeDatabase();
+    await wipeDatabase({ reinstallCourses: false });
     for (const subject of backup.subjects) await subjectsRepository.insert(subject);
     for (const doc of backup.documents) await documentsRepository.insert(doc);
     for (const card of backup.cards) await cardsRepository.insert(card);
@@ -56,4 +56,6 @@ export async function restoreBackup(backup: ParsedBackup): Promise<void> {
     for (const review of backup.reviews) await sessionsRepository.addReview(review);
     await statsRepository.save(backup.stats);
   });
+  // Une sauvegarde plus ancienne que le contenu actuel : les cartes manquantes sont ajoutées.
+  await reinstallCourses();
 }

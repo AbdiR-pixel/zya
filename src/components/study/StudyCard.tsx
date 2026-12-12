@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -10,6 +10,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Txt } from '@/components/kit';
+import { Rich } from '@/components/content/Rich';
+import { plainText } from '@/features/content/rich';
 import { PressableScale } from '@/components/kit/PressableScale';
 import { motion } from '@/constants/motion';
 import { elevation, radius, spacing } from '@/constants/spacing';
@@ -20,6 +22,9 @@ import { useTheme } from '@/theme';
 export type StudyCardProps = {
   question: string;
   answer: string;
+  /** Cours intégrés : formule et exemple affichés sous la réponse. */
+  formula?: string;
+  example?: string;
   revealed: boolean;
   onReveal: () => void;
   /** Réponse révélée : lancer à droite = « Je savais », à gauche = « À revoir ». */
@@ -33,7 +38,10 @@ export type StudyCardProps = {
  *   le côté, puis elle part avec la vitesse du doigt. Les boutons restent l'alternative.
  * - Mouvement réduit : fondu, et pas de lancer (les boutons suffisent).
  */
-export function StudyCard({ question, answer, revealed, onReveal, onSwipe }: StudyCardProps) {
+export function StudyCard({ question, answer, formula, example, revealed, onReveal, onSwipe }: StudyCardProps) {
+  // Les faces sont superposées (position absolue) : la carte prend la hauteur de la plus grande.
+  const [faceHeight, setFaceHeight] = useState(HEIGHT);
+  const measure = (height: number) => setFaceHeight((current) => (height > current ? height : current));
   const { colors, reduceMotion } = useTheme();
   const { width } = useWindowDimensions();
   const flip = useSharedValue(0);
@@ -103,25 +111,23 @@ export function StudyCard({ question, answer, revealed, onReveal, onSwipe }: Stu
 
   return (
     <GestureDetector gesture={pan}>
-      <Animated.View style={[styles.container, cardStyle]}>
+      <Animated.View style={[styles.container, { minHeight: faceHeight }, cardStyle]}>
         {/* Bloc lilas qui dépasse : le motif d'emboîtement, couleur de la concentration. */}
         <View style={[styles.block, { backgroundColor: colors.mood.lilac.fill }]} />
         <PressableScale
           accessibilityRole="button"
-          accessibilityLabel={revealed ? `Réponse : ${answer}` : `Question : ${question}`}
+          accessibilityLabel={revealed ? `Réponse : ${plainText(answer)}` : `Question : ${plainText(question)}`}
           accessibilityHint={revealed ? undefined : 'Appuie pour voir la réponse'}
           onPress={revealed ? undefined : onReveal}
           disabled={revealed}
           scaleTo={0.985}
-          style={styles.fill}
+          style={[styles.fill, { minHeight: faceHeight }]}
         >
-          <Animated.View style={[...face, elevation.raised, frontStyle]}>
+          <Animated.View onLayout={(event) => measure(event.nativeEvent.layout.height)} style={[...face, elevation.raised, frontStyle]}>
             <Txt variant="eyebrow" tone="muted">
               QUESTION
             </Txt>
-            <Txt variant="study" center raw>
-              {question}
-            </Txt>
+            <Rich variant="study" center text={question} />
             <View style={styles.hint}>
               <Txt variant="caption" tone="faint" center>
                 Appuie pour retourner la carte
@@ -129,13 +135,17 @@ export function StudyCard({ question, answer, revealed, onReveal, onSwipe }: Stu
             </View>
           </Animated.View>
 
-          <Animated.View style={[...face, elevation.raised, backStyle]}>
+          <Animated.View onLayout={(event) => measure(event.nativeEvent.layout.height)} style={[...face, elevation.raised, backStyle]}>
             <Txt variant="eyebrow" tone="primary">
               RÉPONSE
             </Txt>
-            <Txt variant="study" center raw>
-              {answer}
-            </Txt>
+            <Rich variant={answer.length > 120 ? 'body' : 'study'} center text={answer} />
+            {formula ? (
+              <View style={[styles.formula, { backgroundColor: colors.surfaceMuted }]}>
+                <Rich variant="bodyStrong" center text={formula} />
+              </View>
+            ) : null}
+            {example ? <Rich variant="caption" tone="muted" center text={example} /> : null}
             {onSwipe && !reduceMotion ? (
               <View style={styles.hint}>
                 <Txt variant="caption" tone="faint" center>
@@ -176,12 +186,15 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,
     padding: spacing.lg,
+    // Place pour la consigne du bas, même quand une longue réponse agrandit la carte.
+    paddingBottom: spacing.xxxl,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
     backfaceVisibility: 'hidden',
   },
   hint: { position: 'absolute', bottom: spacing.md, left: spacing.md, right: spacing.md },
+  formula: { alignSelf: 'stretch', borderRadius: radius.lg, padding: spacing.sm },
   stamp: { position: 'absolute', top: spacing.md, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   stampRight: { left: spacing.md, transform: [{ rotate: '-8deg' }] },
   stampLeft: { right: spacing.md, transform: [{ rotate: '8deg' }] },

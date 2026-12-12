@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInUp, FadeOut } from 'react-native-reanimated';
 import { Bloub } from '@/components/brand/Bloub';
 import { Txt } from '@/components/kit';
+import { Rich } from '@/components/content/Rich';
 import { radius, spacing } from '@/constants/spacing';
 import { useTheme } from '@/theme';
 
@@ -50,14 +51,10 @@ export function FeedbackBar({ correct, message, points, explanation, expectedAns
         {message}
       </Txt>
       {!correct && expectedAnswer ? (
-        <Txt variant="bodySm" tone="secondary" raw>
-          {t('La bonne réponse était :')} {expectedAnswer}
-        </Txt>
+        <Rich variant="bodySm" tone="secondary" text={`${t('La bonne réponse était :')} ${expectedAnswer}`} />
       ) : null}
       {explanation ? (
-        <Txt variant="caption" tone="muted" raw>
-          {t('Pourquoi ?')} {explanation}
-        </Txt>
+        <Rich variant="caption" tone="muted" text={`${t('Pourquoi ?')} ${explanation}`} />
       ) : null}
     </Animated.View>
   );

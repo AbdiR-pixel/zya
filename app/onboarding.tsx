@@ -17,17 +17,21 @@ import { useSettings } from '@/features/settings/settings.store';
 import { subjectService } from '@/features/subjects/subject.service';
 import { useTheme } from '@/theme';
 
+/** ASH proposait de créer des matières ici. Zya arrive avec ses cours : le choix est masqué. */
+const SHOW_SUBJECT_CHOICES = false;
+
 type StepKey = 'welcome' | 'hook' | 'demo' | 'import' | 'progress' | 'subjects' | 'ready';
 
 type Step = { key: StepKey; dim: string; bright: string; cta: string };
 
 const STEPS: Step[] = [
-  { key: 'welcome', dim: 'Bienvenue sur ASH', bright: 'Tes cours deviennent des cartes', cta: 'C’est parti' },
+  { key: 'welcome', dim: 'Bienvenue sur Zya', bright: 'Tes cours deviennent des cartes', cta: 'C’est parti' },
   { key: 'hook', dim: 'Tu relis tes cours', bright: 'et le lendemain, tout s’est envolé ?', cta: 'Montre-moi' },
-  { key: 'demo', dim: 'ASH en action', bright: 'Choisis, importe, révise', cta: 'Continuer' },
+  { key: 'demo', dim: 'Zya en action', bright: 'Choisis, importe, révise', cta: 'Continuer' },
   { key: 'import', dim: 'Importe un cours', bright: 'les cartes se préparent toutes seules', cta: 'Continuer' },
   { key: 'progress', dim: 'Chaque session compte', bright: 'et tes progrès se voient', cta: 'Continuer' },
-  { key: 'subjects', dim: 'Qu’est-ce que', bright: 'tu révises ?', cta: 'Continuer' },
+  // Zya : pas d'étape « Qu'est-ce que tu révises ? », ses cours (circuits, statistique) sont déjà installés.
+  { key: 'subjects', dim: 'Tes cours sont déjà là', bright: 'Fais défiler le fil, puis attaque les problèmes', cta: 'Continuer' },
   { key: 'ready', dim: 'Tout est prêt', bright: 'À toi de jouer', cta: 'Commencer à réviser' },
 ];
 
@@ -148,7 +152,7 @@ export default function OnboardingScreen() {
 
       <Animated.View key={step.key} entering={entering} exiting={FadeOut.duration(100)} style={styles.flex}>
         <ScrollView
-          contentContainerStyle={[styles.body, step.key === 'subjects' && styles.bodyTop]}
+          contentContainerStyle={[styles.body, step.key === 'subjects' && SHOW_SUBJECT_CHOICES && styles.bodyTop]}
           showsVerticalScrollIndicator={false}
         >
           {step.key === 'demo' ? <DemoVideo /> : null}
@@ -157,9 +161,9 @@ export default function OnboardingScreen() {
           {step.key === 'ready' && showPhone ? <PhoneScene /> : null}
 
           {step.key === 'welcome' ? <Bloub size={112} mood="hello" pokable /> : null}
-          <TwoTone dim={step.dim} bright={step.bright} center={step.key === 'subjects'} />
+          <TwoTone dim={step.dim} bright={step.bright} center={step.key === 'subjects' && SHOW_SUBJECT_CHOICES} />
 
-          {step.key === 'subjects' ? (
+          {step.key === 'subjects' && SHOW_SUBJECT_CHOICES ? (
             <View style={styles.choices}>
               {SUBJECT_CHOICES.map((choice) => (
                 <SubjectChoice

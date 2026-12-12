@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { t } from '@/i18n';
 import { checkAnswer } from '@/features/study/answer.service';
 import { CheckCircle, Lightbulb, SmileyMeh, X } from '@/components/icons';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -8,7 +9,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, EmptyState, IconButton, Input, Surface, Txt, confirmDestructive } from '@/components/kit';
 import { ExplanationPanel } from '@/components/study/ExplanationPanel';
 import { FeedbackBar } from '@/components/study/FeedbackBar';
+import { ProblemSteps } from '@/components/study/ProblemSteps';
 import { QuizOption } from '@/components/study/QuizOption';
+import { Rich } from '@/components/content/Rich';
+import { COURSE_PREFIX } from '@/features/content/course.mapper';
 import { SessionProgress } from '@/components/study/SessionProgress';
 import { StudyCard } from '@/components/study/StudyCard';
 import { Spinner } from '@/components/ui/spinner';
@@ -47,6 +51,8 @@ export default function SessionScreen() {
   const [selected, setSelected] = useState<number | null>(null);
   const [written, setWritten] = useState('');
   const [confused, setConfused] = useState(false);
+  /** Problème difficile : étapes dévoilées. */
+  const [stepsShown, setStepsShown] = useState(0);
 
   const goRecap = useCallback(() => {
     const result = session.result;
@@ -94,6 +100,7 @@ export default function SessionScreen() {
     setSelected(null);
     setWritten('');
     setConfused(false);
+    setStepsShown(0);
     await session.next();
   };
 
@@ -154,7 +161,7 @@ export default function SessionScreen() {
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           {card.type === 'mcq' || card.type === 'true_false' ? (
             <View style={styles.quiz}>
-              <Txt variant="study" raw>{card.question}</Txt>
+              <Rich variant="study" text={card.question} />
               <View style={styles.options}>
                 {(card.choices ?? []).map((choice, index) => {
                   const isCorrect = checkAnswer(card, { kind: 'choice', index });
@@ -184,9 +191,18 @@ export default function SessionScreen() {
                 })}
               </View>
             </View>
+          ) : card.type === 'problem' ? (
+            <ProblemSteps
+              question={card.question}
+              steps={card.steps ?? []}
+              shown={stepsShown}
+              solved={revealed}
+              answer={card.answer}
+              check={card.explanation}
+            />
           ) : card.type === 'open' ? (
             <View style={styles.quiz}>
-              <Txt variant="study" raw>{card.question}</Txt>
+              <Rich variant="study" text={card.question} />
               <Input
                 label="Explique cette notion avec tes propres mots"
                 value={written}
@@ -201,7 +217,7 @@ export default function SessionScreen() {
                   <Txt variant="eyebrow" tone="muted">
                     RÉPONSE ATTENDUE
                   </Txt>
-                  <Txt variant="bodySm" raw>{card.answer}</Txt>
+                  <Rich variant="bodySm" text={card.answer} />
                 </Surface>
               ) : null}
             </View>
@@ -209,6 +225,9 @@ export default function SessionScreen() {
             <StudyCard
               question={card.question}
               answer={card.answer}
+              formula={card.formula}
+              // Cartes du fil : l'exemple est rangé dans `explanation`.
+              example={card.type === 'flashcard' && card.id.startsWith(COURSE_PREFIX) ? card.explanation : undefined}
               revealed={revealed}
               onReveal={() => {
                 haptics.select();
@@ -227,7 +246,8 @@ export default function SessionScreen() {
               correct={session.outcome.correct}
               message={session.outcome.message}
               points={session.outcome.points}
-              explanation={card.explanation}
+              // Problème : la vérification est déjà affichée avec la réponse.
+              explanation={card.type === 'problem' ? undefined : card.explanation}
               expectedAnswer={
                 card.type === 'mcq' && !session.outcome.correct ? card.answer : undefined
               }
@@ -251,7 +271,7 @@ export default function SessionScreen() {
 
       {card ? (
         <View style={[styles.footer, { borderTopColor: colors.hairline, paddingBottom: insets.bottom + spacing.sm }]}>
-          {!confused && (session.phase === 'feedback' || revealed) ? (
+          {!confused && card.type !== 'problem' && (session.phase === 'feedback' || revealed) ? (
             <Button
               label="Je n’ai pas compris"
               variant="ghost"
@@ -273,9 +293,36 @@ export default function SessionScreen() {
                 <Button label="À revoir" variant="warning" onPress={() => answer(checkAnswer(card, { kind: 'self', knew: false }))} />
               </View>
               <View style={styles.half}>
-                <Button label="Je savais" variant="success" onPress={() => answer(checkAnswer(card, { kind: 'self', knew: true }))} />
+                <Button
+                  label={card.type === 'problem' ? 'J’ai réussi' : 'Je savais'}
+                  variant="success"
+                  onPress={() => answer(checkAnswer(card, { kind: 'self', knew: true }))}
+                />
               </View>
             </View>
+          ) : card.type === 'problem' ? (
+            <>
+              {stepsShown < (card.steps?.length ?? 0) ? (
+                <Button
+                  label={stepsShown === 0 ? 'Voir la 1re étape' : t('Voir l’étape {0} sur {1}', stepsShown + 1, card.steps?.length ?? 0)}
+                  variant="secondary"
+                  onPress={() => {
+                    haptics.select();
+                    const next = stepsShown + 1;
+                    setStepsShown(next);
+                    if (next >= (card.steps?.length ?? 0)) setRevealed(true);
+                  }}
+                />
+              ) : null}
+              <Button
+                label="Voir la réponse finale"
+                variant="ghost"
+                onPress={() => {
+                  haptics.select();
+                  setRevealed(true);
+                }}
+              />
+            </>
           ) : (
             <Button
               label={card.type === 'open' ? 'Voir la réponse attendue' : 'Voir la réponse'}

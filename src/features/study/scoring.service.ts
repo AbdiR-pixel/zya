@@ -9,9 +9,12 @@ export const POINTS = {
   flashcardUnknown: 1,
   quizCorrect: 10,
   quizIncorrect: 2,
+  problemSolved: 20,
+  problemMissed: 3,
 } as const;
 
 export function pointsFor(card: Pick<Card, 'type'>, correct: boolean): number {
+  if (card.type === 'problem') return correct ? POINTS.problemSolved : POINTS.problemMissed;
   const isQuiz = card.type === 'mcq' || card.type === 'true_false';
   if (isQuiz) return correct ? POINTS.quizCorrect : POINTS.quizIncorrect;
   return correct ? POINTS.flashcardKnown : POINTS.flashcardUnknown;

@@ -159,7 +159,7 @@ export default function SettingsScreen() {
         <SectionHeader title="À propos" />
         <Surface style={styles.rows}>
           <Txt variant="bodySm" tone="muted">
-            ASH — version 1.0
+            Zya — version 1.0
           </Txt>
           <Txt variant="caption" tone="faint">
             Fonctionne hors ligne. Le compte est facultatif et ne sert qu’à l’IA et à la sauvegarde.

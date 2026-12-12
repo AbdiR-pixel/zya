@@ -1,6 +1,26 @@
-# ASH
+# Zya
 
-Application mobile de révision. Contexte et règles : `CLAUDE.md`, marque : `docs/brand.md`, API : `server/README.md`, licences : `THIRD_PARTY.md`.
+Application de révision construite sur le code et le design d'**ASH** (dépôt `ash-app`, inchangé), avec les cours
+d'électrotechnique déjà installés, en français :
+
+- **Circuits électriques**, chapitres 3 à 6 (Dr Deka Moussa Djama) ;
+- **Statistique et analyse de données** (Abdek Mohamed).
+
+Au total : 107 cartes de fil, 77 QCM, 30 problèmes difficiles, dont 3 cartes « Attention » qui corrigent ses notes de cours.
+Systèmes énergétiques et Mesure et instrumentation sont annoncés « bientôt » : voir [`docs/adding-a-course.md`](docs/adding-a-course.md).
+
+Ce que Zya ajoute à ASH :
+
+- **Fil** (onglet du milieu) : le cours en cartes plein écran, qu'on fait défiler une par une comme un fil Instagram.
+  Un quiz flash toutes les 4 cartes, filtres par cours, ★ Favori, ◎ À revoir (les quiz ratés y vont tout seuls), mélange.
+- **Problèmes difficiles** : nouveau mode de révision (et raccourci sur la page de chaque cours). Énoncé, solution
+  dévoilée étape par étape, réponse et vérification, puis « À revoir » / « J'ai réussi » qui alimente la répétition espacée.
+- **Progrès → Tes cours** : cartes du fil vues, quiz réussis, problèmes réussis, cours par cours.
+
+Tout le reste est celui d'ASH : sessions (Rapide, Fiches, Quiz, Défi), boxes Leitner, examens, série, badges, Bloub,
+matières ajoutées à la main, import PDF ou texte, compte facultatif.
+
+Contexte et règles : `CLAUDE.md`, marque : `docs/brand.md`, API : `server/README.md`, licences : `THIRD_PARTY.md`.
 Expo SDK 58 · React Native 0.88 · TypeScript · SQLite. Hors ligne par défaut ; un compte facultatif ajoute l'IA (Claude) et la sauvegarde, via l'API du dossier `server/`.
 
 ## Avec le compte et l'IA
@@ -10,7 +30,7 @@ cd server && npm install && cp .env.example .env   # remplir BETTER_AUTH_SECRET 
 npm run dev
 ```
 
-Puis dans `ash-app/.env` : `EXPO_PUBLIC_API_URL=http://<IP du PC>:3000` et `npx expo start --clear`.
+Puis dans `.env` à la racine de Zya : `EXPO_PUBLIC_API_URL=http://<IP du PC>:3000` et `npx expo start --clear`.
 
 ## Démarrer
 

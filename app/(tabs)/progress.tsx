@@ -1,6 +1,6 @@
 import { t } from '@/i18n';
-import React from 'react';
-import { useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { BookOpen, Fire, Star, Target, Trophy } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 import { EmptyState, ProgressBar, Screen, SectionHeader, Surface, Txt } from '@/components/kit';
@@ -13,6 +13,20 @@ import { spacing } from '@/constants/spacing';
 import { useActivity } from '@/hooks/useActivity';
 import { useProgress } from '@/hooks/useProgress';
 import { useSubjects } from '@/hooks/useSubjects';
+import { UPCOMING } from '@/content';
+import { cardsRepository, type CourseProgress } from '@/db/cards.repository';
+import { courseMeta } from '@/hooks/useFeed';
+
+/** Cours intégrés : ce qui a été vu dans le fil et réussi en questions. */
+function useCourseProgress() {
+  const [rows, setRows] = useState<CourseProgress[]>([]);
+  useFocusEffect(
+    useCallback(() => {
+      cardsRepository.courseProgress().then(setRows).catch(() => setRows([]));
+    }, []),
+  );
+  return rows;
+}
 
 /**
  * Progression (§28, §29). Uniquement des chiffres sur lesquels on peut agir :
@@ -25,6 +39,7 @@ export default function ProgressScreen() {
   const { subjects } = useSubjects();
 
   const hasActivity = stats.sessionsCompleted > 0;
+  const courses = useCourseProgress();
 
   return (
     <Screen title="Ta progression" onBack={() => router.navigate('/')}>
@@ -51,6 +66,43 @@ export default function ProgressScreen() {
         <StatCard icon={Target} tint="blue" label="Sessions" value={`${stats.sessionsCompleted}`} />
         <StatCard icon={Star} tint="violet" label="XP" value={`${stats.points}`} />
       </View>
+
+      {courses.length > 0 ? (
+        <View style={styles.block}>
+          <SectionHeader title="Tes cours" />
+          {courses.map((row) => {
+            const name = courseMeta(row.subjectId)?.name ?? '';
+            const line = (label: string, done: number, total: number) => (
+              <View style={styles.subjectRow}>
+                <View style={styles.subjectHead}>
+                  <Txt variant="bodySm" style={styles.subjectName}>
+                    {label}
+                  </Txt>
+                  <Txt variant="caption" tone="muted" raw>
+                    {`${done} / ${total}`}
+                  </Txt>
+                </View>
+                <ProgressBar value={total ? done / total : 0} height={6} label={t('{0} : {1}', name, t(label))} />
+              </View>
+            );
+            return (
+              <Surface key={row.subjectId} style={styles.subjects}>
+                <Txt variant="cardTitle" raw>
+                  {name}
+                </Txt>
+                {line('Cartes du fil vues', row.cardsSeen, row.cards)}
+                {line('Quiz réussis', row.quizzesPassed, row.quizzes)}
+                {line('Problèmes réussis', row.problemsSolved, row.problems)}
+              </Surface>
+            );
+          })}
+          {UPCOMING.length > 0 ? (
+            <Txt variant="caption" tone="muted">
+              {t('Bientôt : {0}.', UPCOMING.map((course) => course.name).join(', '))}
+            </Txt>
+          ) : null}
+        </View>
+      ) : null}
 
       {subjects.length > 0 ? (
         <View style={styles.block}>

@@ -16,7 +16,7 @@ import { t } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Aurora } from './Aurora';
 
-const NAME = 'ASH';
+const NAME = 'Zya';
 const MARK = 150;
 /** Taille d'une unité de la grille du logo (300 unités pour la marque). */
 const U = MARK / 300;
@@ -25,7 +25,7 @@ const U = MARK / 300;
  * Temps de l'écran de lancement, en millisecondes. Chaque mouvement dure 250 ms au plus.
  * 1. les deux blocs du logo glissent depuis deux coins opposés et s'emboîtent ;
  * 2. la fenêtre ronde s'ouvre, les yeux de Bloub apparaissent et clignent ;
- * 3. « ASH » tombe lettre par lettre, puis la phrase ;
+ * 3. « Zya » tombe lettre par lettre, puis la phrase ;
  * 4. tout s'efface en grandissant un peu.
  */
 const TIMING = {

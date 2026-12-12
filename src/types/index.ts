@@ -12,7 +12,8 @@ export type Subject = {
   updatedAt: number;
 };
 
-export type DocumentType = 'pdf' | 'text';
+/** `course` : chapitre d'un cours intégré à Zya (voir `src/content`). */
+export type DocumentType = 'pdf' | 'text' | 'course';
 
 export type Document = {
   id: string;
@@ -24,7 +25,8 @@ export type Document = {
   createdAt: number;
 };
 
-export type CardType = 'flashcard' | 'mcq' | 'true_false' | 'open';
+/** `problem` : problème difficile en plusieurs étapes (cours intégrés). */
+export type CardType = 'flashcard' | 'mcq' | 'true_false' | 'open' | 'problem';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export type Card = {
@@ -45,9 +47,19 @@ export type Card = {
   nextReviewAt: number;
   lastReviewedAt?: number;
   createdAt: number;
+  /** Cours intégrés : formule mise en avant sur la carte du fil. */
+  formula?: string;
+  /** Problème difficile : étapes de la solution, dans l'ordre. */
+  steps?: string[];
+  /** Fil : carte gardée en favori. */
+  favorite?: boolean;
+  /** Fil : carte marquée « À revoir ». */
+  flagged?: boolean;
+  /** Fil : première fois que la carte a été vue. */
+  seenAt?: number;
 };
 
-export type StudyMode = 'quick' | 'flashcards' | 'quiz' | 'challenge';
+export type StudyMode = 'quick' | 'flashcards' | 'quiz' | 'challenge' | 'problems';
 
 export type StudySession = {
   id: string;

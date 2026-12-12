@@ -15,6 +15,8 @@ export type SurfaceProps = ViewProps & {
    * comme le second bloc de la marque. À garder pour une ou deux cartes par écran.
    */
   interlock?: MoodColor;
+  /** Remplit son parent (pages plein écran du fil), motif d'emboîtement compris. */
+  fill?: boolean;
   style?: ViewStyle | (ViewStyle | false | undefined)[];
 };
 
@@ -24,7 +26,7 @@ const OFFSET = 7;
  * Carte de base. Coins continus (comme le logo), ombre chaude très légère en clair,
  * trait fin en sombre. Le motif d'emboîtement est purement décoratif.
  */
-export function Surface({ padded = true, tone = 'card', interlock, style, children, ...rest }: SurfaceProps) {
+export function Surface({ padded = true, tone = 'card', interlock, fill, style, children, ...rest }: SurfaceProps) {
   const { colors, isDark } = useTheme();
   const background =
     tone === 'card' ? colors.surface : tone === 'raised' ? colors.raised : tone === 'muted' ? colors.surfaceMuted : colors.mood[tone].soft;
@@ -32,7 +34,7 @@ export function Surface({ padded = true, tone = 'card', interlock, style, childr
   const cornerRadius = typeof flat.borderRadius === 'number' ? flat.borderRadius : radius.lg;
 
   return (
-    <View style={interlock ? styles.interlockRoom : undefined}>
+    <View style={[interlock ? styles.interlockRoom : undefined, fill && styles.fill]}>
       {interlock ? (
         <View
           pointerEvents="none"
@@ -51,6 +53,7 @@ export function Surface({ padded = true, tone = 'card', interlock, style, childr
           styles.base,
           { backgroundColor: background, borderRadius: cornerRadius },
           padded && styles.padded,
+          fill && styles.fill,
           isDark ? { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairlineStrong } : tone === 'card' || tone === 'raised' ? elevation.soft : null,
           style,
         ]}
@@ -66,4 +69,5 @@ const styles = StyleSheet.create({
   padded: { padding: spacing.md },
   interlockRoom: { marginLeft: OFFSET, marginBottom: OFFSET },
   block: { borderCurve: 'continuous' },
+  fill: { flex: 1 },
 });

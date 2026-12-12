@@ -2,15 +2,16 @@ import React from 'react';
 import { t } from '@/i18n';
 import { StyleSheet, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
-import { BookOpen, House, type Icon as AppIcon } from '@/components/icons';
+import { BookOpen, House, Play, type Icon as AppIcon } from '@/components/icons';
 import { FloatingTabBar } from '@/components/kit/FloatingTabBar';
 import { CoachMarks } from '@/components/onboarding/CoachMarks';
 import { useSettings } from '@/features/settings/settings.store';
 import { useTheme } from '@/theme';
 
-/** Les deux zones de la pilule. Progrès et Réglages s'ouvrent depuis le haut de l'accueil. */
+/** Les zones de la pilule. Progrès et Réglages s'ouvrent depuis le haut de l'accueil. */
 const PILL: Record<string, { label: string; icon: AppIcon }> = {
   index: { label: 'Accueil', icon: House },
+  feed: { label: 'Fil', icon: Play },
   library: { label: 'Cours', icon: BookOpen },
 };
 
@@ -42,6 +43,7 @@ export default function TabsLayout() {
         }}
       >
         <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
+        <Tabs.Screen name="feed" options={{ title: 'Fil' }} />
         <Tabs.Screen name="library" options={{ title: 'Cours' }} />
         <Tabs.Screen name="progress" options={{ title: 'Progrès' }} />
         <Tabs.Screen name="settings" options={{ title: 'Réglages' }} />

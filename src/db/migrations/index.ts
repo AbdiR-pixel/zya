@@ -138,4 +138,29 @@ const m003: Migration = {
   },
 };
 
-export const migrations: Migration[] = [m001, m002, m003];
+/**
+ * Zya : cours intégrés et fil.
+ * - `formula`, `steps` : cartes des cours (formule mise en avant, étapes d'un problème difficile).
+ * - `favorite`, `flagged`, `seenAt` : état d'une carte dans le fil.
+ * - `course_versions` : empreinte du contenu déjà installé, pour ne resynchroniser qu'au besoin.
+ */
+const m004: Migration = {
+  version: 4,
+  up: async (db) => {
+    await db.execAsync(`
+      ALTER TABLE cards ADD COLUMN formula TEXT;
+      ALTER TABLE cards ADD COLUMN steps TEXT;
+      ALTER TABLE cards ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE cards ADD COLUMN flagged INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE cards ADD COLUMN seenAt INTEGER;
+
+      CREATE TABLE IF NOT EXISTS course_versions (
+        courseId TEXT PRIMARY KEY NOT NULL,
+        fingerprint TEXT NOT NULL,
+        syncedAt INTEGER NOT NULL
+      );
+    `);
+  },
+};
+
+export const migrations: Migration[] = [m001, m002, m003, m004];

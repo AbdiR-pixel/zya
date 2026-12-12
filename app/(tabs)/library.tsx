@@ -5,6 +5,10 @@ import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BottomSheet, EmptyState, Screen, useToast } from '@/components/kit';
 import { SubjectCard } from '@/components/subjects/SubjectCard';
+import { Txt } from '@/components/kit';
+import { UPCOMING } from '@/content';
+import { radius } from '@/constants/spacing';
+import { useTheme } from '@/theme';
 import { SubjectForm, SubjectFormValues } from '@/components/subjects/SubjectForm';
 import { spacing } from '@/constants/spacing';
 import { subjectService } from '@/features/subjects/subject.service';
@@ -15,6 +19,7 @@ import { haptics } from '@/lib/haptics';
 export default function LibraryScreen() {
   const router = useRouter();
   const toast = useToast();
+  const { colors } = useTheme();
   const { subjects, refresh } = useSubjects();
   const params = useLocalSearchParams<{ create?: string }>();
 
@@ -73,6 +78,22 @@ export default function LibraryScreen() {
               onPress={() => router.push(`/subject/${subject.id}`)}
             />
           ))}
+          {/* Cours annoncés : ils arriveront avec une mise à jour de l'app (voir src/content). */}
+          {UPCOMING.map((course) => (
+            <View
+              key={course.id}
+              accessible
+              accessibilityLabel={t('{0}, bientôt', course.name)}
+              style={[styles.soon, { borderColor: colors.hairline }]}
+            >
+              <Txt variant="bodyStrong" tone="muted" raw>
+                {course.name}
+              </Txt>
+              <Txt variant="caption" tone="faint">
+                bientôt
+              </Txt>
+            </View>
+          ))}
         </View>
       )}
 
@@ -92,4 +113,5 @@ export default function LibraryScreen() {
 
 const styles = StyleSheet.create({
   list: { gap: spacing.sm },
+  soon: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, paddingHorizontal: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed' },
 });
