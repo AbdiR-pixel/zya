@@ -5,6 +5,10 @@ import { ApiError, apiRequest } from './api';
 
 export type BackupOutcome = { ok: true; message: string; at?: number } | { ok: false; message: string };
 
+/** Heure de la dernière sauvegarde réussie depuis le lancement (Réglages : « il y a 2 min »). */
+let lastSuccess: number | null = null;
+export const lastBackupAt = () => lastSuccess;
+
 export async function uploadBackup(): Promise<BackupOutcome> {
   try {
     const backup = await buildBackup();
@@ -13,6 +17,7 @@ export async function uploadBackup(): Promise<BackupOutcome> {
       body: { backup },
       timeoutMs: 30_000,
     });
+    lastSuccess = Date.now();
     return { ok: true, message: t('Sauvegarde envoyée sur ton compte.'), at: data.updatedAt };
   } catch (error) {
     return { ok: false, message: error instanceof ApiError ? error.message : t('La sauvegarde a échoué. Réessaie.') };

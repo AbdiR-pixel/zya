@@ -120,11 +120,6 @@ export function TodayDeck({ subjects, index, onChange, onStart }: TodayDeckProps
           </Animated.View>
         </GestureDetector>
       </View>
-      {count > 1 ? (
-        <Txt variant="caption" tone="muted" center>
-          Glisse pour changer de cours
-        </Txt>
-      ) : null}
     </View>
   );
 }

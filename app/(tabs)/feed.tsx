@@ -5,7 +5,6 @@ import { FeedNotion, FeedQuiz } from '@/components/feed/FeedCard';
 import { BookOpen, CaretLeft, DiceFive } from '@/components/icons';
 import { useRouter } from 'expo-router';
 import { EmptyState, HardShadow, IconButton, SHADOW, Txt } from '@/components/kit';
-import { TAB_BAR_REACH, TAB_BAR_SPACE } from '@/components/kit/FloatingTabBar';
 import { UPCOMING } from '@/content';
 import { spacing } from '@/constants/spacing';
 import type { FeedFilter, FeedItem } from '@/features/feed/feed.service';
@@ -49,7 +48,8 @@ export default function FeedScreen() {
 
   const total = feed.items.length;
   // La pilule flottante passe par-dessus le bas du fil : chaque page garde cette place libre.
-  const bottomSpace = Math.max(insets.bottom, 12) + 8 + TAB_BAR_REACH + spacing.sm;
+  // Plus de barre d'onglets sur le Fil : seule la zone sûre du bas reste à laisser libre.
+  const bottomSpace = Math.max(insets.bottom, 12) + spacing.sm;
   const renderItem = useCallback(
     ({ item, index }: { item: FeedItem; index: number }) => {
       const meta = courseMeta(item.card.subjectId);
@@ -147,7 +147,7 @@ export default function FeedScreen() {
           />
         ) : null}
         {feed.state === 'success' && total === 0 ? (
-          <View style={[styles.empty, { paddingBottom: TAB_BAR_SPACE + insets.bottom }]}>
+          <View style={[styles.empty, { paddingBottom: insets.bottom + spacing.lg }]}>
             <EmptyState
               mascot
               icon={BookOpen}

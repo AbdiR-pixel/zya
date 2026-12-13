@@ -4,19 +4,20 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bloub } from '@/components/brand/Bloub';
 import { TodayDeck } from '@/components/home/TodayDeck';
-import { BookOpen, CheckCircle, Fire, Target, Trophy, type Icon as AppIcon } from '@/components/icons';
+import { BookOpen, Cards, CaretRight, CheckCircle, Fire, Target, Trophy, type Icon as AppIcon } from '@/components/icons';
 import { EmptyState, HardShadow, Screen, SectionHeader, SHADOW, Txt } from '@/components/kit';
-import { TAB_BAR_REACH, TAB_BAR_SPACE } from '@/components/kit/FloatingTabBar';
+import { TAB_BAR_SPACE } from '@/components/kit/FloatingTabBar';
 import { subjectIconOption, subjectMood } from '@/components/subjects/SubjectIcon';
 import type { MoodColor } from '@/constants/colors';
-import { UPCOMING } from '@/content';
+import { COURSES, UPCOMING } from '@/content';
+import { fontFamilies } from '@/constants/typography';
+import { courseSubjectId } from '@/features/content/course.mapper';
 import { useAccount } from '@/features/account/useAccount';
 import { buddyNudge, dayOfYear, nextToStudy } from '@/features/progress/buddy';
 import { DAILY_GOAL, streakRisk } from '@/features/progress/gamification.service';
 import { useProgress } from '@/hooks/useProgress';
 import { useSubjects } from '@/hooks/useSubjects';
 import { t } from '@/i18n';
-import { hello } from '@/lib/dates';
 import { useTheme } from '@/theme';
 
 /** Puce de statistique : aplat d'humeur, tuile d'icône blanche, valeur et mot. */
@@ -78,15 +79,18 @@ export default function HomeScreen() {
   const frontIndex = Math.max(0, subjects.findIndex((subject) => subject.id === frontId));
   const mastered = useMemo(() => subjects.reduce((sum, subject) => sum + subject.stats.mastered, 0), [subjects]);
 
-  const initial = (account.email?.[0] ?? 'Z').toLocaleUpperCase();
+  const firstName = account.signedIn ? (account.me?.user.name?.trim().split(/\s+/)[0] ?? '') : '';
+  const initial = (firstName[0] ?? account.email?.[0] ?? 'Z').toLocaleUpperCase();
+  // Tuiles : le nom court du cours (« Circuits ») ; le nom complet reste sur la page du cours.
+  const shortName = (subject: { id: string; name: string }) =>
+    COURSES.find((course) => courseSubjectId(course.id) === subject.id)?.short ?? subject.name;
   const study = (subjectId: string) => router.push(`/study/setup?subjectId=${subjectId}`);
   // Chaque tuile ouvre Progrès avec sa partie en tête (page de la pile, pas un onglet caché).
   const openProgress = (focus: 'today' | 'mastered' | 'xp') => router.push(`/progress?focus=${focus}`);
-  const barTop = Math.max(insets.bottom, 12) + 8 + TAB_BAR_REACH;
 
   return (
     <View style={styles.root}>
-      <Screen tabBar contentStyle={{ gap: 14, paddingTop: insets.top + 16, paddingBottom: insets.bottom + TAB_BAR_SPACE + 140 }}>
+      <Screen tabBar contentStyle={{ gap: 14, paddingTop: insets.top + 16, paddingBottom: insets.bottom + TAB_BAR_SPACE }}>
         <View style={styles.header}>
           <Pressable
             accessibilityRole="button"
@@ -100,7 +104,7 @@ export default function HomeScreen() {
           </Pressable>
           <View style={styles.flex}>
             <Txt variant="greeting" accessibilityRole="header" raw>
-              {`${t(hello(now))} !`}
+              {firstName ? t('Salut {0} !', firstName) : t('Bonjour !')}
             </Txt>
             <Txt variant="caption" tone="muted">
               Content de te revoir
@@ -167,7 +171,7 @@ export default function HomeScreen() {
                   </View>
                   <View>
                     <Txt variant="name" raw numberOfLines={2}>
-                      {subject.name}
+                      {shortName(subject)}
                     </Txt>
                     <Txt variant="meta">{subject.stats.due > 0 ? t('{0} à revoir', subject.stats.due) : 'À jour'}</Txt>
                   </View>
@@ -179,7 +183,7 @@ export default function HomeScreen() {
                 <View />
                 <View>
                   <Txt variant="name" raw numberOfLines={2}>
-                    {course.name}
+                    {course.short}
                   </Txt>
                   <Txt variant="meta" tone="muted">
                     bientôt
@@ -189,10 +193,33 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
         </View>
-      </Screen>
 
-      {nudge ? (
-        <View pointerEvents="box-none" style={[styles.corner, { bottom: barTop + 8, right: insets.right + 20 }]}>
+        {/* Le Fil a quitté la barre d'onglets : son entrée est ici, sous le rail. */}
+        <HardShadow
+          accessibilityRole="button"
+          accessibilityLabel={t('Le fil du jour. Une notion à la fois, sans note')}
+          onPress={() => router.navigate('/feed')}
+          offset={SHADOW.regular}
+          radius={20}
+          style={styles.feedRow}
+        >
+          <View style={[styles.feedIcon, { backgroundColor: colors.mood.sky.soft, borderColor: colors.ink }]}>
+            <Cards size={18} color={colors.ink} />
+          </View>
+          <View style={styles.flex}>
+            <Txt raw style={[styles.feedTitle, { color: colors.ink }]}>
+              {t('Le fil du jour')}
+            </Txt>
+            <Txt raw style={[styles.feedDetail, { color: colors.ink }]}>
+              {t('Une notion à la fois, sans note')}
+            </Txt>
+          </View>
+          <CaretRight size={20} color={colors.ink} weight="bold" />
+        </HardShadow>
+
+        {/* Bloub et sa bulle, dans l'espace libre au-dessus de la barre : plus rien ne passe dessous. */}
+        {nudge ? (
+        <View style={styles.corner}>
           <Pressable
             accessibilityRole={nudge.subjectId ? 'button' : 'text'}
             accessibilityLabel={t('Bloub dit : {0}', t(nudge.message, ...nudge.values))}
@@ -200,13 +227,14 @@ export default function HomeScreen() {
             onPress={() => nudge.subjectId && study(nudge.subjectId)}
             style={({ pressed }) => [styles.bubble, { backgroundColor: colors.raised, borderColor: colors.ink }, pressed && { opacity: 0.7 }]}
           >
-            <Txt variant="meta" raw>
+            <Txt raw style={[styles.bubbleText, { color: colors.ink }]}>
               {t(nudge.message, ...nudge.values)}
             </Txt>
           </Pressable>
           <Bloub size={80} mood={nudge.mood} ink pokable />
         </View>
-      ) : null}
+        ) : null}
+      </Screen>
     </View>
   );
 }
@@ -224,6 +252,11 @@ const styles = StyleSheet.create({
   rail: { flexGrow: 0, marginHorizontal: -20 },
   railContent: { gap: 10, paddingHorizontal: 20 },
   tile: { width: 130, minHeight: 104, padding: 12, justifyContent: 'space-between', gap: 8 },
-  corner: { position: 'absolute', alignItems: 'flex-end', gap: 6 },
-  bubble: { maxWidth: 130, borderWidth: 2, borderRadius: 14, borderCurve: 'continuous', paddingVertical: 7, paddingHorizontal: 10 },
+  corner: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'flex-end', gap: 8 },
+  bubbleText: { fontFamily: fontFamilies.bodyBold, fontSize: 12, lineHeight: 16 },
+  feedRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
+  feedIcon: { width: 36, height: 36, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  feedTitle: { fontFamily: fontFamilies.bodyBlack, fontSize: 15, lineHeight: 20 },
+  feedDetail: { fontFamily: fontFamilies.body, fontSize: 13, lineHeight: 18 },
+  bubble: { maxWidth: 130, marginBottom: 46, borderWidth: 2, borderRadius: 14, borderCurve: 'continuous', paddingVertical: 7, paddingHorizontal: 10 },
 });

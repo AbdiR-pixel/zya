@@ -7,7 +7,7 @@ import { defineCourse } from '../types';
 export const stats = defineCourse({
   id: "stats",
   name: "Statistique et analyse de données",
-  short: "Stats",
+  short: "Statistique",
   mood: "sky",
   icon: "math",
   description: "Statistics and data analysis · Abdek Mohamed · niveau 3",
