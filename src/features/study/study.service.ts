@@ -7,12 +7,10 @@ import { resultFor, schedule } from '@/features/study/leitner.service';
 import { feedbackMessage, pointsFor } from '@/features/study/scoring.service';
 import { createId } from '@/lib/ids';
 import { interleave, shuffle } from '@/lib/shuffle';
+export { SESSION_SIZES, DEFAULT_SESSION_SIZE, type SessionSize } from './session-size';
 import type { Card, CardType, StudyMode, StudySession, UserStats } from '@/types';
 
-export const SESSION_SIZES = [5, 10, 12] as const;
-export type SessionSize = (typeof SESSION_SIZES)[number];
 /** Taille de session proposée par défaut (réglage de session et pile de l'accueil). */
-export const DEFAULT_SESSION_SIZE: SessionSize = 10;
 
 /** Les problèmes difficiles ont leur propre mode : ils ne se glissent pas dans une session rapide. */
 const EVERYDAY_TYPES: CardType[] = ['flashcard', 'open', 'mcq', 'true_false'];

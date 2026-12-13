@@ -6,6 +6,9 @@ import { Button, Input, ProgressBar, Screen, SectionHeader, Segmented, Surface, 
 import { spacing } from '@/constants/spacing';
 import { forgetMe } from '@/features/account/api';
 import { authClient } from '@/features/account/auth-client';
+import { googleEnabled, signInWithGoogle } from '@/features/account/google';
+import { authMessage } from '@/features/account/messages';
+import { GoogleButton } from '@/components/account/GoogleButton';
 import { downloadAndRestore, uploadBackup } from '@/features/account/backup.service';
 import { useAccount } from '@/features/account/useAccount';
 import { t } from '@/i18n';
@@ -14,24 +17,7 @@ import { useTheme } from '@/theme';
 
 type Mode = 'signIn' | 'signUp';
 
-const GOOGLE_ENABLED = process.env.EXPO_PUBLIC_GOOGLE_SIGN_IN === '1';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** Messages de Better Auth → phrases claires, sans détail technique. */
-function authMessage(code: string | undefined, status: number | undefined): string {
-  if (status === 429) return t('Trop d’essais. Attends une minute avant de réessayer.');
-  switch (code) {
-    case 'INVALID_EMAIL_OR_PASSWORD':
-      return t('E-mail ou mot de passe incorrect.');
-    case 'USER_ALREADY_EXISTS':
-    case 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL':
-      return t('Un compte existe déjà avec cet e-mail. Connecte-toi.');
-    case 'PASSWORD_TOO_SHORT':
-      return t('Le mot de passe doit faire au moins 8 caractères.');
-    default:
-      return t('La connexion a échoué. Vérifie ta connexion Internet puis réessaie.');
-  }
-}
 
 /** Formulaire de connexion / inscription. Chaque champ garde sa saisie localement. */
 function SignInForm() {
@@ -65,14 +51,26 @@ function SignInForm() {
     toast.show(mode === 'signUp' ? 'Compte créé. Bienvenue !' : 'Te revoilà !', 'success');
   };
 
+  const [googleBusy, setGoogleBusy] = useState(false);
   const google = async () => {
     setError(undefined);
-    const result = await authClient.signIn.social({ provider: 'google', callbackURL: '/account' });
-    if (result.error) setError(authMessage(result.error.code, result.error.status));
+    setGoogleBusy(true);
+    const result = await signInWithGoogle('/account');
+    setGoogleBusy(false);
+    if (result.ok) toast.show('Te revoilà !', 'success');
+    else if (!result.cancelled) setError(result.message);
   };
 
   return (
     <View style={styles.block}>
+      {googleEnabled ? (
+        <>
+          <GoogleButton onPress={() => void google()} busy={googleBusy} hint="Le plus simple : un geste, rien à retenir" />
+          <Txt variant="meta" tone="muted" center>
+            ou avec un e-mail
+          </Txt>
+        </>
+      ) : null}
       <Segmented
         options={[
           { value: 'signIn', label: 'Se connecter' },
@@ -109,7 +107,7 @@ function SignInForm() {
           onSubmitEditing={() => void submit()}
         />
         <Button label={mode === 'signUp' ? 'Créer mon compte' : 'Me connecter'} onPress={() => void submit()} loading={busy} />
-        {GOOGLE_ENABLED ? <Button label="Continuer avec Google" variant="secondary" onPress={() => void google()} /> : null}
+
       </Surface>
       <Txt variant="caption" tone="muted">
         Sans compte, l’app marche entièrement hors ligne. Le compte ajoute l’IA (cartes et explications) et la sauvegarde de tes cours.

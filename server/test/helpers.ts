@@ -85,7 +85,7 @@ export async function startServer(options: {
 export async function signUp(url: string, email: string): Promise<string> {
   const response = await fetch(`${url}/api/auth/sign-up/email`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', origin: 'revision://' },
+    headers: { 'content-type': 'application/json', origin: 'zya://' },
     body: JSON.stringify({ email, password: 'motdepasse-solide', name: 'Test' }),
   });
   if (!response.ok) throw new Error(`sign-up ${response.status}: ${await response.text()}`);

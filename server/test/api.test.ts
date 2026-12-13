@@ -83,7 +83,7 @@ describe('sauvegarde : isolation et cache HTTP', () => {
     const cookie = await signUp(server.url, 'gone@test.dev');
     await fetch(`${server.url}/v1/backup`, { ...json(cookie, { backup: { a: 1 } }), method: 'PUT' });
     const removed = await fetch(`${server.url}/api/auth/delete-user`, {
-      ...json(cookie, {}, { origin: 'revision://' }),
+      ...json(cookie, {}, { origin: 'zya://' }),
     });
     assert.equal(removed.status, 200, await removed.clone().text());
     const left = server.db.prepare('SELECT COUNT(*) AS n FROM backups').get() as { n: number };
@@ -188,7 +188,7 @@ describe('force brute', () => {
       for (let i = 0; i < 6; i += 1) {
         const response = await fetch(`${server.url}/api/auth/sign-in/email`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', origin: 'revision://' },
+          headers: { 'content-type': 'application/json', origin: 'zya://' },
           body: JSON.stringify({ email: 'brute@test.dev', password: `faux-${i}-mot-de-passe` }),
         });
         statuses.push(response.status);

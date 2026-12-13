@@ -8,7 +8,7 @@ import { subjectMood } from '@/components/subjects/SubjectIcon';
 import type { MoodColor } from '@/constants/colors';
 import { durations, motion } from '@/constants/motion';
 import { sessionMinutes } from '@/features/progress/buddy';
-import { DEFAULT_SESSION_SIZE } from '@/features/study/study.service';
+import { useSettings } from '@/features/settings/settings.store';
 import { t, tp } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
@@ -46,6 +46,7 @@ export type TodayDeckProps = {
  */
 export function TodayDeck({ subjects, index, onChange, onStart }: TodayDeckProps) {
   const { colors, reduceMotion } = useTheme();
+  const { sessionSize } = useSettings().settings;
   const count = subjects.length;
   const subject = subjects[index % Math.max(count, 1)];
   const x = useSharedValue(0);
@@ -89,7 +90,7 @@ export function TodayDeck({ subjects, index, onChange, onStart }: TodayDeckProps
   const mood = (offset: number, fallback: MoodColor) =>
     count > offset ? colors.mood[subjectMood(subjects[(index + offset) % count]!)].fill : colors.mood[fallback].fill;
   // Une session à la fois : le nombre affiché est celui de la session proposée.
-  const due = Math.min(subject.stats.due, DEFAULT_SESSION_SIZE);
+  const due = Math.min(subject.stats.due, sessionSize);
 
   return (
     <View style={styles.wrap}>

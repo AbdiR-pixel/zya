@@ -29,7 +29,7 @@ export const env = {
   signUpPerMinute: int('AUTH_SIGNUP_PER_MINUTE', 5),
   googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
-  appScheme: process.env.APP_SCHEME || 'revision',
+  appScheme: process.env.APP_SCHEME || 'zya',
 };
 
 export type Env = typeof env;

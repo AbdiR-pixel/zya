@@ -33,3 +33,19 @@ export async function downloadAndRestore(): Promise<BackupOutcome> {
     return { ok: false, message: error instanceof ApiError ? error.message : t('La restauration a échoué. Tes données n’ont pas changé.') };
   }
 }
+
+/** Écart minimal entre deux sauvegardes automatiques. */
+const AUTO_BACKUP_GAP_MS = 10 * 60 * 1000;
+let lastAutoBackup = 0;
+
+/**
+ * Sauvegarde automatique, en silence, après une session quand le compte est connecté.
+ * Une toutes les 10 minutes au plus ; un échec ne dérange personne (la suivante réessaiera).
+ */
+export async function backupIfDue(now: number = Date.now()): Promise<boolean> {
+  if (now - lastAutoBackup < AUTO_BACKUP_GAP_MS) return false;
+  lastAutoBackup = now;
+  const result = await uploadBackup();
+  if (!result.ok) lastAutoBackup = 0;
+  return result.ok;
+}

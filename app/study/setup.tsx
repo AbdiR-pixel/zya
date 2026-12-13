@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Button, EmptyState, PressableScale, Screen, Surface, Txt, Segmented } from '@/components/kit';
 import { radius, spacing } from '@/constants/spacing';
+import { useSettings } from '@/features/settings/settings.store';
 import { DEFAULT_SESSION_SIZE, MODE_LABELS, SESSION_SIZES } from '@/features/study/study.service';
 import { useSubject } from '@/hooks/useSubject';
 import { useTheme } from '@/theme';
@@ -34,7 +35,8 @@ export default function StudySetupScreen() {
   );
 
   const [mode, setMode] = useState<StudyMode>(params.mode && MODES.includes(params.mode) ? params.mode : 'quick');
-  const [size, setSize] = useState<number>(DEFAULT_SESSION_SIZE);
+  const { settings } = useSettings();
+  const [size, setSize] = useState<number>(settings.sessionSize ?? DEFAULT_SESSION_SIZE);
 
   const availability = useMemo(() => {
     const flash = cards.filter((card) => card.type === 'flashcard' || card.type === 'open').length;

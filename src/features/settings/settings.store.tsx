@@ -6,6 +6,8 @@ import { setHapticsEnabled } from '@/lib/haptics';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type { LanguageSetting } from '@/i18n';
 
+import { asSessionSize, DEFAULT_SESSION_SIZE, type SessionSize } from '@/features/study/session-size';
+
 export type Settings = {
   themeMode: ThemeMode;
   animations: boolean;
@@ -19,6 +21,8 @@ export type Settings = {
   coachSeen: boolean;
   /** Langue de l'interface : celle du téléphone par défaut. */
   language: LanguageSetting;
+  /** Rythme choisi à l'accueil : cartes par session (5, 10 ou 20). */
+  sessionSize: SessionSize;
 };
 
 const DEFAULTS: Settings = {
@@ -31,6 +35,7 @@ const DEFAULTS: Settings = {
   consentAt: null,
   coachSeen: false,
   language: 'system',
+  sessionSize: DEFAULT_SESSION_SIZE,
 };
 
 const STORAGE_KEY = 'revision.settings.v1';
@@ -56,7 +61,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
           try {
             const parsed = JSON.parse(raw) as Partial<Settings>;
             // Zya : thème clair seulement, quel que soit le choix enregistré.
-            setSettings({ ...DEFAULTS, ...parsed, themeMode: 'light' as const });
+            setSettings({ ...DEFAULTS, ...parsed, themeMode: 'light' as const, sessionSize: asSessionSize(parsed.sessionSize) });
           } catch {
             setSettings(DEFAULTS);
           }

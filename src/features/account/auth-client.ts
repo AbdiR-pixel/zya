@@ -10,10 +10,10 @@ export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '
 export const accountsEnabled = API_URL.length > 0;
 
 /** Schéma de l'app (app.json > expo.scheme), le même que APP_SCHEME côté serveur. */
-const SCHEME = 'revision';
+const SCHEME = 'zya';
 
 // La session vit dans SecureStore (jamais AsyncStorage) : une relance ne redemande rien.
 export const authClient = createAuthClient({
   baseURL: API_URL || 'http://localhost:3000',
-  plugins: [expoClient({ scheme: SCHEME, storagePrefix: 'ash', storage: SecureStore })],
+  plugins: [expoClient({ scheme: SCHEME, storagePrefix: 'zya', storage: SecureStore })],
 });
