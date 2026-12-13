@@ -11,6 +11,7 @@ import { subjectMood } from '@/components/subjects/SubjectIcon';
 import { fontFamilies } from '@/constants/typography';
 import { COURSES } from '@/content';
 import { courseSubjectId, isCourseSubject } from '@/features/content/course.mapper';
+import { useSettings } from '@/features/settings/settings.store';
 import { subjectService } from '@/features/subjects/subject.service';
 import { useSubject } from '@/hooks/useSubject';
 import { useTheme } from '@/theme';
@@ -40,6 +41,7 @@ export default function SubjectScreen() {
   const { colors } = useTheme();
   const { subject, documents, cards, due, mastered, state } = useSubject(id);
   const [tab, setTab] = useState<Tab>('chapters');
+  const sessionSize = useSettings().settings.sessionSize;
 
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/library'));
   const padding = {
@@ -72,7 +74,15 @@ export default function SubjectScreen() {
   const percent = cards.length === 0 ? 0 : Math.round((mastered / cards.length) * 100);
   const now = Date.now();
   const add = () => router.push(`/content/add?subjectId=${subject.id}`);
-  const study = (mode?: string) => router.push(`/study/setup?subjectId=${subject.id}${mode ? `&mode=${mode}` : ''}`);
+  // Sans mode : le sélecteur. Avec un mode : la session démarre tout de suite, au rythme choisi (5/10/20).
+  const study = (mode?: 'learn' | 'quiz' | 'problems') =>
+    router.push(
+      !mode
+        ? `/study/setup?subjectId=${subject.id}`
+        : mode === 'learn'
+          ? `/study/learn?subjectId=${subject.id}&size=${sessionSize}`
+          : `/study/session?subjectId=${subject.id}&mode=${mode}&size=${sessionSize}`,
+    );
 
   const handleDelete = () => {
     confirmDestructive({
@@ -136,7 +146,7 @@ export default function SubjectScreen() {
 
         {cards.length > 0 ? (
           <View style={styles.modes}>
-            <ModeTile icon={BookOpen} label="Apprendre" color={colors.mood.sky.fill} onPress={() => study('flashcards')} />
+            <ModeTile icon={BookOpen} label="Apprendre" color={colors.mood.sky.fill} onPress={() => study('learn')} />
             <ModeTile icon={Target} label="Quiz" color={colors.mood.sun.fill} onPress={() => study('quiz')} />
           </View>
         ) : null}

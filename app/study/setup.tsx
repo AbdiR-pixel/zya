@@ -1,32 +1,47 @@
-import { t, tp } from '@/i18n';
+import { t } from '@/i18n';
 import React, { useMemo, useState } from 'react';
-import { Brain, Cards, CheckCircle, DiceFive, type Icon as AppIcon, Lightning, Play } from '@/components/icons';
+import { BookOpen, Brain, Cards, CheckCircle, DiceFive, Exam, type Icon as AppIcon, Lightning, X } from '@/components/icons';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, HardShadow, Screen, SectionHeader, SHADOW, Txt, Segmented } from '@/components/kit';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { EmptyState, HardShadow, IconButton, Screen, Txt } from '@/components/kit';
+import type { MoodColor } from '@/constants/colors';
+import { fontFamilies } from '@/constants/typography';
+import { COURSES } from '@/content';
+import { COURSE_PREFIX, courseSubjectId } from '@/features/content/course.mapper';
 import { useSettings } from '@/features/settings/settings.store';
-import { DEFAULT_SESSION_SIZE, MODE_LABELS, MODE_MOODS, SESSION_SIZES } from '@/features/study/study.service';
+import { DEFAULT_SESSION_SIZE } from '@/features/study/study.service';
 import { useSubject } from '@/hooks/useSubject';
 import { useTheme } from '@/theme';
-import type { StudyMode } from '@/types';
+import type { Card } from '@/types';
 
-const MODES: StudyMode[] = ['quick', 'flashcards', 'quiz', 'challenge', 'problems'];
+/** Une ligne du sélecteur : un mode de session, Apprendre (sans notation) ou l'examen blanc. */
+type Choice = 'learn' | 'quick' | 'quiz' | 'challenge' | 'problems' | 'exam';
 
-
-/** Choix du mode et de la longueur (§19, §51) : des sessions courtes, annoncées en minutes. */
-const MODE_ICONS: Record<StudyMode, AppIcon> = {
-  quick: Lightning,
-  flashcards: Cards,
-  quiz: CheckCircle,
-  challenge: DiceFive,
-  problems: Brain,
+const CHOICES: Record<Choice, { title: string; description: string; mood: MoodColor; icon: AppIcon }> = {
+  learn: { title: 'Apprendre', description: 'Les cartes une à une, on retourne, sans note', mood: 'sky', icon: BookOpen },
+  quick: { title: 'Réviser', description: 'Ce qui est à revoir aujourd’hui, tu te notes', mood: 'lilac', icon: Lightning },
+  quiz: { title: 'Quiz', description: 'Questions à choix multiples', mood: 'sun', icon: CheckCircle },
+  challenge: { title: 'Défi', description: 'Fiches et QCM mélangés', mood: 'moss', icon: DiceFive },
+  problems: { title: 'Problèmes', description: 'Difficiles, en plusieurs étapes', mood: 'coral', icon: Brain },
+  exam: { title: 'Examen blanc', description: 'Teste-toi sur tout le cours', mood: 'berry', icon: Exam },
 };
 
+/** Ce que l'examen blanc sait interroger (comme `app/exam`) : ni problèmes, ni cartes du fil. */
+const examable = (card: Card) => card.type !== 'problem' && !(card.id.startsWith(COURSE_PREFIX) && card.type === 'flashcard');
+
+/**
+ * Choix du mode (maquette ASH « Mode picker ») : une ligne par mode, un toucher lance la session.
+ * La longueur vient du rythme choisi à l'accueil ou dans les réglages (5, 10 ou 20 cartes).
+ */
 export default function StudySetupScreen() {
-  const params = useLocalSearchParams<{ subjectId: string; mode?: StudyMode; documentId?: string }>();
+  const params = useLocalSearchParams<{ subjectId: string; documentId?: string }>();
   const subjectId = params.subjectId;
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { settings } = useSettings();
+  const size = settings.sessionSize ?? DEFAULT_SESSION_SIZE;
   const { subject, cards: allCards, documents, due } = useSubject(subjectId);
   const [documentId, setDocumentId] = useState<string | null>(params.documentId ?? null);
   const cards = useMemo(
@@ -34,31 +49,21 @@ export default function StudySetupScreen() {
     [allCards, documentId],
   );
 
-  const [mode, setMode] = useState<StudyMode>(params.mode && MODES.includes(params.mode) ? params.mode : 'quick');
-  const { settings } = useSettings();
-  const [size, setSize] = useState<number>(settings.sessionSize ?? DEFAULT_SESSION_SIZE);
+  const counts = useMemo(() => {
+    const count = (list: Card[]) => ({
+      flash: list.filter((card) => card.type === 'flashcard' || card.type === 'open').length,
+      quiz: list.filter((card) => card.type === 'mcq' || card.type === 'true_false').length,
+      problems: list.filter((card) => card.type === 'problem').length,
+      exam: list.filter(examable).length,
+    });
+    return { course: count(allCards), selection: count(cards) };
+  }, [allCards, cards]);
 
-  const availability = useMemo(() => {
-    const flash = cards.filter((card) => card.type === 'flashcard' || card.type === 'open').length;
-    const quiz = cards.filter((card) => card.type === 'mcq' || card.type === 'true_false').length;
-    const problems = cards.filter((card) => card.type === 'problem').length;
-    return { flash, quiz, problems };
-  }, [cards]);
-
-  // Le mode Problèmes n'apparaît que là où il y en a (cours intégrés).
-  const modes = useMemo(
-    () => MODES.filter((value) => value !== 'problems' || allCards.some((card) => card.type === 'problem')),
-    [allCards],
-  );
-
-  const unavailable =
-    (mode === 'flashcards' && availability.flash === 0) ||
-    (mode === 'quiz' && availability.quiz === 0) ||
-    (mode === 'problems' && availability.problems === 0);
+  const close = () => (router.canGoBack() ? router.back() : router.navigate('/'));
 
   if (allCards.length === 0) {
     return (
-      <Screen title="Réviser" onBack={() => router.back()}>
+      <Screen title="Réviser" onBack={close}>
         <EmptyState
           icon={Cards}
           title="Aucune carte à réviser."
@@ -70,127 +75,149 @@ export default function StudySetupScreen() {
     );
   }
 
-  // Bloub suggère le mode Rapide s'il y a du retard, sinon Fiches.
-  const suggested: StudyMode = due > 0 ? 'quick' : 'flashcards';
+  // Défi, Problèmes et Examen blanc n'apparaissent que si le cours a de quoi les remplir.
+  const { course, selection } = counts;
+  const choices: Choice[] = [
+    'learn',
+    'quick',
+    'quiz',
+    ...(course.flash > 0 && course.quiz > 0 ? (['challenge'] as const) : []),
+    ...(course.problems > 0 ? (['problems'] as const) : []),
+    ...(course.exam > 0 ? (['exam'] as const) : []),
+  ];
+  // Ce que le chapitre choisi permet : une ligne vide est grisée, pas cachée.
+  const available: Record<Choice, boolean> = {
+    learn: selection.flash > 0,
+    quick: cards.length > 0,
+    quiz: selection.quiz > 0,
+    challenge: selection.flash + selection.quiz > 0,
+    problems: selection.problems > 0,
+    exam: course.exam > 0,
+  };
+  // Bloub conseille Réviser s'il y a du retard, sinon Apprendre.
+  const suggested: Choice = due > 0 ? 'quick' : 'learn';
+  const short = COURSES.find((item) => courseSubjectId(item.id) === subjectId)?.short ?? subject?.name ?? t('Réviser');
+  const chapter = documentId ? `&documentId=${documentId}` : '';
+
+  const start = (choice: Choice) => {
+    if (choice === 'learn') router.push(`/study/learn?subjectId=${subjectId}&size=${size}${chapter}`);
+    else if (choice === 'exam') router.push(`/exam/${subjectId}`);
+    else router.push(`/study/session?subjectId=${subjectId}&mode=${choice}&size=${size}${chapter}`);
+  };
 
   return (
-    <Screen
-      title={subject?.name ?? 'Réviser'}
-      rawTitle={Boolean(subject)}
-      subtitle={subject ? t('{0} cartes · {1} à revoir aujourd’hui', allCards.length, due) : undefined}
-      onBack={() => router.back()}
-      footer={
-        <Button
-          label="Commencer"
-          icon={Play}
-          disabled={unavailable}
-          onPress={() => router.push(`/study/session?subjectId=${subjectId}&mode=${mode}&size=${size}${documentId ? `&documentId=${documentId}` : ''}`)}
-          accessibilityHint={t('Session de {0} cartes, mode {1}', size, MODE_LABELS[mode].title)}
-        />
-      }
-    >
-      <View style={styles.modes} accessibilityRole="radiogroup">
-        {modes.map((value) => {
-          const selected = mode === value;
-          const info = MODE_LABELS[value];
-          const tone = colors.mood[MODE_MOODS[value]].fill;
+    <View style={[styles.root, { backgroundColor: colors.canvas }]}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 28, paddingLeft: insets.left + 20, paddingRight: insets.right + 20 },
+        ]}
+      >
+        <View style={styles.head}>
+          <View style={styles.topBar}>
+            <IconButton icon={X} label="Fermer" onPress={close} />
+            <Txt raw numberOfLines={1} accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>
+              {short}
+            </Txt>
+          </View>
+          <Txt variant="bodySm" tone="muted" raw style={styles.line}>
+            {t('{0} cartes · {1} à revoir aujourd’hui', allCards.length, due)}
+          </Txt>
+          {documents.length > 1 ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.railContent}>
+              {[{ id: null as string | null, title: t('Tous') }, ...documents].map((topic) => {
+                const selected = documentId === topic.id;
+                return (
+                  <HardShadow
+                    key={topic.id ?? 'all'}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={topic.title}
+                    onPress={() => setDocumentId(topic.id)}
+                    hitSlop={8}
+                    offset={0}
+                    radius={9}
+                    color={selected ? colors.ink : colors.raised}
+                    style={styles.tag}
+                  >
+                    <Txt raw numberOfLines={1} style={[styles.tagLabel, { color: selected ? colors.canvas : colors.ink }]}>
+                      {chapterLabel(topic.title)}
+                    </Txt>
+                  </HardShadow>
+                );
+              })}
+            </ScrollView>
+          ) : null}
+        </View>
+
+        {choices.map((choice) => {
+          const info = CHOICES[choice];
+          const enabled = available[choice];
           return (
             <HardShadow
-              key={value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`${t(info.title)}. ${t(info.description)}`}
-              onPress={() => setMode(value)}
-              offset={SHADOW.regular}
-              radius={18}
-              color={selected ? tone : colors.raised}
-              style={styles.mode}
+              key={choice}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !enabled }}
+              accessibilityLabel={`${t(info.title)}. ${t(info.description)}${choice === suggested ? `. ${t('Bloub conseille')}` : ''}`}
+              disabled={!enabled}
+              onPress={() => start(choice)}
+              offset={5}
+              radius={24}
+              color={colors.mood[info.mood].fill}
+              style={[styles.mode, !enabled && styles.off]}
             >
-              <View style={[styles.modeIcon, { borderColor: colors.ink, backgroundColor: selected ? colors.raised : tone }]}>
-                {React.createElement(MODE_ICONS[value], { size: 18, color: colors.ink })}
+              <View style={[styles.icon, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
+                {React.createElement(info.icon, { size: 22, color: colors.ink })}
               </View>
               <View style={styles.flex}>
                 <View style={styles.modeHead}>
-                  <Txt variant="name">{info.title}</Txt>
-                  {value === suggested ? (
-                    <View style={[styles.suggest, { borderColor: colors.ink, backgroundColor: colors.raised }]}>
-                      <Txt variant="badge">Bloub suggère</Txt>
+                  <Txt raw style={[styles.modeTitle, { color: colors.ink }]}>
+                    {t(info.title)}
+                  </Txt>
+                  {choice === suggested ? (
+                    <View style={[styles.badge, { backgroundColor: colors.raised }]}>
+                      <Txt raw style={[styles.tagLabel, { color: colors.ink }]}>
+                        {t('Bloub conseille')}
+                      </Txt>
                     </View>
                   ) : null}
                 </View>
-                <Txt variant="meta" tone={selected ? 'default' : 'muted'}>
-                  {info.description}
+                <Txt variant="bodySm" raw style={[styles.description, { color: colors.ink }]}>
+                  {enabled ? t(info.description) : t('Rien de ce type dans ce chapitre')}
                 </Txt>
               </View>
-              {selected ? <CheckCircle size={20} color={colors.ink} weight="fill" /> : null}
             </HardShadow>
           );
         })}
-      </View>
-
-      {documents.length > 0 ? (
-        <View style={styles.block}>
-          <SectionHeader title="Chapitre" />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.railContent}>
-            {[{ id: null as string | null, title: 'Tout le cours' }, ...documents].map((topic) => {
-              const selected = documentId === topic.id;
-              return (
-                <HardShadow
-                  key={topic.id ?? 'all'}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  accessibilityLabel={topic.id ? topic.title : t(topic.title)}
-                  onPress={() => setDocumentId(topic.id)}
-                  offset={SHADOW.small}
-                  radius={15}
-                  color={selected ? colors.ink : colors.raised}
-                  style={styles.chip}
-                >
-                  <Txt variant="chip" raw={Boolean(topic.id)} numberOfLines={1} style={{ color: selected ? colors.raised : colors.ink }}>
-                    {topic.id ? topic.title : t(topic.title)}
-                  </Txt>
-                </HardShadow>
-              );
-            })}
-          </ScrollView>
-        </View>
-      ) : null}
-
-      <View style={styles.block}>
-        <SectionHeader title="Longueur" />
-        <Segmented
-          options={SESSION_SIZES.map((value) => ({ value: String(value), label: t('{0} cartes', value) }))}
-          value={String(size)}
-          onChange={(value) => setSize(Number(value) as typeof size)}
-        />
-        <Txt variant="meta" tone="muted">
-          {t('Environ {0} minutes', Math.max(2, Math.round(size * 0.5)))}
-        </Txt>
-      </View>
-
-      {unavailable ? (
-        <HardShadow offset={SHADOW.regular} radius={18} color={colors.mood.coral.soft} style={styles.warning}>
-          <Txt variant="bodySm">
-            {mode === 'problems'
-              ? 'Ce chapitre n’a pas de problème difficile. Choisis tout le cours ou un autre chapitre.'
-              : `Ce cours n’a pas encore de ${mode === 'quiz' ? 'QCM' : 'fiches'}. Choisis un autre mode ou ajoute du contenu.`}
-          </Txt>
-        </HardShadow>
-      ) : null}
-    </Screen>
+      </ScrollView>
+    </View>
   );
 }
 
+/** « Ch. 3 · Théorèmes des circuits » → « Ch. 3 » : les étiquettes restent courtes. */
+function chapterLabel(title: string): string {
+  const cut = title.indexOf(' · ');
+  return cut > 0 && cut <= 8 ? title.slice(0, cut) : title;
+}
+
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   flex: { flex: 1 },
-  block: { gap: 10 },
-  modes: { gap: 12 },
-  mode: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
-  modeIcon: { width: 36, height: 36, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  modeHead: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  suggest: { borderWidth: 2, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 },
+  content: { gap: 16 },
+  head: { gap: 10 },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  title: { flex: 1, fontFamily: fontFamilies.display, fontSize: 22, lineHeight: 26, letterSpacing: -0.4 },
+  line: { fontFamily: fontFamilies.body, fontSize: 14, lineHeight: 20 },
   rail: { flexGrow: 0, marginHorizontal: -20 },
-  railContent: { gap: 10, paddingHorizontal: 20 },
-  chip: { height: 40, maxWidth: 240, justifyContent: 'center', paddingHorizontal: 14 },
-  warning: { padding: 14 },
+  railContent: { gap: 8, paddingHorizontal: 20 },
+  tag: { minHeight: 32, maxWidth: 220, justifyContent: 'center', paddingVertical: 3, paddingHorizontal: 10 },
+  tagLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 11, lineHeight: 14 },
+  mode: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
+  off: { opacity: 0.45 },
+  icon: { width: 46, height: 46, borderRadius: 16, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  modeHead: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  modeTitle: { fontFamily: fontFamilies.display, fontSize: 22, lineHeight: 26, letterSpacing: -0.4 },
+  badge: { borderRadius: 9, paddingVertical: 3, paddingHorizontal: 8 },
+  description: { fontFamily: fontFamilies.body, fontSize: 14, lineHeight: 19 },
 });
