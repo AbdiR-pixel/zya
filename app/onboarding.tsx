@@ -4,8 +4,7 @@ import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Switch } from '@/components/ui/switch';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { Bell, CaretLeft, CaretRight, Check, CloudUpload, Envelope } from '@/components/icons';
+import { Bell, CaretLeft, Check } from '@/components/icons';
 import { HardShadow, SHADOW, Txt, useToast } from '@/components/kit';
 import { fontFamilies } from '@/constants/typography';
 import { Bloub } from '@/components/brand/Bloub';
@@ -14,7 +13,7 @@ import { COURSES, UPCOMING } from '@/content';
 import { LEGAL_LINKS } from '@/constants/links';
 import type { MoodColor } from '@/constants/colors';
 import { MIN_TOUCH } from '@/constants/spacing';
-import { accountsEnabled } from '@/features/account/auth-client';
+import { useAccount } from '@/features/account/useAccount';
 import { downloadAndRestore } from '@/features/account/backup.service';
 import { googleEnabled, signInWithGoogle } from '@/features/account/google';
 import { enableDailyReminder } from '@/features/settings/notifications.service';
@@ -36,7 +35,7 @@ const STEPS: { key: StepKey; mood: MoodColor }[] = [
   { key: 'try', mood: 'lilac' },
   { key: 'pace', mood: 'sky' },
   { key: 'courses', mood: 'moss' },
-  ...(accountsEnabled ? [{ key: 'sync' as const, mood: 'lilac' as const }] : []),
+  ...(googleEnabled ? [{ key: 'sync' as const, mood: 'lilac' as const }] : []),
 ];
 const CONSENT_STEP = STEPS.findIndex((step) => step.key === 'courses');
 
@@ -196,38 +195,21 @@ function PacePicker({ value, onChange }: { value: SessionSize; onChange: (next: 
   );
 }
 
-/** Rangée blanche avec icône, deux lignes et une flèche : rappel, e-mail. */
-function RowButton({ icon: Glyph, title, hint, onPress }: { icon: typeof Envelope; title: string; hint: string; onPress: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <HardShadow accessibilityRole="button" accessibilityLabel={t(title)} onPress={onPress} offset={SHADOW.regular} radius={18} style={styles.rowButton}>
-      <View style={[styles.rowIcon, { borderColor: colors.ink }]}>
-        <Glyph size={18} color={colors.ink} />
-      </View>
-      <View style={styles.flex}>
-        <Txt variant="name">{title}</Txt>
-        <Txt variant="meta" tone="muted">
-          {hint}
-        </Txt>
-      </View>
-      <CaretRight size={18} color={colors.ink} />
-    </HardShadow>
-  );
-}
-
 export default function OnboardingScreen() {
   const { colors, reduceMotion } = useTheme();
   const { settings, update } = useSettings();
   const insets = useSafeAreaInsets();
-  const router = useRouter();
   const toast = useToast();
+  const account = useAccount();
   const [index, setIndex] = useState(0);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
-  const [restoring, setRestoring] = useState(false);
   const step = STEPS[index]!;
   const isLast = index === STEPS.length - 1;
-  const mood = colors.mood[step.mood].fill;
+  // Connectée : l'écran de fin passe au soleil.
+  const done = step.key === 'sync' && signedIn;
+  const mood = colors.mood[done ? 'sun' : step.mood].fill;
+  const firstName = account.me?.user.name?.trim().split(/\s+/)[0];
 
   const finish = (then?: () => void) => {
     update('consentAt', Date.now());
@@ -254,25 +236,23 @@ export default function OnboardingScreen() {
   const google = async () => {
     setGoogleBusy(true);
     const result = await signInWithGoogle('/');
-    setGoogleBusy(false);
-    if (result.ok) {
-      haptics.success();
-      setSignedIn(true);
-    } else if (!result.cancelled) {
-      toast.show(result.message, 'error');
+    if (!result.ok) {
+      setGoogleBusy(false);
+      if (!result.cancelled) toast.show(result.message, 'error');
+      return;
     }
-  };
-
-  const restore = async () => {
-    setRestoring(true);
-    const result = await downloadAndRestore();
-    setRestoring(false);
-    toast.show(result.message, result.ok ? 'success' : 'error');
-    if (result.ok) finish();
+    haptics.success();
+    // Une sauvegarde existe déjà sur ce compte (autre téléphone) : on la récupère tout de suite.
+    const restored = await downloadAndRestore();
+    if (restored.ok) toast.show(restored.message, 'success');
+    else if (!restored.missing) toast.show(restored.message, 'error');
+    account.refresh();
+    setGoogleBusy(false);
+    setSignedIn(true);
   };
 
   const entering = reduceMotion ? FadeIn.duration(120) : FadeInDown.duration(260);
-  const ctaLabel = step.key === 'welcome' ? 'C’est parti' : isLast ? 'Commencer à réviser' : 'Continuer';
+  const ctaLabel = step.key === 'welcome' ? 'C’est parti' : done ? 'On y va' : isLast ? 'Commencer à réviser' : 'Continuer';
   const openLink = (url: string) => void Linking.openURL(url);
   const [privacy, terms] = LEGAL_LINKS;
 
@@ -297,10 +277,10 @@ export default function OnboardingScreen() {
             <View key={item.key} style={[styles.dash, { backgroundColor: position <= index ? colors.ink : INK_TODO }]} />
           ))}
         </View>
-        {step.key === 'sync' ? (
+        {done ? null : step.key === 'sync' ? (
           <Pressable accessibilityRole="button" onPress={() => finish()} style={styles.skip} hitSlop={8}>
-            <T font={fontFamilies.bodyBold} size={15} style={styles.underline}>
-              Pas maintenant
+            <T font={fontFamilies.bodyBold} size={15}>
+              Plus tard
             </T>
           </Pressable>
         ) : index < CONSENT_STEP ? (
@@ -385,31 +365,26 @@ export default function OnboardingScreen() {
           {step.key === 'sync' ? (
             signedIn ? (
               <>
-                <Title>Te voilà connectée.</Title>
-                <T font={fontFamilies.body} size={15}>
-                  Tes cartes et ta progression seront sauvegardées sur ton compte après chaque session. Tu changes de téléphone ? Récupère ta sauvegarde.
-                </T>
-                <View style={styles.flexEnd}>
-                  <Bloub size={110} mood="party" ink />
+                <View style={styles.doneBloub} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <Bloub size={220} mood="happy" ink />
                 </View>
-                <RowButton icon={CloudUpload} title="Récupérer ma sauvegarde" hint="Remplace les données de ce téléphone" onPress={() => void restore()} />
-                {restoring ? <Txt variant="meta">Récupération…</Txt> : null}
+                <Title size={40}>{firstName ? t('C’est bon, {0} !', firstName) : t('C’est bon !')}</Title>
+                <T font={fontFamilies.body} size={15}>
+                  Tes cartes sont sauvegardées. On commence ?
+                </T>
               </>
             ) : (
               <>
-                <Title>Sauvegarde tes cartes.</Title>
+                <Title size={36}>Garde tes cartes partout.</Title>
                 <T font={fontFamilies.body} size={15}>
-                  Un compte garde ta progression à l’abri et la retrouve sur un autre téléphone. Tu peux passer : tout marche déjà hors ligne.
+                  Un compte, tous tes appareils. Tu peux passer : tout marche déjà hors ligne.
                 </T>
-                <View style={[styles.flexEnd, styles.syncArt]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <View style={styles.syncArt} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                   <View style={[styles.syncBlock, { backgroundColor: colors.mood.sun.fill, borderColor: colors.ink }]} />
-                  <View style={styles.syncBloub}>
-                    <Bloub size={96} mood="happy" ink />
-                  </View>
+                  <Bloub size={156} mood="happy" ink />
                 </View>
-                <View style={styles.signIn}>
-                  {googleEnabled ? <GoogleButton onPress={() => void google()} busy={googleBusy} /> : null}
-                  <RowButton icon={Envelope} title="E-mail" hint="Avec un mot de passe" onPress={() => finish(() => router.push('/account'))} />
+                <View style={styles.flexEnd}>
+                  <GoogleButton onPress={() => void google()} busy={googleBusy} />
                 </View>
               </>
             )
@@ -418,7 +393,7 @@ export default function OnboardingScreen() {
       </Animated.View>
 
       {step.key === 'sync' && !signedIn ? (
-        <View style={{ paddingBottom: insets.bottom + 28 }} />
+        <View style={{ paddingBottom: insets.bottom + 12 }} />
       ) : (
         <View style={[styles.footer, { paddingBottom: insets.bottom + 28 }]}>
           <HardShadow offset={5} radius={22} color={colors.raised} accessibilityRole="button" accessibilityLabel={t(ctaLabel)} onPress={next} style={styles.cta}>
@@ -480,12 +455,9 @@ const styles = StyleSheet.create({
   coursesBloub: { alignItems: 'center', flexGrow: 1, justifyContent: 'center' },
   courses: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   course: { width: '48%', flexGrow: 1, height: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 },
-  syncArt: { alignItems: 'center', minHeight: 160 },
-  syncBlock: { position: 'absolute', width: 120, height: 100, borderRadius: 24, borderWidth: 2, right: '24%', bottom: 30, transform: [{ rotate: '8deg' }] },
-  syncBloub: { marginRight: 60 },
-  signIn: { gap: 12 },
-  rowButton: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
-  rowIcon: { width: 36, height: 36, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  syncArt: { height: 150, alignItems: 'center', justifyContent: 'center' },
+  syncBlock: { position: 'absolute', width: 96, height: 96, borderRadius: 28, borderWidth: 2, right: '18%', top: 0, transform: [{ rotate: '10deg' }] },
+  doneBloub: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingHorizontal: 24, gap: 10 },
   cta: { height: 56, alignItems: 'center', justifyContent: 'center' },
 });

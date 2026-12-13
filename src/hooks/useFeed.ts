@@ -24,6 +24,12 @@ const CHAPTER_TITLES = new Map<string, string>(
 
 export const courseMeta = (subjectId: string) => COURSE_META.find((meta) => meta.subjectId === subjectId);
 /** « Ch. 3 · Théorèmes des circuits » → « Théorèmes des circuits » (le cours est déjà affiché). */
+/** « Ch. 3 · Théorèmes des circuits » → « Ch. 3 » (sur-titre des cartes du fil). */
+export const chapterShort = (documentId: string | undefined) => {
+  const title = CHAPTER_TITLES.get(documentId ?? '') ?? '';
+  const cut = title.indexOf(' · ');
+  return cut > 0 && cut <= 8 ? title.slice(0, cut) : '';
+};
 export const chapterTitle = (documentId: string | undefined) => (CHAPTER_TITLES.get(documentId ?? '') ?? '').replace(/^Ch\. \d+ · /, '');
 
 /**

@@ -7,8 +7,9 @@ import { useRouter } from 'expo-router';
 import { EmptyState, HardShadow, IconButton, SHADOW, Txt } from '@/components/kit';
 import { UPCOMING } from '@/content';
 import { spacing } from '@/constants/spacing';
+import { fontFamilies } from '@/constants/typography';
 import type { FeedFilter, FeedItem } from '@/features/feed/feed.service';
-import { chapterTitle, courseMeta, useFeed } from '@/hooks/useFeed';
+import { chapterShort, chapterTitle, courseMeta, useFeed } from '@/hooks/useFeed';
 import { t } from '@/i18n';
 import { useTheme } from '@/theme';
 
@@ -57,6 +58,7 @@ export default function FeedScreen() {
         card: item.card,
         courseShort: meta?.short ?? '',
         chapter: chapterTitle(item.card.documentId),
+        chapterLabel: chapterShort(item.card.documentId),
         mood: meta?.mood ?? 'sun',
         position: index + 1,
         total,
@@ -82,9 +84,9 @@ export default function FeedScreen() {
     <View style={[styles.root, { backgroundColor: colors.canvas, paddingTop: insets.top + spacing.xs }]}>
       <View style={[styles.header, { paddingLeft: insets.left + 20, paddingRight: insets.right + 20 }]}>
         {/* Le Fil n'est plus dans la barre d'onglets : on revient à l'accueil d'ici. */}
-        <IconButton icon={CaretLeft} label="Revenir à l’accueil" onPress={() => router.navigate('/')} />
-        <Txt variant="largeTitle" accessibilityRole="header" style={styles.headerTitle}>
-          Fil
+        <IconButton icon={CaretLeft} size={42} label="Revenir à l’accueil" onPress={() => router.navigate('/')} />
+        <Txt accessibilityRole="header" style={[styles.headerTitle, { color: colors.ink }]}>
+          Le fil
         </Txt>
         <IconButton icon={DiceFive} label="Mélanger le fil" onPress={feed.shuffle} />
       </View>
@@ -170,7 +172,7 @@ export default function FeedScreen() {
 }
 
 const styles = StyleSheet.create({
-  headerTitle: { flex: 1 },
+  headerTitle: { flex: 1, fontFamily: fontFamilies.display, fontSize: 26, lineHeight: 30, letterSpacing: -0.5 },
   root: { flex: 1 },
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },

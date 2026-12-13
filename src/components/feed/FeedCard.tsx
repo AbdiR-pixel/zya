@@ -7,6 +7,7 @@ import { Button, HardShadow, SHADOW, Txt } from '@/components/kit';
 import { QuizOption } from '@/components/study/QuizOption';
 import type { MoodColor } from '@/constants/colors';
 import { spacing } from '@/constants/spacing';
+import { fontFamilies } from '@/constants/typography';
 import { isCorrectionCard } from '@/features/feed/feed.service';
 import { shuffle } from '@/lib/shuffle';
 import { haptics } from '@/lib/haptics';
@@ -19,6 +20,8 @@ type CommonProps = {
   card: Card;
   courseShort: string;
   chapter: string;
+  /** « Ch. 4 » : sur-titre de la carte. */
+  chapterLabel?: string;
   mood: MoodColor;
   position: number;
   total: number;
@@ -44,11 +47,11 @@ function Head({ courseShort, chapter, mood, eyebrow, warn }: { courseShort: stri
   );
 }
 
-/** Une notion du cours, plein écran : titre, explication, formule, exemple. */
+/** Une notion du cours, plein écran (maquette ASH) : sur-titre du cours, titre, explication, formule, exemple. */
 export function FeedNotion({
   card,
   courseShort,
-  chapter,
+  chapterLabel,
   mood,
   position,
   total,
@@ -57,10 +60,14 @@ export function FeedNotion({
 }: CommonProps & { onFavorite: () => void; onFlag: () => void }) {
   const { colors } = useTheme();
   const warn = isCorrectionCard(card);
+  const tint = colors.mood[mood];
+  const eyebrow = (chapterLabel ? `${courseShort} · ${chapterLabel}` : courseShort).toUpperCase();
   return (
-    <HardShadow offset={SHADOW.big} radius={30} style={styles.card}>
-      <ScrollView style={styles.flex} contentContainerStyle={styles.body} nestedScrollEnabled showsVerticalScrollIndicator={false}>
-        <Head courseShort={courseShort} chapter={chapter} mood={mood} warn={warn} />
+    <HardShadow offset={7} radius={30} style={styles.card}>
+      <ScrollView style={styles.flex} contentContainerStyle={styles.notionBody} nestedScrollEnabled showsVerticalScrollIndicator={false}>
+        <Txt raw style={[styles.eyebrow, { color: tint.strong }]}>
+          {eyebrow}
+        </Txt>
         {warn ? (
           <Txt variant="caption" tone="warning">
             Correction de tes notes de cours
@@ -74,8 +81,15 @@ export function FeedNotion({
           </View>
         ) : null}
         {card.explanation ? (
-          <View style={[styles.example, { borderLeftColor: colors.mood[mood].fill }]}>
+          <View style={[styles.example, { borderLeftColor: tint.fill }]}>
             <Rich variant="bodySm" tone="secondary" text={card.explanation} />
+          </View>
+        ) : null}
+        {card.seenAt ? (
+          <View style={[styles.seen, { backgroundColor: tint.soft }]}>
+            <Txt raw style={[styles.seenLabel, { color: tint.strong }]}>
+              Vue
+            </Txt>
           </View>
         ) : null}
       </ScrollView>
@@ -132,7 +146,7 @@ export function FeedQuiz({
   const correct = chosen === card.correctIndex;
 
   return (
-    <HardShadow offset={SHADOW.big} radius={30} style={styles.card}>
+    <HardShadow offset={7} radius={30} style={styles.card}>
       <ScrollView style={styles.flex} contentContainerStyle={styles.body} nestedScrollEnabled showsVerticalScrollIndicator={false}>
         <Head courseShort={courseShort} mood={mood} eyebrow="QUIZ ÉCLAIR" />
         <Rich variant="question" text={card.question} />
@@ -182,6 +196,10 @@ export function FeedQuiz({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: { flex: 1, overflow: 'hidden' },
+  notionBody: { flexGrow: 1, justifyContent: 'center', gap: 12, padding: 24 },
+  eyebrow: { fontFamily: fontFamilies.bodyBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.8 },
+  seen: { alignSelf: 'flex-start', borderRadius: 8, paddingVertical: 3, paddingHorizontal: 8 },
+  seenLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 12, lineHeight: 16 },
   body: { flexGrow: 1, justifyContent: 'center', gap: spacing.sm, padding: 20 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   headText: { flex: 1 },

@@ -247,7 +247,16 @@ export default function SessionScreen() {
               solved={revealed}
               answer={card.answer}
               check={card.explanation}
-              topic={topic}
+              chapter={topic ? chapterShort(topic) : undefined}
+              onRevealNext={
+                session.phase === 'question'
+                  ? () => {
+                      const total = card.steps?.length ?? 0;
+                      if (stepsShown < total) setStepsShown(stepsShown + 1);
+                      else setRevealed(true);
+                    }
+                  : undefined
+              }
             />
           ) : card.type === 'open' ? (
             <View style={styles.quiz}>
@@ -360,43 +369,55 @@ export default function SessionScreen() {
             <Txt variant="meta" center>
               Choisis une réponse
             </Txt>
-          ) : card.type === 'flashcard' && !reduceMotion ? null : revealed ? (
+          ) : card.type === 'flashcard' && !reduceMotion ? null : revealed && card.type === 'problem' ? (
+            <View style={styles.selfCheck}>
+              <HardShadow
+                accessibilityRole="button"
+                accessibilityLabel={t('À revoir')}
+                onPress={() => answer(checkAnswer(card, { kind: 'self', knew: false }))}
+                offset={4}
+                radius={20}
+                color={colors.mood.coral.soft}
+                style={styles.gradeButton}
+              >
+                <Txt raw style={[styles.nextLabel, { color: colors.mood.coral.strong }]}>
+                  {t('À revoir')}
+                </Txt>
+              </HardShadow>
+              <HardShadow
+                accessibilityRole="button"
+                accessibilityLabel={t('J’ai réussi')}
+                onPress={() => answer(checkAnswer(card, { kind: 'self', knew: true }))}
+                offset={4}
+                radius={20}
+                color={colors.mood.moss.strong}
+                style={styles.gradeButton}
+              >
+                <Txt raw style={[styles.nextLabel, { color: '#FFFFFF' }]}>
+                  {t('J’ai réussi')}
+                </Txt>
+              </HardShadow>
+            </View>
+          ) : revealed ? (
             // Fiche à glisser : pas de boutons (sauf mouvement réduit, où l'on ne lance pas la carte).
             <View style={styles.selfCheck}>
               <View style={styles.half}>
                 <Button label="À revoir" variant="warning" onPress={() => answer(checkAnswer(card, { kind: 'self', knew: false }))} />
               </View>
               <View style={styles.half}>
-                <Button
-                  label={card.type === 'problem' ? 'J’ai réussi' : 'Je savais'}
-                  variant="success"
-                  onPress={() => answer(checkAnswer(card, { kind: 'self', knew: true }))}
-                />
+                <Button label="Je savais" variant="success" onPress={() => answer(checkAnswer(card, { kind: 'self', knew: true }))} />
               </View>
             </View>
           ) : card.type === 'problem' ? (
-            <>
-              {stepsShown < (card.steps?.length ?? 0) ? (
-                <Button
-                  label={stepsShown === 0 ? 'Voir la 1re étape' : t('Voir l’étape {0} sur {1}', stepsShown + 1, card.steps?.length ?? 0)}
-                  variant="secondary"
-                  onPress={() => {
-                    haptics.select();
-                    const next = stepsShown + 1;
-                    setStepsShown(next);
-                    if (next >= (card.steps?.length ?? 0)) setRevealed(true);
-                  }}
-                />
-              ) : null}
-              <Button
-                label="Voir la réponse finale"
-                variant="ghost"
-                onPress={() => {
-                  haptics.select();
-                  setRevealed(true);
-                }}
-              />
-            </>
+            // Les étapes se dévoilent dans la liste ; ici, un raccourci vers la réponse.
+            <Button
+              label="Voir la réponse finale"
+              variant="ghost"
+              onPress={() => {
+                haptics.select();
+                setRevealed(true);
+              }}
+            />
           ) : (
             <Button
               label={card.type === 'open' ? 'Voir la réponse attendue' : 'Voir la réponse'}
@@ -411,6 +432,12 @@ export default function SessionScreen() {
       ) : null}
     </View>
   );
+}
+
+/** « Ch. 5 · Théorème de Thévenin » → « Ch. 5 ». */
+function chapterShort(title: string): string {
+  const cut = title.indexOf(' · ');
+  return cut > 0 && cut <= 8 ? title.slice(0, cut) : title;
 }
 
 const styles = StyleSheet.create({
@@ -431,6 +458,7 @@ const styles = StyleSheet.create({
   scorePill: { borderRadius: 12, borderWidth: 2, paddingVertical: 6, paddingHorizontal: 10 },
   scorePillLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 13, lineHeight: 17 },
   quizQuestion: { fontFamily: fontFamilies.display, fontSize: 26, lineHeight: 30, letterSpacing: -0.5 },
+  gradeButton: { flex: 1, height: 54, alignItems: 'center', justifyContent: 'center' },
   nextButton: { height: 54, alignItems: 'center', justifyContent: 'center' },
   nextLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 15, lineHeight: 19 },
 });

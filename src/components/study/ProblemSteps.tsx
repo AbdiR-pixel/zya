@@ -3,7 +3,9 @@ import { t } from '@/i18n';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Rich } from '@/components/content/Rich';
-import { HardShadow, SHADOW, Txt } from '@/components/kit';
+import { HardShadow, Txt } from '@/components/kit';
+import { fontFamilies } from '@/constants/typography';
+import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
 
 export type ProblemStepsProps = {
@@ -15,25 +17,30 @@ export type ProblemStepsProps = {
   solved: boolean;
   answer: string;
   check?: string;
-  /** Cours ou chapitre, au-dessus de l'énoncé. */
-  topic?: string;
+  /** Chapitre court (« Ch. 5 »), au-dessus de l'énoncé. */
+  chapter?: string;
+  /** Dévoile l'étape suivante (ou la réponse finale après la dernière). */
+  onRevealNext?: () => void;
 };
 
 /**
- * Problème difficile : l'énoncé sur une grande carte blanche, puis la solution dévoilée étape
- * par étape, chaque étape dans son bloc numéroté. La réponse finale arrive en bloc mousse.
+ * Problème difficile (maquette ASH) : l'énoncé sur une grande carte blanche, puis la solution
+ * dévoilée étape par étape. L'étape suivante attend dans une rangée pointillée ; la réponse
+ * finale arrive en rangée mousse.
  */
-export function ProblemSteps({ question, steps, shown, solved, answer, check, topic }: ProblemStepsProps) {
+export function ProblemSteps({ question, steps, shown, solved, answer, check, chapter, onRevealNext }: ProblemStepsProps) {
   const { colors, reduceMotion } = useTheme();
   const entering = reduceMotion ? FadeIn.duration(120) : FadeInDown.duration(200);
+  const visible = solved ? steps.length : shown;
+  const nextLabel = visible < steps.length ? t('Voir l’étape {0}', visible + 1) : t('Voir la réponse finale');
 
   return (
     <View style={styles.root}>
-      <HardShadow offset={SHADOW.big} radius={24} style={styles.statement}>
-        <Txt variant="eyebrow" tone="primary" raw>
-          {topic ? t('Problème · {0} étapes · {1}', steps.length, topic) : t('Problème · {0} étapes', steps.length)}
+      <HardShadow offset={7} radius={30} style={styles.statement}>
+        <Txt raw style={[styles.eyebrow, { color: colors.mood.coral.strong }]}>
+          {(chapter ? t('Problème · {0}', chapter) : t('Problème')).toUpperCase()}
         </Txt>
-        <Rich variant="cardTitle" text={question} />
+        <Rich text={question} style={[styles.statementText, { color: colors.ink }]} />
         {shown === 0 && !solved ? (
           <Txt variant="meta" tone="muted">
             Essaie d’abord sur papier, puis dévoile la solution une étape à la fois.
@@ -41,24 +48,45 @@ export function ProblemSteps({ question, steps, shown, solved, answer, check, to
         ) : null}
       </HardShadow>
 
-      {steps.slice(0, solved ? steps.length : shown).map((step, index) => (
+      {steps.slice(0, visible).map((step, index) => (
         <Animated.View key={index} entering={entering}>
-          <HardShadow offset={SHADOW.regular} radius={18} style={styles.step}>
-            <View style={[styles.number, { backgroundColor: colors.ink }]}>
-              <Txt variant="badge" style={{ color: colors.raised }} raw>
-                {String(index + 1)}
-              </Txt>
-            </View>
-            <Rich variant="bodySm" text={step} style={styles.stepText} />
+          <HardShadow offset={4} radius={20} style={styles.step}>
+            <Txt raw style={[styles.stepLabel, { color: colors.ink }]}>
+              {t('Étape {0}', index + 1)}
+            </Txt>
+            <Rich text={step} style={[styles.stepText, { color: colors.ink }]} />
           </HardShadow>
         </Animated.View>
       ))}
 
+      {!solved && onRevealNext ? (
+        <HardShadow
+          dashed
+          offset={0}
+          radius={20}
+          color="transparent"
+          accessibilityRole="button"
+          accessibilityLabel={nextLabel}
+          haptic={false}
+          onPress={() => {
+            haptics.select();
+            onRevealNext();
+          }}
+          style={styles.next}
+        >
+          <Txt raw style={[styles.stepLabel, { color: colors.ink }]}>
+            {nextLabel}
+          </Txt>
+        </HardShadow>
+      ) : null}
+
       {solved ? (
         <Animated.View entering={entering}>
-          <HardShadow offset={SHADOW.regular} radius={18} color={colors.mood.moss.fill} style={styles.answer}>
-            <Txt variant="eyebrow">Réponse</Txt>
-            <Rich variant="bodyStrong" text={answer} />
+          <HardShadow offset={4} radius={20} color={colors.mood.moss.soft} style={styles.step}>
+            <Txt raw style={[styles.stepLabel, { color: colors.mood.moss.strong }]}>
+              {t('Réponse finale')}
+            </Txt>
+            <Rich text={answer} style={[styles.answerText, { color: colors.ink }]} />
             {check ? <Rich variant="caption" text={check} /> : null}
           </HardShadow>
         </Animated.View>
@@ -68,10 +96,13 @@ export function ProblemSteps({ question, steps, shown, solved, answer, check, to
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 14 },
-  statement: { padding: 18, gap: 10 },
-  step: { flexDirection: 'row', gap: 12, padding: 14 },
-  number: { width: 24, height: 24, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  stepText: { flex: 1 },
-  answer: { padding: 14, gap: 4 },
+  root: { gap: 12 },
+  statement: { padding: 24, gap: 10 },
+  eyebrow: { fontFamily: fontFamilies.bodyBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.8 },
+  statementText: { fontFamily: fontFamilies.body, fontSize: 16, lineHeight: 23 },
+  step: { paddingVertical: 14, paddingHorizontal: 16, gap: 4 },
+  stepLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 13, lineHeight: 17 },
+  stepText: { fontFamily: fontFamilies.body, fontSize: 15, lineHeight: 21 },
+  answerText: { fontFamily: fontFamilies.bodyBold, fontSize: 15, lineHeight: 21 },
+  next: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 16 },
 });

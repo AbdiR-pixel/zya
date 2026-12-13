@@ -3,7 +3,8 @@ import { buildBackup } from '@/features/progress/export.service';
 import { parseBackup, restoreBackup } from '@/features/progress/restore.service';
 import { ApiError, apiRequest } from './api';
 
-export type BackupOutcome = { ok: true; message: string; at?: number } | { ok: false; message: string };
+/** `missing` : le compte n'a encore aucune sauvegarde (ce n'est pas une panne). */
+export type BackupOutcome = { ok: true; message: string; at?: number } | { ok: false; message: string; missing?: true };
 
 /** Heure de la dernière sauvegarde réussie depuis le lancement (Réglages : « il y a 2 min »). */
 let lastSuccess: number | null = null;
@@ -33,7 +34,7 @@ export async function downloadAndRestore(): Promise<BackupOutcome> {
     return { ok: true, message: t('Tes cours et ta progression sont revenus.'), at: data.updatedAt };
   } catch (error) {
     if (error instanceof ApiError && error.code === 'no_backup') {
-      return { ok: false, message: t('Aucune sauvegarde sur ce compte pour l’instant.') };
+      return { ok: false, missing: true, message: t('Aucune sauvegarde sur ce compte pour l’instant.') };
     }
     return { ok: false, message: error instanceof ApiError ? error.message : t('La restauration a échoué. Tes données n’ont pas changé.') };
   }
