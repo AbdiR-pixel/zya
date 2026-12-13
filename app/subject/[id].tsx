@@ -1,49 +1,78 @@
 import { t, tp } from '@/i18n';
-import React from 'react';
-import { SubjectIcon } from '@/components/subjects/SubjectIcon';
-import { BookOpen, Brain, Cards, CaretRight, Exam, FilePdf, FileText, PencilSimple, Trash } from '@/components/icons';
-import { isCourseSubject } from '@/features/content/course.mapper';
-import { StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import {
-  Button,
-  EmptyState,
-  IconButton,
-  PressableScale,
-  ProgressBar,
-  Screen,
-  SectionHeader,
-  Surface,
-  Txt,
-  confirmDestructive,
-  useToast,
-} from '@/components/kit';
-import { spacing } from '@/constants/spacing';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BookOpen, Brain, CaretLeft, CaretRight, Exam, FileText, PencilSimple, Plus, Target, type Icon as AppIcon } from '@/components/icons';
+import { Rich } from '@/components/content/Rich';
+import { EmptyState, IconButton, Segmented, Txt, confirmDestructive, useToast } from '@/components/kit';
+import { HardShadow, SHADOW } from '@/components/kit/HardShadow';
+import { subjectMood } from '@/components/subjects/SubjectIcon';
+import { fontFamilies } from '@/constants/typography';
+import { COURSES } from '@/content';
+import { courseSubjectId, isCourseSubject } from '@/features/content/course.mapper';
 import { subjectService } from '@/features/subjects/subject.service';
 import { useSubject } from '@/hooks/useSubject';
 import { useTheme } from '@/theme';
+import type { MoodColor } from '@/constants/colors';
+import type { Card } from '@/types';
 
-/** Page d'une matière (§10) : un chiffre utile, une action évidente, puis le contenu. */
+type Tab = 'chapters' | 'cards';
+type CardTag = { label: string; mood: MoodColor } | null;
+
+/** Étiquette d'une carte : maîtrisée (box 3), nouvelle (jamais revue), à revoir (due). */
+function cardTag(card: Card, now: number): CardTag {
+  if (card.box >= 3) return { label: 'Maîtrisée', mood: 'moss' };
+  if (!card.lastReviewedAt) return { label: 'Nouvelle', mood: 'sky' };
+  if (card.nextReviewAt <= now) return { label: 'À revoir', mood: 'sun' };
+  return null;
+}
+
+/**
+ * Page d'un cours (maquette ASH « A subject ») : la pile « aujourd'hui » dans la couleur du
+ * cours, l'action principale juste dessous, deux modes, les problèmes, puis chapitres ou cartes.
+ */
 export default function SubjectScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const toast = useToast();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { subject, documents, cards, due, mastered, state } = useSubject(id);
+  const [tab, setTab] = useState<Tab>('chapters');
+
+  const back = () => (router.canGoBack() ? router.back() : router.navigate('/library'));
+  const padding = {
+    paddingTop: insets.top + 16,
+    paddingBottom: insets.bottom + 20,
+    paddingLeft: insets.left + 20,
+    paddingRight: insets.right + 20,
+  };
 
   if (!subject) {
     return (
-      <Screen title="Matière" onBack={() => router.back()}>
-        <Txt variant="bodySm" tone="muted">
-          {state === 'loading' || state === 'idle' ? 'Chargement…' : 'Cette matière n’existe plus.'}
-        </Txt>
-      </Screen>
+      <View style={[styles.root, { backgroundColor: colors.canvas }]}>
+        <View style={[styles.content, padding]}>
+          <View style={styles.topBar}>
+            <IconButton icon={CaretLeft} label="Revenir en arrière" onPress={back} size={42} />
+          </View>
+          <Txt variant="bodySm" tone="muted">
+            {state === 'loading' || state === 'idle' ? 'Chargement…' : 'Cette matière n’existe plus.'}
+          </Txt>
+        </View>
+      </View>
     );
   }
 
-  // Cours intégré : contenu fourni par l'app, ni renommé ni supprimé ; ses problèmes difficiles ont un accès direct.
+  // Cours intégré : contenu fourni par l'app, ni renommé, ni complété, ni supprimé.
   const builtIn = isCourseSubject(subject.id);
+  const course = COURSES.find((item) => courseSubjectId(item.id) === subject.id);
+  const mood = colors.mood[subjectMood(subject)];
   const problems = cards.filter((card) => card.type === 'problem').length;
+  const percent = cards.length === 0 ? 0 : Math.round((mastered / cards.length) * 100);
+  const now = Date.now();
+  const add = () => router.push(`/content/add?subjectId=${subject.id}`);
+  const study = (mode?: string) => router.push(`/study/setup?subjectId=${subject.id}${mode ? `&mode=${mode}` : ''}`);
 
   const handleDelete = () => {
     confirmDestructive({
@@ -59,160 +88,264 @@ export default function SubjectScreen() {
   };
 
   return (
-    <Screen
-      title={subject.name}
-      rawTitle
-      leading={<SubjectIcon value={subject.emoji} filled />}
-      subtitle={subject.description}
-      onBack={() => router.back()}
-      footer={
-        cards.length > 0 ? (
-          <Button
-            label="Réviser maintenant"
-            onPress={() => router.push(`/study/setup?subjectId=${subject.id}`)}
-            accessibilityHint="Choisis un mode et lance une session"
-          />
-        ) : (
-          <Button
-            label="Ajouter du contenu"
-            onPress={() => router.push(`/content/add?subjectId=${subject.id}`)}
-          />
-        )
-      }
-    >
-      <Surface style={styles.summary}>
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryItem}>
-            <Txt variant="sectionTitle">{cards.length}</Txt>
-            <Txt variant="caption" tone="muted">
-              carte{cards.length > 1 ? 's' : ''}
-            </Txt>
-          </View>
-          <View style={styles.summaryItem}>
-            <Txt variant="sectionTitle">{due}</Txt>
-            <Txt variant="caption" tone="muted">
-              à revoir
-            </Txt>
-          </View>
-          <View style={styles.summaryItem}>
-            <Txt variant="sectionTitle">{mastered}</Txt>
-            <Txt variant="caption" tone="muted">
-              maîtrisée{mastered > 1 ? 's' : ''}
-            </Txt>
-          </View>
+    <View style={[styles.root, { backgroundColor: colors.canvas }]}>
+      <ScrollView contentContainerStyle={[styles.content, padding]} showsVerticalScrollIndicator={false}>
+        <View style={styles.topBar}>
+          <IconButton icon={CaretLeft} label="Revenir en arrière" onPress={back} size={42} />
+          <Txt variant="largeTitle" raw numberOfLines={1} accessibilityRole="header" style={styles.title}>
+            {course?.short ?? subject.name}
+          </Txt>
+          {builtIn ? null : (
+            <>
+              <IconButton icon={Plus} label="Ajouter du contenu" onPress={add} size={42} />
+              <IconButton icon={PencilSimple} label="Modifier la matière" onPress={() => router.push(`/subject/edit/${subject.id}`)} size={42} />
+            </>
+          )}
         </View>
-        <ProgressBar
-          value={cards.length === 0 ? 0 : mastered / cards.length}
-          label={t('Maîtrise de {0}', subject.name)}
-        />
-      </Surface>
 
-      <View style={styles.actions}>
-        {builtIn ? null : (
-          <IconButton icon={PencilSimple} label="Modifier la matière" onPress={() => router.push(`/subject/edit/${subject.id}`)} />
-        )}
-        <IconButton icon={Cards} label="Consulter les cartes" onPress={() => router.push(`/cards/${subject.id}`)} />
-        <IconButton icon={Exam} label="Passer un examen" onPress={() => router.push(`/exam/${subject.id}`)} />
-        {builtIn ? null : <IconButton icon={Trash} label="Supprimer la matière" tone="danger" onPress={handleDelete} />}
-      </View>
-
-      {problems > 0 ? (
-        <Surface
-          accessibilityRole="button"
-          accessibilityLabel={t('Problèmes difficiles, {0}', problems)}
-          accessibilityHint="Des problèmes en plusieurs étapes, solution dévoilée pas à pas"
-          onPress={() => router.push(`/study/setup?subjectId=${subject.id}&mode=problems`)}
-          tone="lilac" style={styles.docRow}
-        >
-          <Brain size={24} color={colors.mood.lilac.strong} />
-          <View style={styles.docText}>
-            <Txt variant="cardTitle">Problèmes difficiles</Txt>
-            <Txt variant="caption" tone="muted">
-              {t('{0} problèmes en plusieurs étapes', problems)}
+        {/* Pile « aujourd'hui » : une carte blanche inclinée derrière, la carte du cours devant. */}
+        <View style={styles.stack} accessible accessibilityLabel={`${due > 0 ? tp(due, '{0} carte à revoir', '{0} cartes à revoir') : t('Tout est à jour')}. ${t('{0} cartes', cards.length)}, ${t('{0} % maîtrisées', percent)}`}>
+          <View style={[styles.stackBack, { backgroundColor: colors.raised, borderColor: colors.ink }]} />
+          <HardShadow offset={SHADOW.big} radius={28} color={mood.fill} haptic={false} style={styles.today}>
+            <Txt raw style={[styles.todayEyebrow, { color: colors.ink }]}>
+              {t('AUJOURD’HUI')}
             </Txt>
-          </View>
-          <CaretRight size={20} color={colors.inkMuted} />
-        </Surface>
-      ) : null}
+            <Txt raw style={[styles.todayValue, { color: colors.ink }]}>
+              {due > 0 ? tp(due, '{0} carte à revoir', '{0} cartes à revoir') : t('Tout est à jour')}
+            </Txt>
+            <Txt raw style={[styles.todayMeta, { color: colors.ink }]}>
+              {`${t('{0} cartes', cards.length)} · ${t('{0} % maîtrisées', percent)}`}
+            </Txt>
+          </HardShadow>
+        </View>
 
-      <View style={styles.block}>
-        <SectionHeader
-          title={builtIn ? 'Chapitres' : 'Contenu'}
-          actionLabel="+ Ajouter"
-          onAction={() => router.push(`/content/add?subjectId=${subject.id}`)}
-        />
+        <HardShadow
+          accessibilityRole="button"
+          accessibilityLabel={cards.length > 0 ? t('Réviser maintenant') : t('Ajouter du contenu')}
+          accessibilityHint={cards.length > 0 ? t('Choisis un mode et lance une session') : undefined}
+          onPress={cards.length > 0 ? () => study() : add}
+          offset={SHADOW.regular}
+          radius={20}
+          color={colors.primary}
+          style={styles.cta}
+        >
+          <Txt raw style={[styles.ctaLabel, { color: colors.onPrimary }]}>
+            {cards.length > 0 ? t('Réviser maintenant') : t('Ajouter du contenu')}
+          </Txt>
+        </HardShadow>
+
+        {cards.length > 0 ? (
+          <View style={styles.modes}>
+            <ModeTile icon={BookOpen} label="Apprendre" color={colors.mood.sky.fill} onPress={() => study('flashcards')} />
+            <ModeTile icon={Target} label="Quiz" color={colors.mood.sun.fill} onPress={() => study('quiz')} />
+          </View>
+        ) : null}
+
+        {problems > 0 ? (
+          <StickerRow
+            icon={Brain}
+            color={colors.mood.coral.fill}
+            title="Problèmes difficiles"
+            detail={t('{0} problèmes en plusieurs étapes', problems)}
+            hint="Des problèmes en plusieurs étapes, solution dévoilée pas à pas"
+            onPress={() => study('problems')}
+          />
+        ) : null}
+
+        {cards.length > 0 ? (
+          <StickerRow
+            icon={Exam}
+            color={colors.raised}
+            title="Examen blanc"
+            detail="Teste-toi sur tout le cours"
+            onPress={() => router.push(`/exam/${subject.id}`)}
+          />
+        ) : null}
+
         {documents.length === 0 ? (
           <EmptyState
             icon={FileText}
             title="Aucun cours importé."
             description="Importe un PDF, colle ton cours ou crée une carte à la main."
             actionLabel="Ajouter du contenu"
-            onAction={() => router.push(`/content/add?subjectId=${subject.id}`)}
+            onAction={add}
           />
         ) : (
-          <View style={styles.list}>
-            {documents.map((document) => (
-              <Surface
-                key={document.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${document.title}, ${t('{0} cartes', document.cards)}`}
-                onPress={() => router.push(`/cards/${subject.id}?documentId=${document.id}`)}
-                style={styles.docRow}
-              >
-                {document.type === 'course' ? (
-                  <BookOpen size={24} color={colors.primary} />
-                ) : document.type === 'pdf' ? (
-                  <FilePdf size={24} color={colors.dangerStrong} />
-                ) : (
-                  <FileText size={24} color={colors.primary} />
-                )}
-                <View style={styles.docText}>
-                  <Txt variant="cardTitle" numberOfLines={1} raw>
-                    {document.title}
-                  </Txt>
-                  <Txt variant="caption" tone="muted">
-                    {document.cards} carte{document.cards > 1 ? 's' : ''}
-                  </Txt>
-                </View>
-                <CaretRight size={20} color={colors.inkMuted} />
-              </Surface>
-            ))}
-          </View>
+          <>
+            <Segmented<Tab>
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: 'chapters', label: t(builtIn ? 'Chapitres ({0})' : 'Contenu ({0})', documents.length) },
+                { value: 'cards', label: t('Cartes ({0})', cards.length) },
+              ]}
+            />
+            <View style={styles.list}>
+              {tab === 'chapters'
+                ? documents.map((document) => (
+                    <ListRow
+                      key={document.id}
+                      accessibilityLabel={`${document.title}, ${tp(document.cards, '{0} carte', '{0} cartes')}`}
+                      onPress={() => router.push(`/cards/${subject.id}?documentId=${document.id}`)}
+                      tag={{ label: tp(document.cards, '{0} carte', '{0} cartes'), color: mood.soft }}
+                    >
+                      <Txt raw numberOfLines={2} style={styles.rowTitle}>
+                        {document.title}
+                      </Txt>
+                    </ListRow>
+                  ))
+                : cards.map((card) => {
+                    const tag = cardTag(card, now);
+                    return (
+                      <ListRow
+                        key={card.id}
+                        accessibilityLabel={tag ? `${t(tag.label)}. ` : ''}
+                        onPress={() => router.push(`/cards/${subject.id}${card.documentId ? `?documentId=${card.documentId}` : ''}`)}
+                        tag={tag ? { label: t(tag.label), color: colors.mood[tag.mood].fill } : null}
+                      >
+                        <Rich text={card.question} numberOfLines={2} style={styles.rowTitle} />
+                      </ListRow>
+                    );
+                  })}
+            </View>
+          </>
         )}
-      </View>
 
-      {cards.length > 0 ? (
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={t('Consulter les {0} cartes', cards.length)}
-          onPress={() => router.push(`/cards/${subject.id}`)}
-          scaleTo={0.985}
-          style={[styles.allCards, { borderColor: colors.ink }]}
-        >
-          <Txt variant="bodySm" tone="primary">
-            {t('Consulter les {0} cartes', cards.length)}
+        {builtIn ? null : (
+          <HardShadow
+            accessibilityRole="button"
+            accessibilityLabel={t('Supprimer la matière')}
+            onPress={handleDelete}
+            offset={0}
+            radius={18}
+            color="transparent"
+            dashed
+            style={styles.delete}
+          >
+            <Txt variant="chip" style={{ color: colors.dangerStrong }}>
+              Supprimer la matière
+            </Txt>
+          </HardShadow>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+function ModeTile({ icon: Glyph, label, color, onPress }: { icon: AppIcon; label: string; color: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <HardShadow accessibilityRole="button" accessibilityLabel={t(label)} onPress={onPress} offset={SHADOW.regular} radius={20} color={color} style={styles.modeTile}>
+      <View style={[styles.iconTile, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
+        <Glyph size={20} color={colors.ink} />
+      </View>
+      <Txt raw style={[styles.modeLabel, { color: colors.ink }]}>
+        {t(label)}
+      </Txt>
+    </HardShadow>
+  );
+}
+
+function StickerRow({
+  icon: Glyph,
+  color,
+  title,
+  detail,
+  hint,
+  onPress,
+}: {
+  icon: AppIcon;
+  color: string;
+  title: string;
+  detail: string;
+  hint?: string;
+  onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <HardShadow
+      accessibilityRole="button"
+      accessibilityLabel={`${t(title)}. ${detail}`}
+      accessibilityHint={hint ? t(hint) : undefined}
+      onPress={onPress}
+      offset={SHADOW.regular}
+      radius={20}
+      color={color}
+      style={styles.sticker}
+    >
+      <View style={[styles.iconTile, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
+        <Glyph size={20} color={colors.ink} />
+      </View>
+      <View style={styles.flex}>
+        <Txt raw style={[styles.modeLabel, { color: colors.ink }]}>
+          {t(title)}
+        </Txt>
+        <Txt variant="meta" raw style={{ color: colors.ink }}>
+          {detail}
+        </Txt>
+      </View>
+      <CaretRight size={20} color={colors.ink} weight="bold" />
+    </HardShadow>
+  );
+}
+
+function ListRow({
+  accessibilityLabel,
+  onPress,
+  tag,
+  children,
+}: {
+  accessibilityLabel: string;
+  onPress: () => void;
+  tag: { label: string; color: string } | null;
+  children: React.ReactNode;
+}) {
+  const { colors } = useTheme();
+  return (
+    <HardShadow accessibilityRole="button" accessibilityLabel={accessibilityLabel || undefined} onPress={onPress} offset={SHADOW.small} radius={18} color={colors.raised} style={styles.row}>
+      <View style={styles.flex}>{children}</View>
+      {tag ? (
+        <View style={[styles.tag, { backgroundColor: tag.color }]}>
+          <Txt raw style={[styles.tagLabel, { color: colors.ink }]}>
+            {tag.label}
           </Txt>
-        </PressableScale>
+        </View>
       ) : null}
-    </Screen>
+    </HardShadow>
   );
 }
 
 const styles = StyleSheet.create({
-  summary: { gap: spacing.sm },
-  summaryRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  summaryItem: { alignItems: 'center', flex: 1, gap: 2 },
-  actions: { flexDirection: 'row', gap: spacing.xs },
-  block: { gap: spacing.sm },
-  list: { gap: spacing.xs },
-  docRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  docText: { flex: 1, gap: 2 },
-  allCards: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 48,
-    borderRadius: 18,
+  root: { flex: 1 },
+  flex: { flex: 1 },
+  content: { gap: 14 },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  title: { flex: 1, fontFamily: fontFamilies.display, fontSize: 26, lineHeight: 30, letterSpacing: -0.5 },
+  stack: { height: 186, justifyContent: 'center', alignItems: 'center' },
+  stackBack: {
+    position: 'absolute',
+    width: 270,
+    height: 170,
+    borderRadius: 28,
     borderWidth: 2,
-    borderStyle: 'dashed',
+    borderCurve: 'continuous',
+    transform: [{ rotate: '-5deg' }],
   },
+  today: { width: 280, maxWidth: '100%', height: 170, padding: 18, gap: 4, justifyContent: 'flex-end' },
+  todayEyebrow: { fontFamily: fontFamilies.bodyBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.9 },
+  todayValue: { fontFamily: fontFamilies.display, fontSize: 26, lineHeight: 29, letterSpacing: -0.5 },
+  todayMeta: { fontFamily: fontFamilies.bodyStrong, fontSize: 13, lineHeight: 17 },
+  cta: { height: 54, alignItems: 'center', justifyContent: 'center' },
+  ctaLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 15, lineHeight: 19 },
+  modes: { flexDirection: 'row', gap: 8 },
+  modeTile: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+  iconTile: { width: 36, height: 36, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  modeLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 15, lineHeight: 19 },
+  sticker: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
+  list: { gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14 },
+  rowTitle: { fontFamily: fontFamilies.bodyStrong, fontSize: 14, lineHeight: 19 },
+  tag: { borderRadius: 9, paddingVertical: 3, paddingHorizontal: 8 },
+  tagLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 11, lineHeight: 14 },
+  delete: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
 });

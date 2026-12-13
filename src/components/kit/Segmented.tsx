@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { spacing, springs } from '@/constants/spacing';
+import { springs } from '@/constants/spacing';
+import { fontFamilies } from '@/constants/typography';
 import { t } from '@/i18n';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
@@ -26,7 +27,7 @@ export function Segmented<V extends string>({ options, value, onChange, style }:
   const [width, setWidth] = useState(0);
   const index = Math.max(0, options.findIndex((option) => option.value === value));
   const position = useSharedValue(index);
-  const itemWidth = width > 0 ? (width - spacing.xxs * 2 - 4) / options.length : 0;
+  const itemWidth = width > 0 ? (width - 4 * 2 - 4) / options.length : 0;
 
   useEffect(() => {
     position.value = reduceMotion ? withTiming(index, { duration: 0 }) : withSpring(index, springs.standard);
@@ -44,7 +45,7 @@ export function Segmented<V extends string>({ options, value, onChange, style }:
       onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
       style={[styles.track, { backgroundColor: colors.raised, borderColor: colors.ink }, style]}
     >
-      <Animated.View pointerEvents="none" style={[styles.pill, { backgroundColor: colors.primarySoft, borderColor: colors.ink }, pillStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.pill, { backgroundColor: colors.ink, borderColor: colors.ink }, pillStyle]} />
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -61,7 +62,7 @@ export function Segmented<V extends string>({ options, value, onChange, style }:
             scaleTo={0.96}
             style={styles.item}
           >
-            <Txt variant="chip" style={{ color: selected ? colors.ink : colors.inkMuted }}>
+            <Txt variant="chip" style={[styles.label, { color: selected ? colors.canvas : colors.inkMuted }]}>
               {option.label}
             </Txt>
           </PressableScale>
@@ -74,19 +75,20 @@ export function Segmented<V extends string>({ options, value, onChange, style }:
 const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
-    padding: spacing.xxs,
+    padding: 4,
     borderRadius: 18,
     borderWidth: 2,
     borderCurve: 'continuous',
   },
   pill: {
     position: 'absolute',
-    top: spacing.xxs,
-    bottom: spacing.xxs,
-    left: spacing.xxs,
+    top: 4,
+    bottom: 4,
+    left: 4,
     borderRadius: 14,
-    borderWidth: 2,
     borderCurve: 'continuous',
   },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 38 },
+  // Maquette ASH : Figtree 800 / 13, texte sel sur la pastille d'encre.
+  label: { fontFamily: fontFamilies.bodyBlack, fontSize: 13, lineHeight: 17 },
 });
