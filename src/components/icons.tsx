@@ -73,6 +73,7 @@ export const SmileyMeh = icon('SmileyMeh');
 export const Search = icon('Search');
 export const Envelope = icon('Envelope');
 export const CloudUpload = icon('CloudUpload');
+export const Bell = icon('Bell');
 export const Sparkles = icon('Sparkles');
 export const Star = icon('Star');
 export const Stats = icon('Stats');

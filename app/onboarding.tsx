@@ -5,8 +5,9 @@ import { Switch } from '@/components/ui/switch';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { CaretLeft, CaretRight, Check, CloudUpload, Envelope, Fire } from '@/components/icons';
-import { Button, HardShadow, IconButton, SHADOW, Txt, useToast } from '@/components/kit';
+import { Bell, CaretLeft, CaretRight, Check, CloudUpload, Envelope } from '@/components/icons';
+import { HardShadow, SHADOW, Txt, useToast } from '@/components/kit';
+import { fontFamilies } from '@/constants/typography';
 import { Bloub } from '@/components/brand/Bloub';
 import { GoogleButton } from '@/components/account/GoogleButton';
 import { COURSES, UPCOMING } from '@/content';
@@ -26,7 +27,7 @@ import { useTheme } from '@/theme';
  * Premier lancement, d'après la maquette ASH « Mood Blocks » : un écran = une couleur d'humeur,
  * un titre, une action. Accueil (soleil), essai d'une carte (lilas), rythme (ciel), cours et
  * conditions (mousse), puis sauvegarde facultative (lilas) si le serveur est configuré.
- * Le consentement reste obligatoire : « Passer » mène à l'écran des conditions, jamais à l'app.
+ * « Passer » mène à l'écran des cours, dont le bouton vaut acceptation des conditions (ligne sous le bouton).
  */
 type StepKey = 'welcome' | 'try' | 'pace' | 'courses' | 'sync';
 
@@ -46,128 +47,147 @@ const DEMO = {
   answer: 'Une source de 3 A en parallèle avec 4 Ω (I = 12 / 4).',
 };
 
-const PACE_MINUTES: Record<SessionSize, number> = { 5: 5, 10: 10, 20: 20 };
+const INK_TODO = 'rgba(22,20,15,0.18)';
 
-function Title({ children }: { children: string }) {
+/** Texte en Bricolage (titres) ou Figtree (corps), à la taille de la maquette. */
+function T({ font, size, color, style, ...rest }: React.ComponentProps<typeof Txt> & { font: string; size: number; color?: string }) {
+  const { colors } = useTheme();
+  return <Txt {...rest} style={[{ fontFamily: font, fontSize: size, lineHeight: Math.round(size * 1.25), color: color ?? colors.ink }, style]} />;
+}
+
+function Title({ children, size = 34 }: { children: string; size?: number }) {
   return (
-    <Txt variant="largeTitle" accessibilityRole="header">
+    <T font={fontFamilies.display} size={size} style={{ lineHeight: Math.round(size * 1.08), letterSpacing: -0.5 }} accessibilityRole="header">
       {children}
-    </Txt>
+    </T>
   );
 }
 
-/** Écran 2 : une carte à retourner, puis « À revoir » ou « Je savais ». Bloub réagit. */
+/** Écran 2 : une carte à retourner, puis « À revoir » ou « Je savais ». Bloub dépasse derrière. */
 function TryCard() {
   const { colors } = useTheme();
   const [flipped, setFlipped] = useState(false);
   const [grade, setGrade] = useState<'again' | 'knew' | null>(null);
   return (
     <View style={styles.tryWrap}>
-      <View style={styles.tryBloub}>
-        <Bloub size={64} ink mood={grade === 'knew' ? 'happy' : grade === 'again' ? 'curious' : flipped ? 'thinking' : 'idle'} />
+      <View style={styles.tryStage}>
+        <View style={styles.tryBloub} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Bloub size={100} ink mood={grade === 'knew' ? 'happy' : grade === 'again' ? 'curious' : flipped ? 'thinking' : 'idle'} />
+        </View>
+        <HardShadow
+          offset={8}
+          radius={32}
+          accessibilityRole="button"
+          accessibilityLabel={flipped ? `${DEMO.question} ${DEMO.answer}` : DEMO.question}
+          accessibilityHint={flipped ? undefined : t('Retourne la carte')}
+          onPress={() => setFlipped(true)}
+          style={[styles.tryCard, { transform: [{ rotate: '-3deg' }] }]}
+        >
+          <T font={fontFamilies.bodyBold} size={11} color={colors.mood.lilac.strong} style={styles.eyebrow}>
+            {t('Question · {0}', DEMO.topic)}
+          </T>
+          <T font={fontFamilies.heading} size={23} raw>
+            {DEMO.question}
+          </T>
+          <View style={[styles.divider, { backgroundColor: colors.mood.lilac.soft }]} />
+          {flipped ? (
+            <Animated.View entering={FadeIn.duration(180)}>
+              <T font={fontFamilies.body} size={15} raw>
+                {DEMO.answer}
+              </T>
+            </Animated.View>
+          ) : (
+            <T font={fontFamilies.body} size={15} color={colors.inkMuted}>
+              Touche la carte pour voir la réponse
+            </T>
+          )}
+          {flipped ? (
+            <View style={styles.gradeRow}>
+              <HardShadow
+                offset={3}
+                radius={17}
+                color={colors.mood.coral.soft}
+                accessibilityRole="button"
+                accessibilityState={{ selected: grade === 'again' }}
+                accessibilityLabel="À revoir"
+                onPress={() => setGrade('again')}
+                style={styles.grade}
+              >
+                <T font={fontFamilies.bodyBlack} size={15} color={colors.mood.coral.strong}>
+                  À revoir
+                </T>
+              </HardShadow>
+              <HardShadow
+                offset={3}
+                radius={17}
+                color={colors.mood.moss.strong}
+                accessibilityRole="button"
+                accessibilityState={{ selected: grade === 'knew' }}
+                accessibilityLabel="Je savais"
+                onPress={() => setGrade('knew')}
+                style={styles.grade}
+              >
+                <T font={fontFamilies.bodyBlack} size={15} color="#FFFFFF">
+                  Je savais
+                </T>
+              </HardShadow>
+            </View>
+          ) : null}
+        </HardShadow>
       </View>
-      <HardShadow
-        offset={SHADOW.big}
-        radius={24}
-        accessibilityRole="button"
-        accessibilityLabel={flipped ? `${DEMO.question} ${DEMO.answer}` : DEMO.question}
-        accessibilityHint={flipped ? undefined : t('Retourne la carte')}
-        onPress={() => setFlipped(true)}
-        style={[styles.tryCard, { transform: [{ rotate: '-2deg' }] }]}
-      >
-        <Txt variant="eyebrow" tone="primary">
-          {t('Question · {0}', DEMO.topic)}
-        </Txt>
-        <Txt variant="question" raw>
-          {DEMO.question}
-        </Txt>
-        {flipped ? (
-          <Animated.View entering={FadeIn.duration(180)} style={[styles.answer, { borderTopColor: colors.ink }]}>
-            <Txt variant="eyebrow" tone="muted">
-              Réponse
-            </Txt>
-            <Txt variant="bodySm" raw>
-              {DEMO.answer}
-            </Txt>
-          </Animated.View>
-        ) : (
-          <Txt variant="meta" tone="muted">
-            Touche la carte pour voir la réponse
-          </Txt>
-        )}
-        {flipped ? (
-          <View style={styles.gradeRow}>
-            <HardShadow
-              offset={SHADOW.regular}
-              radius={14}
-              color={grade === 'again' ? colors.mood.coral.fill : colors.mood.coral.soft}
-              accessibilityRole="button"
-              accessibilityState={{ selected: grade === 'again' }}
-              accessibilityLabel="À revoir"
-              onPress={() => setGrade('again')}
-              style={styles.grade}
-            >
-              <Txt variant="chip">À revoir</Txt>
-            </HardShadow>
-            <HardShadow
-              offset={SHADOW.regular}
-              radius={14}
-              color={grade === 'knew' ? colors.mood.moss.fill : colors.mood.moss.soft}
-              accessibilityRole="button"
-              accessibilityState={{ selected: grade === 'knew' }}
-              accessibilityLabel="Je savais"
-              onPress={() => setGrade('knew')}
-              style={styles.grade}
-            >
-              <Txt variant="chip">Je savais</Txt>
-            </HardShadow>
-          </View>
-        ) : null}
-      </HardShadow>
-      <Txt variant="bodySm">
+      <T font={fontFamilies.body} size={13} accessibilityLiveRegion="polite">
         {grade === 'knew'
           ? 'Bien joué : cette carte reviendra plus tard.'
           : grade === 'again'
-            ? 'Pas grave : elle revient demain, juste avant que tu oublies.'
-            : '« Je savais » éloigne la carte. « À revoir » la ramène demain.'}
-      </Txt>
+            ? 'Pas grave : elle revient vite, jusqu’à ce que tu la saches.'
+            : '« Je savais » éloigne la carte. « À revoir » la ramène vite.'}
+      </T>
     </View>
   );
 }
 
-/** Écran 3 : trois colonnes de hauteur croissante, Bloub saute sur celle qu'on choisit. */
+const PACE_HEIGHTS = [140, 205, 270];
+
+/** Écran 3 : trois colonnes de hauteur croissante, Bloub s'assoit sur celle qu'on choisit. */
 function PacePicker({ value, onChange }: { value: SessionSize; onChange: (next: SessionSize) => void }) {
   const { colors } = useTheme();
   return (
     <View style={styles.pace} accessibilityRole="radiogroup">
       {SESSION_SIZES.map((size, index) => {
         const selected = size === value;
+        const height = PACE_HEIGHTS[index] ?? 140;
+        const text = selected ? colors.canvas : colors.ink;
         return (
           <View key={size} style={styles.paceCol}>
             {selected ? (
-              <Animated.View entering={FadeInDown.duration(220)} style={styles.paceBloub}>
-                <Bloub size={44} mood="happy" ink />
+              <Animated.View
+                entering={FadeInDown.duration(220)}
+                style={[styles.paceBloub, { bottom: height - 4 }]}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                <Bloub size={112} mood="happy" ink />
               </Animated.View>
             ) : null}
             <HardShadow
-              offset={SHADOW.regular}
-              radius={18}
+              offset={5}
+              radius={26}
               color={selected ? colors.ink : colors.raised}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              accessibilityLabel={t('{0} minutes par jour, {1} cartes', PACE_MINUTES[size], size)}
+              accessibilityLabel={t('{0} cartes par session', size)}
               onPress={() => {
                 haptics.select();
                 onChange(size);
               }}
-              style={[styles.paceBlock, { height: 120 + index * 50 }]}
+              style={[styles.paceBlock, { height }]}
             >
-              <Txt variant="statValue" style={{ color: selected ? colors.raised : colors.ink }}>
-                {t('{0} min', PACE_MINUTES[size])}
-              </Txt>
-              <Txt variant="meta" style={{ color: selected ? colors.raised : colors.ink }}>
+              <T font={fontFamilies.display} size={21} color={text}>
                 {t('{0} cartes', size)}
-              </Txt>
+              </T>
+              <T font={fontFamilies.bodyStrong} size={13} color={text}>
+                par session
+              </T>
             </HardShadow>
           </View>
         );
@@ -202,7 +222,6 @@ export default function OnboardingScreen() {
   const router = useRouter();
   const toast = useToast();
   const [index, setIndex] = useState(0);
-  const [accepted, setAccepted] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const [restoring, setRestoring] = useState(false);
@@ -253,38 +272,44 @@ export default function OnboardingScreen() {
   };
 
   const entering = reduceMotion ? FadeIn.duration(120) : FadeInDown.duration(260);
-  const blocked = step.key === 'courses' && !accepted;
   const ctaLabel = step.key === 'welcome' ? 'C’est parti' : isLast ? 'Commencer à réviser' : 'Continuer';
+  const openLink = (url: string) => void Linking.openURL(url);
+  const [privacy, terms] = LEGAL_LINKS;
 
   return (
     <View style={[styles.root, { backgroundColor: mood }]}>
-      <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
+      <View style={[styles.top, { paddingTop: insets.top + 16 }]}>
         {index > 0 ? (
-          <IconButton icon={CaretLeft} label="Revenir en arrière" onPress={() => setIndex(index - 1)} />
-        ) : (
-          <View style={styles.topSpacer} />
-        )}
+          <HardShadow
+            offset={0}
+            radius={14}
+            hitSlop={4}
+            accessibilityRole="button"
+            accessibilityLabel={t('Revenir en arrière')}
+            onPress={() => setIndex(index - 1)}
+            style={styles.back}
+          >
+            <CaretLeft size={18} color={colors.ink} weight="bold" />
+          </HardShadow>
+        ) : null}
         <View style={styles.dashes} accessible accessibilityLabel={t('Étape {0} sur {1}', index + 1, STEPS.length)}>
           {STEPS.map((item, position) => (
-            <View
-              key={item.key}
-              style={[styles.dash, { backgroundColor: colors.ink, opacity: position <= index ? 1 : 0.2 }]}
-            />
+            <View key={item.key} style={[styles.dash, { backgroundColor: position <= index ? colors.ink : INK_TODO }]} />
           ))}
         </View>
         {step.key === 'sync' ? (
           <Pressable accessibilityRole="button" onPress={() => finish()} style={styles.skip} hitSlop={8}>
-            <Txt variant="chip" style={styles.underline}>
+            <T font={fontFamilies.bodyBold} size={15} style={styles.underline}>
               Pas maintenant
-            </Txt>
+            </T>
           </Pressable>
         ) : index < CONSENT_STEP ? (
           <Pressable accessibilityRole="button" accessibilityLabel={t('Passer la présentation')} onPress={() => setIndex(CONSENT_STEP)} style={styles.skip} hitSlop={8}>
-            <Txt variant="chip">Passer</Txt>
+            <T font={fontFamilies.bodyBold} size={15}>
+              Passer
+            </T>
           </Pressable>
-        ) : (
-          <View style={styles.topSpacer} />
-        )}
+        ) : null}
       </View>
 
       <Animated.View key={step.key} entering={entering} exiting={FadeOut.duration(100)} style={styles.flex}>
@@ -292,17 +317,15 @@ export default function OnboardingScreen() {
           {step.key === 'welcome' ? (
             <>
               <View style={styles.hero} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <View style={[styles.heroBack, { backgroundColor: colors.raised, borderColor: colors.ink }]} />
+                <View style={[styles.heroBack, { backgroundColor: colors.canvas, borderColor: colors.ink }]} />
                 <View style={[styles.heroTeal, { backgroundColor: colors.primary, borderColor: colors.ink }]} />
-                <View style={styles.heroBloub}>
-                  <Bloub size={150} mood="hello" ink pokable />
-                </View>
+                <Bloub size={270} mood="hello" ink pokable />
               </View>
               <View style={styles.flexEnd}>
-                <Title>Tes cours, en cartes qui restent.</Title>
-                <Txt variant="body">
+                <Title size={38}>Tes cours, en cartes qui restent.</Title>
+                <T font={fontFamilies.body} size={15}>
                   Circuits, statistique : Zya les découpe en cartes et te les ramène juste avant que tu oublies.
-                </Txt>
+                </T>
               </View>
             </>
           ) : null}
@@ -317,19 +340,14 @@ export default function OnboardingScreen() {
           {step.key === 'pace' ? (
             <>
               <Title>Choisis ton rythme.</Title>
-              <Txt variant="bodySm">Tu pourras le changer à chaque session.</Txt>
               <View style={styles.flexEnd}>
                 <PacePicker value={settings.sessionSize} onChange={(size) => update('sessionSize', size)} />
-                <HardShadow offset={SHADOW.regular} radius={18} style={styles.reminder}>
-                  <Fire size={18} color={colors.ink} />
-                  <Txt variant="chip" style={styles.flex}>
+                <HardShadow offset={4} radius={20} style={styles.reminder}>
+                  <Bell size={22} color={colors.ink} />
+                  <T font={fontFamilies.bodyBold} size={15} style={styles.flex}>
                     Rappel à 18 h
-                  </Txt>
-                  <Switch
-                    accessibilityLabel={t('Rappel à 18 h')}
-                    checked={settings.notifications}
-                    onCheckedChange={(on) => void toggleReminder(on)}
-                  />
+                  </T>
+                  <Switch accessibilityLabel={t('Rappel à 18 h')} checked={settings.notifications} onCheckedChange={(on) => void toggleReminder(on)} />
                 </HardShadow>
               </View>
             </>
@@ -337,56 +355,28 @@ export default function OnboardingScreen() {
 
           {step.key === 'courses' ? (
             <>
-              <Title>Tes cours sont déjà là.</Title>
-              <Txt variant="bodySm">Fais défiler le Fil, réponds aux quiz, puis attaque les problèmes difficiles.</Txt>
+              <Title size={32}>Tes cours sont déjà là.</Title>
+              <View style={styles.coursesBloub} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <Bloub size={190} mood="success" ink />
+              </View>
               <View style={styles.courses}>
                 {COURSES.map((course) => (
-                  <HardShadow key={course.id} offset={SHADOW.regular} radius={18} color={colors.mood[course.mood].fill} style={styles.course}>
-                    <Check size={16} color={colors.ink} weight="bold" />
-                    <Txt variant="name" raw style={styles.flex} numberOfLines={2}>
-                      {course.name}
-                    </Txt>
+                  <HardShadow key={course.id} offset={0} radius={18} color={colors.ink} style={styles.course} accessible accessibilityLabel={t('{0}, installé', course.name)}>
+                    <Check size={16} color={colors.canvas} weight="bold" />
+                    <T font={fontFamilies.bodyBlack} size={15} color={colors.canvas} raw style={styles.flex} numberOfLines={1}>
+                      {course.short}
+                    </T>
                   </HardShadow>
                 ))}
                 {UPCOMING.map((course) => (
-                  <HardShadow key={course.id} dashed radius={18} style={styles.course}>
-                    <Txt variant="name" raw style={styles.flex} numberOfLines={2}>
-                      {course.name}
-                    </Txt>
-                    <Txt variant="meta">bientôt</Txt>
+                  <HardShadow key={course.id} offset={0} dashed radius={18} color="transparent" style={styles.course} accessible accessibilityLabel={t('{0}, bientôt', course.name)}>
+                    <T font={fontFamilies.bodyBlack} size={15} raw style={styles.flex} numberOfLines={1}>
+                      {course.short}
+                    </T>
+                    <T font={fontFamilies.bodyStrong} size={12}>
+                      bientôt
+                    </T>
                   </HardShadow>
-                ))}
-              </View>
-              <HardShadow
-                offset={SHADOW.regular}
-                radius={18}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: accepted }}
-                accessibilityLabel={t('J’accepte les conditions d’utilisation et j’ai lu la politique de confidentialité.')}
-                onPress={() => setAccepted((value) => !value)}
-                style={styles.consent}
-              >
-                <View style={[styles.box, { borderColor: colors.ink, backgroundColor: accepted ? colors.ink : colors.raised }]}>
-                  {accepted ? <Check size={14} color={colors.raised} weight="bold" /> : null}
-                </View>
-                <Txt variant="bodySm" style={styles.flex}>
-                  J’accepte les conditions d’utilisation et j’ai lu la politique de confidentialité.
-                </Txt>
-              </HardShadow>
-              <View style={styles.links}>
-                {LEGAL_LINKS.map((link) => (
-                  <Pressable
-                    key={link.url}
-                    accessibilityRole="link"
-                    accessibilityLabel={link.label}
-                    accessibilityHint={t('Ouvre la page dans le navigateur')}
-                    onPress={() => void Linking.openURL(link.url)}
-                    style={styles.link}
-                  >
-                    <Txt variant="meta" style={styles.underline}>
-                      {link.label}
-                    </Txt>
-                  </Pressable>
                 ))}
               </View>
             </>
@@ -396,9 +386,9 @@ export default function OnboardingScreen() {
             signedIn ? (
               <>
                 <Title>Te voilà connectée.</Title>
-                <Txt variant="body">
+                <T font={fontFamilies.body} size={15}>
                   Tes cartes et ta progression seront sauvegardées sur ton compte après chaque session. Tu changes de téléphone ? Récupère ta sauvegarde.
-                </Txt>
+                </T>
                 <View style={styles.flexEnd}>
                   <Bloub size={110} mood="party" ink />
                 </View>
@@ -408,7 +398,9 @@ export default function OnboardingScreen() {
             ) : (
               <>
                 <Title>Sauvegarde tes cartes.</Title>
-                <Txt variant="body">Un compte garde ta progression à l’abri et la retrouve sur un autre téléphone. Tu peux passer : tout marche déjà hors ligne.</Txt>
+                <T font={fontFamilies.body} size={15}>
+                  Un compte garde ta progression à l’abri et la retrouve sur un autre téléphone. Tu peux passer : tout marche déjà hors ligne.
+                </T>
                 <View style={[styles.flexEnd, styles.syncArt]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                   <View style={[styles.syncBlock, { backgroundColor: colors.mood.sun.fill, borderColor: colors.ink }]} />
                   <View style={styles.syncBloub}>
@@ -426,19 +418,31 @@ export default function OnboardingScreen() {
       </Animated.View>
 
       {step.key === 'sync' && !signedIn ? (
-        <View style={{ paddingBottom: insets.bottom + 16 }} />
+        <View style={{ paddingBottom: insets.bottom + 28 }} />
       ) : (
-        <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
-          {blocked ? (
-            <Txt variant="meta" center accessibilityLiveRegion="polite">
-              Coche la case pour continuer.
-            </Txt>
-          ) : null}
-          <Button label={ctaLabel} variant="secondary" onPress={next} disabled={blocked} />
+        <View style={[styles.footer, { paddingBottom: insets.bottom + 28 }]}>
+          <HardShadow offset={5} radius={22} color={colors.raised} accessibilityRole="button" accessibilityLabel={t(ctaLabel)} onPress={next} style={styles.cta}>
+            <T font={fontFamilies.bodyBlack} size={16}>
+              {ctaLabel}
+            </T>
+          </HardShadow>
           {step.key === 'welcome' ? (
-            <Txt variant="meta" center>
-              Marche hors ligne · aucun compte nécessaire
-            </Txt>
+            <T font={fontFamilies.body} size={13} center>
+              Marche hors ligne · sans compte
+            </T>
+          ) : null}
+          {step.key === 'courses' ? (
+            <T font={fontFamilies.body} size={12} center raw>
+              {t('En continuant, tu acceptes les ')}
+              <T font={fontFamilies.bodyBold} size={12} raw style={styles.underline} accessibilityRole="link" onPress={() => openLink(terms.url)}>
+                {t('Conditions')}
+              </T>
+              {t(' et la ')}
+              <T font={fontFamilies.bodyBold} size={12} raw style={styles.underline} accessibilityRole="link" onPress={() => openLink(privacy.url)}>
+                {t('Politique de confidentialité')}
+              </T>
+              .
+            </T>
           ) : null}
         </View>
       )}
@@ -449,40 +453,39 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
-  flexEnd: { flexGrow: 1, justifyContent: 'flex-end', gap: 12 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, minHeight: MIN_TOUCH },
-  topSpacer: { width: 44, height: 44 },
+  flexEnd: { flexGrow: 1, justifyContent: 'flex-end', gap: 16 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 24, minHeight: 40 },
+  back: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   dashes: { flex: 1, flexDirection: 'row', gap: 6 },
-  dash: { flex: 1, height: 4, borderRadius: 2 },
+  dash: { flex: 1, height: 6, borderRadius: 3 },
   skip: { minHeight: MIN_TOUCH, justifyContent: 'center' },
   underline: { textDecorationLine: 'underline' },
-  body: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, gap: 16 },
-  hero: { height: 280, alignItems: 'center', justifyContent: 'center' },
-  heroBack: { position: 'absolute', left: '6%', top: 40, width: 170, height: 170, borderRadius: 34, borderWidth: 2, transform: [{ rotate: '-8deg' }] },
-  heroTeal: { position: 'absolute', right: '8%', top: 0, width: 110, height: 110, borderRadius: 24, borderWidth: 2, transform: [{ rotate: '10deg' }] },
-  heroBloub: { marginTop: 40 },
-  tryWrap: { gap: 16 },
-  tryBloub: { alignSelf: 'flex-end', marginBottom: -36, marginRight: 8, zIndex: 1 },
-  tryCard: { padding: 18, gap: 12 },
-  answer: { borderTopWidth: 2, paddingTop: 10, gap: 4 },
-  gradeRow: { flexDirection: 'row', gap: 10 },
-  grade: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  pace: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
-  paceCol: { flex: 1, alignItems: 'center', gap: 6 },
-  paceBloub: { marginBottom: -4 },
-  paceBlock: { alignSelf: 'stretch', justifyContent: 'flex-end', padding: 10 },
-  reminder: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
-  courses: { gap: 10 },
-  course: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
-  consent: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
-  box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  links: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
-  link: { minHeight: 36, justifyContent: 'center' },
+  body: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 16, paddingBottom: 16, gap: 16 },
+  hero: { height: 300, alignItems: 'center', justifyContent: 'center' },
+  heroBack: { position: 'absolute', left: '2%', top: 20, width: 180, height: 180, borderRadius: 50, borderWidth: 2, transform: [{ rotate: '-8deg' }] },
+  heroTeal: { position: 'absolute', right: '4%', top: 8, width: 100, height: 100, borderRadius: 30, borderWidth: 2, transform: [{ rotate: '10deg' }] },
+  eyebrow: { letterSpacing: 0.8, textTransform: 'uppercase' },
+  tryWrap: { gap: 20 },
+  tryStage: { paddingTop: 56 },
+  tryBloub: { position: 'absolute', top: 0, right: 10 },
+  tryCard: { padding: 22, gap: 12 },
+  divider: { height: 2, borderRadius: 1 },
+  gradeRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
+  grade: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center' },
+  pace: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingTop: 96 },
+  paceCol: { flex: 1, alignItems: 'center' },
+  paceBloub: { position: 'absolute', zIndex: 1 },
+  paceBlock: { alignSelf: 'stretch', justifyContent: 'flex-end', paddingVertical: 14, paddingHorizontal: 12 },
+  reminder: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14 },
+  coursesBloub: { alignItems: 'center', flexGrow: 1, justifyContent: 'center' },
+  courses: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  course: { width: '48%', flexGrow: 1, height: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 },
   syncArt: { alignItems: 'center', minHeight: 160 },
   syncBlock: { position: 'absolute', width: 120, height: 100, borderRadius: 24, borderWidth: 2, right: '24%', bottom: 30, transform: [{ rotate: '8deg' }] },
   syncBloub: { marginRight: 60 },
   signIn: { gap: 12 },
   rowButton: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
   rowIcon: { width: 36, height: 36, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  footer: { paddingHorizontal: 20, gap: 8 },
+  footer: { paddingHorizontal: 24, gap: 10 },
+  cta: { height: 56, alignItems: 'center', justifyContent: 'center' },
 });

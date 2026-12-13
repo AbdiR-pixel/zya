@@ -31,7 +31,7 @@ Utilisatrice principale : une étudiante. Pays de l'auteur : Djibouti (langue de
 - Code simple, aucune bibliothèque non demandée. Les seules ajouts autorisés : composants suiss/ui (MIT) et leurs dépendances, polices Bricolage Grotesque + Figtree (Caveat, Outfit et Inter retirées), icônes (voir V1-PLAN).
 - Après chaque étape : `npx tsc --noEmit` et `npx jest` doivent passer.
 - Pas de faux avis, pas d'affirmations non prouvées, vérifier les licences (images, polices, icônes, code copié).
-- Les pages légales (confidentialité, CGU, cookies, remboursement, suppression de compte) vivent sur le **site vitrine**, pas dans l'app. L'app n'a que des **liens** (onboarding, réglages) et une case de consentement.
+- Les pages légales (confidentialité, CGU, cookies, remboursement, suppression de compte) vivent sur le **site vitrine**, pas dans l'app. L'app n'a que des **liens** (onboarding, réglages) ; le consentement = une ligne sous le dernier bouton de la présentation (« En continuant, tu acceptes… »).
 
 ## Marque
 Zya garde la marque et le design d'ASH (seul le nom affiché change). ASH « Sel & Basalte » : logo (deux blocs emboîtés + fenêtre ronde), sel `#F4F1EA` / basalte `#16140F`, lagon `#19C2AE` pour l'action principale (texte encre dessus), 7 couleurs d'humeur pour le sens. Bricolage Grotesque + Figtree. Bloub = le logo vivant, 16 humeurs (`bloub-moods.ts`). Livre de marque : `docs/brand.md` (et le système en ligne « ASH Brand System »), direction : `docs/design/direction.md`, kit : `assets/brand/kit/`.
