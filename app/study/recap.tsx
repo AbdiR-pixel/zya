@@ -107,8 +107,8 @@ export default function RecapScreen() {
           {/* Moment de série (maquette ASH « Streak moment · sky ») : bloc flamme, grand chiffre, trois puces. */}
           <View style={styles.hero}>
             <View style={styles.flameRow}>
-              <HardShadow offset={SHADOW.big} radius={30} color={colors.mood.sun.fill} haptic={false} style={styles.flame}>
-                <Fire size={56} color={colors.ink} weight="fill" />
+              <HardShadow offset={SHADOW.big} radius={48} color={colors.mood.sun.fill} haptic={false} style={styles.flame}>
+                <Fire size={72} color={colors.ink} weight="fill" />
               </HardShadow>
               <View style={styles.bloub}>
                 <Bloub size={72} mood={mood} />
@@ -198,7 +198,7 @@ export default function RecapScreen() {
       </ScrollView>
 
       <View style={styles.actions}>
-        <Button label={t('Continuer')} onPress={() => router.replace('/')} />
+        <Button label={t('Continuer')} variant="sun" onPress={() => router.replace('/')} />
       </View>
     </View>
   );
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   content: { gap: spacing.lg },
   hero: { alignItems: 'center', gap: spacing.xxs },
   flameRow: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: spacing.sm },
-  flame: { width: 112, height: 112, alignItems: 'center', justifyContent: 'center' },
+  flame: { width: 150, height: 150, alignItems: 'center', justifyContent: 'center' },
   bloub: { marginLeft: -spacing.md, marginBottom: -spacing.xs },
   bigNumber: { fontSize: 72, lineHeight: 80 },
   chips: { flexDirection: 'row', gap: spacing.xs },

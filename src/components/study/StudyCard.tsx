@@ -1,21 +1,13 @@
 import { t } from '@/i18n';
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, {
-  interpolate,
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { interpolate, interpolateColor, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { Txt } from '@/components/kit';
 import { Rich } from '@/components/content/Rich';
 import { plainText } from '@/features/content/rich';
-import { PressableScale } from '@/components/kit/PressableScale';
 import { motion } from '@/constants/motion';
-import { radius, spacing } from '@/constants/spacing';
+import { fontFamilies } from '@/constants/typography';
 import { swipeDecision } from '@/lib/gesture';
 import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
@@ -26,180 +18,181 @@ export type StudyCardProps = {
   /** Cours intégrés : formule et exemple affichés sous la réponse. */
   formula?: string;
   example?: string;
-  /** Cours ou chapitre, dans le sur-titre (« QUESTION · CIRCUITS »). */
+  /** Chapitre, dans le sur-titre (« QUESTION · CH. 3 »). */
   topic?: string;
   revealed: boolean;
   onReveal: () => void;
-  /** Réponse révélée : lancer à droite = « Je savais », à gauche = « À revoir ». */
+  /** Lancer à droite = « Je savais », à gauche = « À revoir ». */
   onSwipe?: (knew: boolean) => void;
 };
 
+/** Taille de la maquette ASH (« Revise ») ; la largeur suit l'écran sur les petits téléphones. */
+const CARD_WIDTH = 300;
+const CARD_HEIGHT = 420;
+const SHADOW = 7;
+
 /**
- * Fiche recto/verso.
- * - Retournement en ressort (interruptible) ; la carte se soulève un peu pendant qu'elle tourne.
- * - Réponse visible : la carte suit le doigt 1:1 ; au relâché, on projette l'élan pour choisir
- *   le côté, puis elle part avec la vitesse du doigt. Les boutons restent l'alternative.
- * - Mouvement réduit : fondu, et pas de lancer (les boutons suffisent).
+ * Carte à glisser (maquette ASH « Revise »). Un toucher montre la réponse sur la même carte,
+ * sous un trait. La carte suit le doigt et penche (±8°) ; à droite elle verdit avec « ✓ Je
+ * savais », à gauche elle rosit avec « À revoir ». Au relâché, l'élan décide du côté.
+ * Lecteur d'écran : deux actions cachées font la même chose. Mouvement réduit : pas de lancer,
+ * les actions restent disponibles.
  */
 export function StudyCard({ question, answer, formula, example, topic, revealed, onReveal, onSwipe }: StudyCardProps) {
-  // Les faces sont superposées (position absolue) : la carte prend la hauteur de la plus grande.
-  const [faceHeight, setFaceHeight] = useState(HEIGHT);
-  const measure = (height: number) => setFaceHeight((current) => (height > current ? height : current));
   const { colors, reduceMotion } = useTheme();
-  const { width } = useWindowDimensions();
-  const flip = useSharedValue(0);
+  const { width: screen } = useWindowDimensions();
+  const width = Math.min(CARD_WIDTH, screen - 40);
   const x = useSharedValue(0);
   const fade = useSharedValue(1);
 
   useEffect(() => {
     x.value = 0;
-    fade.value = 1;
+    fade.value = 0;
+    fade.value = withTiming(1, { duration: 180 });
   }, [fade, question, x]);
 
-  useEffect(() => {
-    const target = revealed ? 1 : 0;
-    flip.value = reduceMotion ? withTiming(target, { duration: 140 }) : withSpring(target, motion.sheet);
-  }, [flip, reduceMotion, revealed]);
-
-  const swipeEnabled = Boolean(revealed && onSwipe && !reduceMotion);
   const pan = Gesture.Pan()
-    .enabled(swipeEnabled)
+    .enabled(Boolean(onSwipe) && !reduceMotion)
     .activeOffsetX([-10, 10])
     .failOffsetY([-14, 14])
     .onUpdate((event) => {
       x.value = event.translationX;
     })
     .onEnd((event) => {
-      const side = swipeDecision(x.value, event.velocityX, width);
+      const side = swipeDecision(x.value, event.velocityX, screen);
       if (side === 0) {
         x.value = withSpring(0, { ...motion.sheet, velocity: event.velocityX });
         return;
       }
-      x.value = withSpring(side * width * 1.3, { ...motion.move, velocity: event.velocityX }, (finished) => {
-        if (!finished) return;
-        x.value = 0;
-        fade.value = 0;
-        fade.value = withTiming(1, { duration: 220 });
-      });
+      x.value = withSpring(side * screen * 1.3, { ...motion.move, velocity: event.velocityX });
       runOnJS(haptics.select)();
       if (onSwipe) runOnJS(onSwipe)(side > 0);
     });
 
+  const reach = screen * 0.35;
   const cardStyle = useAnimatedStyle(() => ({
     opacity: fade.value,
-    transform: [{ translateX: x.value }, { rotate: `${(x.value / width) * 14}deg` }],
+    transform: [{ translateX: x.value }, { rotate: `${interpolate(x.value, [-reach, 0, reach], [-8, 0, 8], 'clamp')}deg` }],
   }));
-  const lift = (value: number) => {
-    'worklet';
-    return 1 + Math.sin(value * Math.PI) * 0.05;
-  };
-  const frontStyle = useAnimatedStyle(() => {
-    if (reduceMotion) return { opacity: 1 - flip.value };
-    return {
-      opacity: flip.value < 0.5 ? 1 : 0,
-      transform: [{ perspective: 1200 }, { scale: lift(flip.value) }, { rotateY: `${interpolate(flip.value, [0, 1], [0, 180])}deg` }],
-    };
-  });
-  const backStyle = useAnimatedStyle(() => {
-    if (reduceMotion) return { opacity: flip.value };
-    return {
-      opacity: flip.value >= 0.5 ? 1 : 0,
-      transform: [{ perspective: 1200 }, { scale: lift(flip.value) }, { rotateY: `${interpolate(flip.value, [0, 1], [180, 360])}deg` }],
-    };
-  });
-  const knewStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, x.value / (width * 0.3))) }));
-  const againStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, -x.value / (width * 0.3))) }));
+  const faceStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(
+      x.value,
+      [-reach, 0, reach],
+      [colors.mood.coral.soft, colors.raised, colors.mood.moss.soft],
+    ),
+  }));
+  const knewStyle = useAnimatedStyle(() => ({ opacity: interpolate(x.value, [0, reach * 0.6], [0, 1], 'clamp') }));
+  const againStyle = useAnimatedStyle(() => ({ opacity: interpolate(x.value, [-reach * 0.6, 0], [1, 0], 'clamp') }));
 
-  const face = [styles.face, { backgroundColor: colors.raised, borderColor: colors.ink }];
+  const actions = onSwipe
+    ? [
+        { name: 'knew', label: t('Je savais') },
+        { name: 'again', label: t('À revoir') },
+      ]
+    : undefined;
 
   return (
-    <GestureDetector gesture={pan}>
-      <Animated.View style={[styles.container, { minHeight: faceHeight }, cardStyle]}>
-        {/* Ombre dure : bloc d'encre plein, décalé tout droit vers le bas. */}
-        <View style={[styles.block, { backgroundColor: colors.ink }]} />
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={revealed ? `Réponse : ${plainText(answer)}` : `Question : ${plainText(question)}`}
-          accessibilityHint={revealed ? undefined : 'Appuie pour voir la réponse'}
-          onPress={revealed ? undefined : onReveal}
-          disabled={revealed}
-          scaleTo={0.985}
-          style={[styles.fill, { minHeight: faceHeight }]}
-        >
-          <Animated.View onLayout={(event) => measure(event.nativeEvent.layout.height)} style={[...face, frontStyle]}>
-            <Txt variant="eyebrow" tone="primary" raw>
-              {topic ? `${t('Question')} · ${topic}` : t('Question')}
-            </Txt>
-            <Rich variant="question" text={question} />
-            <View style={styles.hint}>
-              <Txt variant="meta" tone="muted">
-                → Touche la carte pour voir la réponse
-              </Txt>
-            </View>
+    <View style={[styles.stage, { width, height: CARD_HEIGHT + SHADOW }]}>
+      {/* La carte suivante, blanche et inclinée, attend dessous. */}
+      <View style={[styles.under, { backgroundColor: colors.raised, borderColor: colors.ink }]} />
+      <GestureDetector gesture={pan}>
+        <Animated.View style={[styles.fill, cardStyle]}>
+          <View style={[styles.shadow, { backgroundColor: colors.ink }]} />
+          <Animated.View style={[styles.face, { borderColor: colors.ink }, faceStyle]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={revealed ? `${plainText(question)}. ${t('Réponse')} : ${plainText(answer)}` : plainText(question)}
+              accessibilityHint={revealed ? undefined : t('Touche pour voir la réponse')}
+              accessibilityActions={actions}
+              onAccessibilityAction={(event) => onSwipe?.(event.nativeEvent.actionName === 'knew')}
+              onPress={revealed ? undefined : onReveal}
+              style={styles.flex}
+            >
+              <ScrollView style={styles.flex} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+                <Pressable onPress={revealed ? undefined : onReveal} accessible={false} style={styles.body}>
+                  <Txt raw style={[styles.eyebrow, { color: colors.mood.lilac.strong }]}>
+                    {(topic ? `${t('Question')} · ${topic}` : t('Question')).toLocaleUpperCase()}
+                  </Txt>
+                  <Rich text={question} style={styles.question} />
+                  {revealed ? (
+                    <>
+                      <View style={[styles.divider, { backgroundColor: colors.mood.lilac.soft }]} />
+                      <Txt raw style={[styles.eyebrow, { color: colors.inkMuted }]}>
+                        {t('RÉPONSE')}
+                      </Txt>
+                      <Rich text={answer} style={styles.answer} />
+                      {formula ? (
+                        <View style={[styles.formula, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
+                          <Rich variant="bodyStrong" center text={formula} />
+                        </View>
+                      ) : null}
+                      {example ? <Rich variant="caption" tone="muted" text={example} /> : null}
+                    </>
+                  ) : (
+                    <Txt raw style={[styles.hint, { color: colors.inkMuted }]}>
+                      {t('Touche pour voir la réponse')}
+                    </Txt>
+                  )}
+                </Pressable>
+              </ScrollView>
+              {onSwipe && !reduceMotion ? (
+                <View style={styles.hintRow} importantForAccessibility="no-hide-descendants">
+                  <Txt raw style={[styles.hint, { color: colors.mood.coral.strong }]}>
+                    {t('← À revoir')}
+                  </Txt>
+                  <Txt raw style={[styles.hint, { color: colors.inkMuted }]}>
+                    {t('glisse')}
+                  </Txt>
+                  <Txt raw style={[styles.hint, { color: colors.mood.moss.strong }]}>
+                    {t('Je savais →')}
+                  </Txt>
+                </View>
+              ) : null}
+            </Pressable>
           </Animated.View>
-
-          <Animated.View
-            onLayout={(event) => measure(event.nativeEvent.layout.height)}
-            style={[...face, { backgroundColor: colors.mood.lilac.soft }, backStyle]}
-          >
-            <Txt variant="eyebrow" tone="primary">
-              Réponse
+          <Animated.View pointerEvents="none" style={[styles.tag, styles.tagKnew, { backgroundColor: colors.mood.moss.strong }, knewStyle]}>
+            <Txt raw style={styles.tagLabel}>
+              {t('✓ Je savais')}
             </Txt>
-            <Rich variant={answer.length > 120 ? 'body' : 'question'} text={answer} />
-            {formula ? (
-              <View style={[styles.formula, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
-                <Rich variant="bodyStrong" center text={formula} />
-              </View>
-            ) : null}
-            {example ? <Rich variant="caption" tone="muted" text={example} /> : null}
-            {onSwipe && !reduceMotion ? (
-              <View style={styles.hint}>
-                <Txt variant="meta" tone="muted">
-                  ← À revoir · glisse · Je savais →
-                </Txt>
-              </View>
-            ) : null}
           </Animated.View>
-        </PressableScale>
-        <Animated.View pointerEvents="none" style={[styles.stamp, styles.stampRight, { backgroundColor: colors.mood.moss.fill }, knewStyle]}>
-          <Txt variant="button" style={{ color: colors.onSuccess }}>
-            Je savais
-          </Txt>
+          <Animated.View pointerEvents="none" style={[styles.tag, styles.tagAgain, { backgroundColor: colors.mood.coral.strong }, againStyle]}>
+            <Txt raw style={styles.tagLabel}>
+              {t('À revoir')}
+            </Txt>
+          </Animated.View>
         </Animated.View>
-        <Animated.View pointerEvents="none" style={[styles.stamp, styles.stampLeft, { backgroundColor: colors.mood.coral.fill }, againStyle]}>
-          <Txt variant="button" style={{ color: colors.ink }}>
-            À revoir
-          </Txt>
-        </Animated.View>
-      </Animated.View>
-    </GestureDetector>
+      </GestureDetector>
+    </View>
   );
 }
 
-const HEIGHT = 300;
-
 const styles = StyleSheet.create({
-  container: { minHeight: HEIGHT, marginBottom: 6 },
-  fill: { minHeight: HEIGHT },
-  block: { position: 'absolute', left: 0, right: 0, top: 6, bottom: -6, borderRadius: 30, borderCurve: 'continuous' },
-  face: {
+  flex: { flex: 1 },
+  stage: { alignSelf: 'center' },
+  fill: { position: 'absolute', left: 0, right: 0, top: 0, height: CARD_HEIGHT + SHADOW },
+  under: {
     position: 'absolute',
     left: 0,
     right: 0,
     top: 0,
-    minHeight: HEIGHT,
+    height: CARD_HEIGHT,
     borderRadius: 30,
-    borderCurve: 'continuous',
     borderWidth: 2,
-    padding: spacing.lg,
-    // Place pour la consigne du bas, même quand une longue réponse agrandit la carte.
-    paddingBottom: spacing.xxxl,
-    gap: spacing.sm,
-    backfaceVisibility: 'hidden',
+    borderCurve: 'continuous',
+    transform: [{ rotate: '-4deg' }],
   },
-  hint: { position: 'absolute', bottom: spacing.md, left: spacing.md, right: spacing.md },
-  formula: { alignSelf: 'stretch', borderRadius: 14, borderWidth: 2, padding: spacing.sm },
-  stamp: { position: 'absolute', top: spacing.md, borderRadius: radius.full, borderWidth: 2, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  stampRight: { left: spacing.md, transform: [{ rotate: '-8deg' }] },
-  stampLeft: { right: spacing.md, transform: [{ rotate: '8deg' }] },
+  shadow: { position: 'absolute', left: 0, right: 0, top: SHADOW, height: CARD_HEIGHT, borderRadius: 30, borderCurve: 'continuous' },
+  face: { height: CARD_HEIGHT, borderRadius: 30, borderWidth: 2, borderCurve: 'continuous', padding: 22, overflow: 'hidden' },
+  body: { flexGrow: 1, gap: 12 },
+  eyebrow: { fontFamily: fontFamilies.bodyBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.9 },
+  question: { fontFamily: fontFamilies.display, fontSize: 24, lineHeight: 28, letterSpacing: -0.4 },
+  divider: { height: 2, borderRadius: 1 },
+  answer: { fontFamily: fontFamilies.body, fontSize: 17, lineHeight: 24 },
+  formula: { alignSelf: 'stretch', borderRadius: 14, borderWidth: 2, padding: 10 },
+  hint: { fontFamily: fontFamilies.bodyStrong, fontSize: 13, lineHeight: 17 },
+  hintRow: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10 },
+  tag: { position: 'absolute', top: 18, borderRadius: 12, paddingVertical: 6, paddingHorizontal: 12 },
+  tagKnew: { left: 18, transform: [{ rotate: '-6deg' }] },
+  tagAgain: { right: 18, transform: [{ rotate: '6deg' }] },
+  tagLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 13, lineHeight: 17, color: '#FFFFFF' },
 });

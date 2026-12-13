@@ -5,7 +5,7 @@ import { Txt } from '@/components/kit';
 import { Rich } from '@/components/content/Rich';
 import { plainText } from '@/features/content/rich';
 import { HardShadow, SHADOW } from '@/components/kit/HardShadow';
-import { spacing } from '@/constants/spacing';
+import { fontFamilies } from '@/constants/typography';
 import { useTheme } from '@/theme';
 
 export type QuizOptionState = 'idle' | 'selected' | 'correct' | 'incorrect';
@@ -21,11 +21,12 @@ export type QuizOptionProps = {
 /**
  * Proposition de QCM : ligne blanche bordée d'encre, ombre dure de 4 px.
  * Le résultat n'est JAMAIS porté par la couleur seule : mousse + coche + « Correct »,
- * brique + croix + « Raté », et le libellé accessible dit la même chose (WCAG 1.4.1).
+ * corail + croix + « Raté », et le libellé accessible dit la même chose (WCAG 1.4.1).
  */
 export function QuizOption({ letter, label, state, disabled, onPress }: QuizOptionProps) {
   const { colors } = useTheme();
-  const fill = { idle: colors.raised, selected: colors.primarySoft, correct: colors.mood.moss.fill, incorrect: colors.mood.brick.fill }[state];
+  // Pas d'état « choisi » en lagon : un toucher répond aussitôt (maquette ASH).
+  const fill = { idle: colors.raised, selected: colors.raised, correct: colors.mood.moss.fill, incorrect: colors.mood.coral.fill }[state];
   const suffix = state === 'correct' ? '. Bonne réponse' : state === 'incorrect' ? '. Réponse incorrecte' : '';
 
   return (
@@ -36,22 +37,22 @@ export function QuizOption({ letter, label, state, disabled, onPress }: QuizOpti
       disabled={disabled}
       onPress={onPress}
       offset={SHADOW.regular}
-      radius={18}
+      radius={20}
       color={fill}
       style={styles.option}
     >
-      <View style={[styles.letter, { borderColor: colors.ink, backgroundColor: colors.raised }]}>
+      <View style={[styles.letter, { borderColor: colors.ink, backgroundColor: state === 'correct' || state === 'incorrect' ? colors.raised : colors.canvas }]}>
         {state === 'correct' ? (
           <Check size={16} color={colors.ink} weight="bold" />
         ) : state === 'incorrect' ? (
           <X size={16} color={colors.ink} weight="bold" />
         ) : (
-          <Txt variant="badge" raw>
+          <Txt raw style={[styles.letterLabel, { color: colors.ink }]}>
             {letter}
           </Txt>
         )}
       </View>
-      <Rich variant="option" style={styles.label} text={label} />
+      <Rich variant="option" style={[styles.label, { color: colors.ink }]} text={label} />
       {state === 'correct' || state === 'incorrect' ? (
         <Txt variant="badge">{state === 'correct' ? 'Correct' : 'Raté'}</Txt>
       ) : null}
@@ -60,7 +61,8 @@ export function QuizOption({ letter, label, state, disabled, onPress }: QuizOpti
 }
 
 const styles = StyleSheet.create({
-  option: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 12, paddingHorizontal: 14, minHeight: 52 },
-  letter: { width: 26, height: 26, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  label: { flex: 1 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 16, minHeight: 58 },
+  letter: { width: 30, height: 30, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  letterLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 13, lineHeight: 17 },
+  label: { flex: 1, fontFamily: fontFamilies.bodyBold, fontSize: 15, lineHeight: 20 },
 });

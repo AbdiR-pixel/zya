@@ -7,7 +7,7 @@ import { useTheme } from '@/theme';
 import { HardShadow, SHADOW } from './HardShadow';
 import { Txt } from './Txt';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'utility' | 'ghost' | 'danger' | 'success' | 'warning' | 'hero';
+export type ButtonVariant = 'primary' | 'secondary' | 'utility' | 'ghost' | 'danger' | 'success' | 'warning' | 'hero' | 'sun';
 export type ButtonSize = 'md' | 'lg';
 
 export type ButtonProps = {
@@ -58,6 +58,8 @@ export function Button({
     danger: { bg: colors.danger, fg: colors.onDanger },
     success: { bg: colors.mood.moss.fill, fg: colors.ink },
     warning: { bg: colors.mood.coral.fill, fg: colors.ink },
+    // Écran déjà coloré (récap sur ciel) : le soleil y tient le rôle de l'action.
+    sun: { bg: colors.mood.sun.fill, fg: colors.ink },
   }[variant];
 
   const content = loading ? (

@@ -7,13 +7,17 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, EmptyState, IconButton, Input, Surface, Txt, confirmDestructive } from '@/components/kit';
+import { Button, EmptyState, HardShadow, IconButton, Input, Surface, Txt, confirmDestructive } from '@/components/kit';
+import { useAccount } from '@/features/account/useAccount';
+import { fontFamilies } from '@/constants/typography';
 import { ExplanationPanel } from '@/components/study/ExplanationPanel';
 import { FeedbackBar } from '@/components/study/FeedbackBar';
 import { ProblemSteps } from '@/components/study/ProblemSteps';
 import { QuizOption } from '@/components/study/QuizOption';
 import { Rich } from '@/components/content/Rich';
-import { COURSE_PREFIX } from '@/features/content/course.mapper';
+import { COURSE_PREFIX, courseSubjectId } from '@/features/content/course.mapper';
+import { COURSES } from '@/content';
+import { QuizScore } from '@/components/study/QuizScore';
 import { SessionProgress } from '@/components/study/SessionProgress';
 import { StudyCard } from '@/components/study/StudyCard';
 import { Spinner } from '@/components/ui/spinner';
@@ -48,7 +52,13 @@ export default function SessionScreen() {
     retryOf: params.retryOf,
   });
 
+  const mode = (params.mode as StudyMode) ?? 'quick';
+  const isQuiz = mode === 'quiz';
+  const isRevise = mode === 'quick';
+  const { me } = useAccount();
   const [revealed, setRevealed] = useState(false);
+  /** Bonnes réponses / réponses données, pour la pastille du quiz et l'écran de score. */
+  const [score, setScore] = useState({ right: 0, done: 0 });
   const [selected, setSelected] = useState<number | null>(null);
   const [written, setWritten] = useState('');
   const [confused, setConfused] = useState(false);
@@ -70,9 +80,10 @@ export default function SessionScreen() {
   }, [params.subjectId, router, session.result]);
 
   // La navigation vers le récapitulatif est un effet, jamais un effet de bord de rendu.
+  // Quiz : l'écran de score passe d'abord (maquette ASH), le récap suit.
   useEffect(() => {
-    if (session.phase === 'finished') goRecap();
-  }, [goRecap, session.phase]);
+    if (session.phase === 'finished' && !isQuiz) goRecap();
+  }, [goRecap, isQuiz, session.phase]);
 
   const quit = () => {
     if (session.index === 0 && !revealed && selected === null) {
@@ -93,6 +104,7 @@ export default function SessionScreen() {
   const answer = async (correct: boolean) => {
     if (correct) haptics.success();
     else haptics.warning();
+    setScore((value) => ({ right: value.right + (correct ? 1 : 0), done: value.done + 1 }));
     await session.answer(correct);
   };
 
@@ -105,25 +117,55 @@ export default function SessionScreen() {
     await session.next();
   };
 
+  // Carte glissée : la note est donnée, on passe tout de suite à la suivante.
+  const swipe = async (knew: boolean) => {
+    if (!session.card || session.phase !== 'question') return;
+    await answer(checkAnswer(session.card, { kind: 'self', knew }));
+    await next();
+  };
+
   const card = session.card;
   // Chaque mode a sa couleur d'humeur (maquette ASH) ; le sur-titre de la carte nomme le chapitre.
-  const modeMood = colors.mood[MODE_MOODS[(params.mode as StudyMode) ?? 'quick'] ?? 'lilac'];
+  const modeMood = colors.mood[MODE_MOODS[mode] ?? 'lilac'];
+  const short = COURSES.find((item) => courseSubjectId(item.id) === params.subjectId)?.short ?? subject?.name ?? '';
   const topic = card
     ? (documents.find((d) => d.id === card.documentId)?.title ?? subject?.name)
     : undefined;
 
   return (
-    <View style={[styles.root, { backgroundColor: modeMood.fill, paddingTop: insets.top + spacing.xs }]}>
-      <View style={styles.header}>
-        <IconButton icon={X} label="Arrêter la session" onPress={quit} />
-        <View style={styles.progress}>
-          <SessionProgress
-            current={session.index + (session.phase === 'feedback' ? 1 : 0)}
-            total={session.total}
-            subjectName={subject?.name ?? 'Révision'}
-          />
+    <View style={[styles.root, { backgroundColor: session.phase === 'finished' && isQuiz ? colors.mood.moss.fill : modeMood.fill, paddingTop: insets.top + spacing.xs }]}>
+      {session.phase === 'finished' && isQuiz ? null : isQuiz ? (
+        <View style={styles.header}>
+          <IconButton icon={X} label="Arrêter la session" onPress={quit} />
+          <Txt raw style={[styles.quizCount, { color: colors.ink }]}>
+            {t('Question {0} sur {1}', Math.min(session.index + 1, Math.max(session.total, 1)), session.total)}
+          </Txt>
+          <View
+            style={[styles.scorePill, { backgroundColor: colors.raised, borderColor: colors.ink }]}
+            accessibilityLabel={t('{0} bonnes réponses sur {1}', score.right, score.done)}
+          >
+            <Txt raw style={[styles.scorePillLabel, { color: colors.ink }]}>{`${score.right}/${score.done}`}</Txt>
+          </View>
         </View>
-      </View>
+      ) : (
+        <View style={styles.header}>
+          {isRevise ? (
+            <HardShadow accessibilityRole="button" accessibilityLabel={t('Arrêter la session')} onPress={quit} offset={0} radius={14} hitSlop={4} style={styles.flatClose}>
+              <X size={20} color={colors.ink} />
+            </HardShadow>
+          ) : (
+            <IconButton icon={X} label="Arrêter la session" onPress={quit} />
+          )}
+          <View style={styles.progress}>
+            <SessionProgress
+              current={session.index + (session.phase === 'feedback' ? 1 : 0)}
+              total={session.total}
+              subjectName={subject?.name ?? 'Révision'}
+              fill={isRevise ? colors.primary : undefined}
+            />
+          </View>
+        </View>
+      )}
 
       {session.phase === 'loading' ? (
         <View style={styles.center}>
@@ -167,10 +209,7 @@ export default function SessionScreen() {
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           {card.type === 'mcq' || card.type === 'true_false' ? (
             <View style={styles.quiz}>
-              <Txt variant="eyebrow" raw>
-                {topic ? `${t('Quiz')} · ${topic}` : t('Quiz')}
-              </Txt>
-              <Rich variant="question" text={card.question} />
+              <Rich text={card.question} style={styles.quizQuestion} />
               <View style={styles.options}>
                 {(card.choices ?? []).map((choice, index) => {
                   const isCorrect = checkAnswer(card, { kind: 'choice', index });
@@ -244,11 +283,7 @@ export default function SessionScreen() {
                 haptics.select();
                 setRevealed(true);
               }}
-              onSwipe={
-                session.phase === 'question' && card.type === 'flashcard'
-                  ? (knew) => answer(checkAnswer(card, { kind: 'self', knew }))
-                  : undefined
-              }
+              onSwipe={session.phase === 'question' && card.type === 'flashcard' ? (knew) => void swipe(knew) : undefined}
             />
           )}
 
@@ -280,7 +315,26 @@ export default function SessionScreen() {
         </Animated.View>
       ) : null}
 
-      {card ? (
+      {session.phase === 'finished' && isQuiz && session.result ? (
+        <QuizScore
+          right={session.result.session.correctAnswers}
+          total={session.result.session.cardsReviewed}
+          firstName={me?.user.name?.trim().split(/\s+/)[0] || undefined}
+          courseName={short}
+          onRetry={() => {
+            const result = session.result;
+            if (!result) return;
+            const missed = result.session.cardsReviewed - result.session.correctAnswers;
+            router.replace(
+              `/study/session?subjectId=${params.subjectId}&mode=quick&size=${Math.max(missed, 1)}&retryOf=${result.session.id}`,
+            );
+          }}
+          onRecap={goRecap}
+          onCourse={() => router.replace(`/subject/${params.subjectId}`)}
+        />
+      ) : null}
+
+      {card && (session.phase === 'question' || session.phase === 'feedback') ? (
         <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.sm }]}>
           {!confused && card.type !== 'problem' && (session.phase === 'feedback' || revealed) ? (
             <Button
@@ -293,12 +347,21 @@ export default function SessionScreen() {
             />
           ) : null}
           {session.phase === 'feedback' ? (
-            <Button label="Continuer" onPress={next} />
+            isQuiz ? (
+              <HardShadow accessibilityRole="button" accessibilityLabel={t('Question suivante')} onPress={next} offset={4} radius={20} style={styles.nextButton}>
+                <Txt raw style={[styles.nextLabel, { color: colors.ink }]}>
+                  {t('Question suivante')}
+                </Txt>
+              </HardShadow>
+            ) : (
+              <Button label="Continuer" onPress={next} />
+            )
           ) : card.type === 'mcq' || card.type === 'true_false' ? (
             <Txt variant="meta" center>
               Choisis une réponse
             </Txt>
-          ) : revealed ? (
+          ) : card.type === 'flashcard' && !reduceMotion ? null : revealed ? (
+            // Fiche à glisser : pas de boutons (sauf mouvement réduit, où l'on ne lance pas la carte).
             <View style={styles.selfCheck}>
               <View style={styles.half}>
                 <Button label="À revoir" variant="warning" onPress={() => answer(checkAnswer(card, { kind: 'self', knew: false }))} />
@@ -363,4 +426,11 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.xs },
   selfCheck: { flexDirection: 'row', gap: spacing.xs },
   half: { flex: 1 },
+  flatClose: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  quizCount: { flex: 1, fontFamily: fontFamilies.bodyBlack, fontSize: 15, lineHeight: 20 },
+  scorePill: { borderRadius: 12, borderWidth: 2, paddingVertical: 6, paddingHorizontal: 10 },
+  scorePillLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 13, lineHeight: 17 },
+  quizQuestion: { fontFamily: fontFamilies.display, fontSize: 26, lineHeight: 30, letterSpacing: -0.5 },
+  nextButton: { height: 54, alignItems: 'center', justifyContent: 'center' },
+  nextLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 15, lineHeight: 19 },
 });
