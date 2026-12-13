@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { t } from '@/i18n';
 import { checkAnswer } from '@/features/study/answer.service';
+import { MODE_MOODS } from '@/features/study/study.service';
 import { CheckCircle, Lightbulb, SmileyMeh, X } from '@/components/icons';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -37,7 +38,7 @@ export default function SessionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, reduceMotion } = useTheme();
-  const { subject } = useSubject(params.subjectId);
+  const { subject, documents } = useSubject(params.subjectId);
 
   const session = useStudySession({
     subjectId: params.subjectId ?? '',
@@ -105,9 +106,14 @@ export default function SessionScreen() {
   };
 
   const card = session.card;
+  // Chaque mode a sa couleur d'humeur (maquette ASH) ; le sur-titre de la carte nomme le chapitre.
+  const modeMood = colors.mood[MODE_MOODS[(params.mode as StudyMode) ?? 'quick'] ?? 'lilac'];
+  const topic = card
+    ? (documents.find((d) => d.id === card.documentId)?.title ?? subject?.name)
+    : undefined;
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.canvas, paddingTop: insets.top + spacing.xs }]}>
+    <View style={[styles.root, { backgroundColor: modeMood.fill, paddingTop: insets.top + spacing.xs }]}>
       <View style={styles.header}>
         <IconButton icon={X} label="Arrêter la session" onPress={quit} />
         <View style={styles.progress}>
@@ -161,7 +167,10 @@ export default function SessionScreen() {
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           {card.type === 'mcq' || card.type === 'true_false' ? (
             <View style={styles.quiz}>
-              <Rich variant="study" text={card.question} />
+              <Txt variant="eyebrow" raw>
+                {topic ? `${t('Quiz')} · ${topic}` : t('Quiz')}
+              </Txt>
+              <Rich variant="question" text={card.question} />
               <View style={styles.options}>
                 {(card.choices ?? []).map((choice, index) => {
                   const isCorrect = checkAnswer(card, { kind: 'choice', index });
@@ -199,6 +208,7 @@ export default function SessionScreen() {
               solved={revealed}
               answer={card.answer}
               check={card.explanation}
+              topic={topic}
             />
           ) : card.type === 'open' ? (
             <View style={styles.quiz}>
@@ -226,6 +236,7 @@ export default function SessionScreen() {
               question={card.question}
               answer={card.answer}
               formula={card.formula}
+              topic={topic}
               // Cartes du fil : l'exemple est rangé dans `explanation`.
               example={card.type === 'flashcard' && card.id.startsWith(COURSE_PREFIX) ? card.explanation : undefined}
               revealed={revealed}
@@ -270,11 +281,11 @@ export default function SessionScreen() {
       ) : null}
 
       {card ? (
-        <View style={[styles.footer, { borderTopColor: colors.hairline, paddingBottom: insets.bottom + spacing.sm }]}>
+        <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.sm }]}>
           {!confused && card.type !== 'problem' && (session.phase === 'feedback' || revealed) ? (
             <Button
               label="Je n’ai pas compris"
-              variant="ghost"
+              variant="secondary"
               icon={Lightbulb}
               iconColor={colors.warningStrong}
               accessibilityHint="Affiche une explication plus simple"
@@ -284,7 +295,7 @@ export default function SessionScreen() {
           {session.phase === 'feedback' ? (
             <Button label="Continuer" onPress={next} />
           ) : card.type === 'mcq' || card.type === 'true_false' ? (
-            <Txt variant="caption" tone="faint" center>
+            <Txt variant="meta" center>
               Choisis une réponse
             </Txt>
           ) : revealed ? (
@@ -349,7 +360,7 @@ const styles = StyleSheet.create({
   quiz: { gap: spacing.md },
   options: { gap: spacing.xs },
   expected: { gap: spacing.xxs },
-  footer: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, borderTopWidth: 1, gap: spacing.xs },
+  footer: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.xs },
   selfCheck: { flexDirection: 'row', gap: spacing.xs },
   half: { flex: 1 },
 });

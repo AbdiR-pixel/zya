@@ -55,7 +55,7 @@ export function BadgeTile({ badge, earned, celebrate }: BadgeTileProps) {
 }
 
 const styles = StyleSheet.create({
-  root: { width: '22%', flexGrow: 1, gap: 6 },
+  root: { width: '22%', flexGrow: 0, gap: 6 },
   tile: { aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
   locked: { opacity: 0.35 },
 });

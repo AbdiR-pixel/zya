@@ -8,6 +8,7 @@ import { feedbackMessage, pointsFor } from '@/features/study/scoring.service';
 import { createId } from '@/lib/ids';
 import { interleave, shuffle } from '@/lib/shuffle';
 export { SESSION_SIZES, DEFAULT_SESSION_SIZE, type SessionSize } from './session-size';
+import type { MoodColor } from '@/constants/colors';
 import type { Card, CardType, StudyMode, StudySession, UserStats } from '@/types';
 
 /** Taille de session proposée par défaut (réglage de session et pile de l'accueil). */
@@ -30,6 +31,12 @@ export const MODE_LABELS: Record<StudyMode, { title: string; description: string
   challenge: { title: 'Défi', description: 'Fiches et QCM mélangés' },
   problems: { title: 'Problèmes', description: 'Difficiles, en plusieurs étapes' },
 };
+
+/**
+ * Couleur de chaque mode, comme la maquette ASH : le fond de la session et le sélecteur.
+ * Rapide = lilas (réviser), Fiches = ciel (apprendre), Quiz = soleil, Défi = mousse, Problèmes = corail.
+ */
+export const MODE_MOODS: Record<StudyMode, MoodColor> = { quick: 'lilac', flashcards: 'sky', quiz: 'sun', challenge: 'moss', problems: 'coral' };
 
 export type StartedSession = { session: StudySession; queue: Card[] };
 

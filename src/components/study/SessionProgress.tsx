@@ -1,29 +1,26 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ProgressBar, Txt } from '@/components/kit';
-import { spacing } from '@/constants/spacing';
+import { t } from '@/i18n';
+import { useTheme } from '@/theme';
 
 export type SessionProgressProps = { current: number; total: number; subjectName: string };
 
-/** Répond à « où en suis-je ? » pendant la session, sans distraire de la question. */
+/** « Où en suis-je ? » : une barre d'encre et le compte, comme la maquette ASH. */
 export function SessionProgress({ current, total, subjectName }: SessionProgressProps) {
+  const { colors } = useTheme();
+  const done = Math.min(current, total);
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.row}>
-        <Txt variant="eyebrow" tone="primary" numberOfLines={1} style={styles.name}>
-          {subjectName.toUpperCase()}
-        </Txt>
-        <Txt variant="eyebrow" tone="primary">
-          {Math.min(current, total)} / {total}
-        </Txt>
+    <View style={styles.row}>
+      <View style={styles.bar}>
+        <ProgressBar value={total === 0 ? 0 : done / total} height={6} color={colors.ink} label={t('Progression de la session : {0}', subjectName)} />
       </View>
-      <ProgressBar value={total === 0 ? 0 : current / total} label="Progression de la session" />
+      <Txt variant="meta" raw>{`${done}/${total}`}</Txt>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: { gap: spacing.xs },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
-  name: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  bar: { flex: 1 },
 });

@@ -1,4 +1,4 @@
-# API ASH
+# API Zya (reprise de l'API d'ASH)
 
 Express 5 + TypeScript (exécuté par `tsx`), Better Auth, SQLite intégré à Node (`node:sqlite`),
 Claude pour l'IA. Node 24 ou plus.
@@ -14,9 +14,32 @@ cp .env.example .env      # puis remplir BETTER_AUTH_SECRET et ANTHROPIC_API_KEY
 npm run dev               # http://0.0.0.0:3000
 ```
 
-Dans l'app (`ash-app/.env`) : `EXPO_PUBLIC_API_URL=http://<IP du PC>:3000`, puis
+Dans l'app (`.env` à la racine de Zya) : `EXPO_PUBLIC_API_URL=http://<IP du PC>:3000`, puis
 `npx expo start --clear`. Sur un vrai téléphone, `localhost` désigne le téléphone : mettre l'IP
 du PC sur le même Wi-Fi, ou passer par `adb reverse tcp:3000 tcp:3000` avec un câble.
+
+## Connexion Google
+
+Le serveur fait tout l'échange OAuth (Better Auth) ; l'app ouvre seulement le navigateur et
+revient par `zya://`. Google refuse les adresses privées (`http://192.168…`) : il faut donc un
+serveur déployé en **HTTPS**.
+
+1. Google Cloud Console → créer un projet → « API et services » → **Écran de consentement
+   OAuth** : type Externe, nom « Zya », e-mail d'assistance, champs d'application `email` et
+   `profile`. Tant qu'il est « En test », ajouter le compte Google de l'utilisatrice dans
+   « Utilisateurs test ».
+2. « Identifiants » → **Créer un ID client OAuth** → type **Application Web** (un seul client,
+   même pour Android et iOS) → URI de redirection autorisé :
+   `https://<serveur>/api/auth/callback/google`.
+3. Dans `server/.env` : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+   `BETTER_AUTH_URL=https://<serveur>`, `BETTER_AUTH_SECRET` (32 caractères au moins),
+   `APP_SCHEME=zya`, `NODE_ENV=production`. Redémarrer le serveur.
+4. Dans l'app (`.env`, ou la section `env` du profil dans `eas.json` pour un build) :
+   `EXPO_PUBLIC_API_URL=https://<serveur>` et `EXPO_PUBLIC_GOOGLE_SIGN_IN=1`, puis refaire
+   le build (ces variables sont lues à la compilation).
+
+Une fois connectée, l'app envoie une sauvegarde après chaque session (au plus toutes les
+10 minutes) ; « Récupérer ma sauvegarde » est dans Compte et à la dernière étape de la présentation (onboarding).
 
 ## Routes
 

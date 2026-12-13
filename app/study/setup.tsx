@@ -1,17 +1,17 @@
 import { t, tp } from '@/i18n';
 import React, { useMemo, useState } from 'react';
-import { Brain, Cards, CheckCircle, DiceFive, type Icon as AppIcon, Lightning } from '@/components/icons';
-import { StyleSheet, View } from 'react-native';
+import { Brain, Cards, CheckCircle, DiceFive, type Icon as AppIcon, Lightning, Play } from '@/components/icons';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, EmptyState, PressableScale, Screen, Surface, Txt, Segmented } from '@/components/kit';
-import { radius, spacing } from '@/constants/spacing';
+import { Button, EmptyState, HardShadow, Screen, SectionHeader, SHADOW, Txt, Segmented } from '@/components/kit';
 import { useSettings } from '@/features/settings/settings.store';
-import { DEFAULT_SESSION_SIZE, MODE_LABELS, SESSION_SIZES } from '@/features/study/study.service';
+import { DEFAULT_SESSION_SIZE, MODE_LABELS, MODE_MOODS, SESSION_SIZES } from '@/features/study/study.service';
 import { useSubject } from '@/hooks/useSubject';
 import { useTheme } from '@/theme';
 import type { StudyMode } from '@/types';
 
 const MODES: StudyMode[] = ['quick', 'flashcards', 'quiz', 'challenge', 'problems'];
+
 
 /** Choix du mode et de la longueur (§19, §51) : des sessions courtes, annoncées en minutes. */
 const MODE_ICONS: Record<StudyMode, AppIcon> = {
@@ -70,140 +70,127 @@ export default function StudySetupScreen() {
     );
   }
 
+  // Bloub suggère le mode Rapide s'il y a du retard, sinon Fiches.
+  const suggested: StudyMode = due > 0 ? 'quick' : 'flashcards';
+
   return (
     <Screen
-      title="Réviser"
-      subtitle={subject ? `${subject.name} · ${t('{0} à revoir', due)}` : undefined}
+      title={subject?.name ?? 'Réviser'}
+      rawTitle={Boolean(subject)}
+      subtitle={subject ? t('{0} cartes · {1} à revoir aujourd’hui', allCards.length, due) : undefined}
       onBack={() => router.back()}
       footer={
         <Button
           label="Commencer"
+          icon={Play}
           disabled={unavailable}
           onPress={() => router.push(`/study/session?subjectId=${subjectId}&mode=${mode}&size=${size}${documentId ? `&documentId=${documentId}` : ''}`)}
           accessibilityHint={t('Session de {0} cartes, mode {1}', size, MODE_LABELS[mode].title)}
         />
       }
     >
+      <View style={styles.modes} accessibilityRole="radiogroup">
+        {modes.map((value) => {
+          const selected = mode === value;
+          const info = MODE_LABELS[value];
+          const tone = colors.mood[MODE_MOODS[value]].fill;
+          return (
+            <HardShadow
+              key={value}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              accessibilityLabel={`${t(info.title)}. ${t(info.description)}`}
+              onPress={() => setMode(value)}
+              offset={SHADOW.regular}
+              radius={18}
+              color={selected ? tone : colors.raised}
+              style={styles.mode}
+            >
+              <View style={[styles.modeIcon, { borderColor: colors.ink, backgroundColor: selected ? colors.raised : tone }]}>
+                {React.createElement(MODE_ICONS[value], { size: 18, color: colors.ink })}
+              </View>
+              <View style={styles.flex}>
+                <View style={styles.modeHead}>
+                  <Txt variant="name">{info.title}</Txt>
+                  {value === suggested ? (
+                    <View style={[styles.suggest, { borderColor: colors.ink, backgroundColor: colors.raised }]}>
+                      <Txt variant="badge">Bloub suggère</Txt>
+                    </View>
+                  ) : null}
+                </View>
+                <Txt variant="meta" tone={selected ? 'default' : 'muted'}>
+                  {info.description}
+                </Txt>
+              </View>
+              {selected ? <CheckCircle size={20} color={colors.ink} weight="fill" /> : null}
+            </HardShadow>
+          );
+        })}
+      </View>
+
       {documents.length > 0 ? (
         <View style={styles.block}>
-          <Txt variant="eyebrow" tone="primary">
-            CONTENU
-          </Txt>
-          <View style={styles.topics}>
-            {[{ id: null as string | null, title: 'Toute la matière' }, ...documents].map((topic) => {
+          <SectionHeader title="Chapitre" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.railContent}>
+            {[{ id: null as string | null, title: 'Tout le cours' }, ...documents].map((topic) => {
               const selected = documentId === topic.id;
               return (
-                <PressableScale
+                <HardShadow
                   key={topic.id ?? 'all'}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
-                  accessibilityLabel={t(topic.title)}
+                  accessibilityLabel={topic.id ? topic.title : t(topic.title)}
                   onPress={() => setDocumentId(topic.id)}
-                  scaleTo={0.96}
-                  style={[
-                    styles.topic,
-                    {
-                      backgroundColor: selected ? colors.primarySoft : colors.surface,
-                      borderColor: colors.ink,
-                    },
-                  ]}
+                  offset={SHADOW.small}
+                  radius={15}
+                  color={selected ? colors.ink : colors.raised}
+                  style={styles.chip}
                 >
-                  <Txt variant="bodySm" numberOfLines={1}>
-                    {topic.title}
+                  <Txt variant="chip" raw={Boolean(topic.id)} numberOfLines={1} style={{ color: selected ? colors.raised : colors.ink }}>
+                    {topic.id ? topic.title : t(topic.title)}
                   </Txt>
-                </PressableScale>
+                </HardShadow>
               );
             })}
-          </View>
+          </ScrollView>
         </View>
       ) : null}
 
       <View style={styles.block}>
-        <Txt variant="eyebrow" tone="primary">
-          MODE
-        </Txt>
-        <View style={styles.modes}>
-          {modes.map((value) => {
-            const selected = mode === value;
-            const info = MODE_LABELS[value];
-            return (
-              <PressableScale
-                key={value}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                accessibilityLabel={`${info.title}. ${info.description}`}
-                onPress={() => setMode(value)}
-                scaleTo={0.97}
-                style={[
-                  styles.mode,
-                  {
-                    backgroundColor: selected ? colors.primarySoft : colors.surface,
-                    borderColor: colors.ink,
-                  },
-                ]}
-              >
-                {React.createElement(MODE_ICONS[value], { size: 24, color: colors.ink })}
-                <Txt variant="bodyStrong" tone={selected ? 'primary' : 'default'}>
-                  {info.title}
-                </Txt>
-                <Txt variant="caption" tone="muted">
-                  {info.description}
-                </Txt>
-              </PressableScale>
-            );
-          })}
-        </View>
-      </View>
-
-      <View style={styles.block}>
-        <Txt variant="eyebrow" tone="primary">
-          LONGUEUR
-        </Txt>
+        <SectionHeader title="Longueur" />
         <Segmented
           options={SESSION_SIZES.map((value) => ({ value: String(value), label: t('{0} cartes', value) }))}
           value={String(size)}
           onChange={(value) => setSize(Number(value) as typeof size)}
         />
-        <Txt variant="caption" tone="muted">
-          ≈ {Math.max(2, Math.round(size * 0.5))} minutes
+        <Txt variant="meta" tone="muted">
+          {t('Environ {0} minutes', Math.max(2, Math.round(size * 0.5)))}
         </Txt>
       </View>
 
       {unavailable ? (
-        <Surface style={styles.warning}>
-          <Txt variant="bodySm" tone="secondary">
+        <HardShadow offset={SHADOW.regular} radius={18} color={colors.mood.coral.soft} style={styles.warning}>
+          <Txt variant="bodySm">
             {mode === 'problems'
-              ? 'Ce chapitre n’a pas de problème difficile. Choisis toute la matière ou un autre chapitre.'
-              : `Cette matière n’a pas encore de ${mode === 'quiz' ? 'QCM' : 'fiches'}. Choisis un autre mode ou ajoute du contenu.`}
+              ? 'Ce chapitre n’a pas de problème difficile. Choisis tout le cours ou un autre chapitre.'
+              : `Ce cours n’a pas encore de ${mode === 'quiz' ? 'QCM' : 'fiches'}. Choisis un autre mode ou ajoute du contenu.`}
           </Txt>
-        </Surface>
+        </HardShadow>
       ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  topics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  topic: {
-    maxWidth: '100%',
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-    borderRadius: 15,
-    borderWidth: 2,
-  },
-  block: { gap: spacing.xs },
-  modes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  mode: {
-    flexGrow: 1,
-    flexBasis: '46%',
-    borderRadius: 18,
-    borderWidth: 2,
-    padding: spacing.md,
-    gap: 2,
-    minHeight: 100,
-  },
-  segment: { flexDirection: 'row', gap: spacing.xxs, padding: spacing.xxs },
-  segmentItem: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: radius.md },
-  warning: { gap: spacing.xxs },
+  flex: { flex: 1 },
+  block: { gap: 10 },
+  modes: { gap: 12 },
+  mode: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  modeIcon: { width: 36, height: 36, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  modeHead: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  suggest: { borderWidth: 2, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1 },
+  rail: { flexGrow: 0, marginHorizontal: -20 },
+  railContent: { gap: 10, paddingHorizontal: 20 },
+  chip: { height: 40, maxWidth: 240, justifyContent: 'center', paddingHorizontal: 14 },
+  warning: { padding: 14 },
 });

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -25,6 +26,8 @@ export type StudyCardProps = {
   /** Cours intégrés : formule et exemple affichés sous la réponse. */
   formula?: string;
   example?: string;
+  /** Cours ou chapitre, dans le sur-titre (« QUESTION · CIRCUITS »). */
+  topic?: string;
   revealed: boolean;
   onReveal: () => void;
   /** Réponse révélée : lancer à droite = « Je savais », à gauche = « À revoir ». */
@@ -38,7 +41,7 @@ export type StudyCardProps = {
  *   le côté, puis elle part avec la vitesse du doigt. Les boutons restent l'alternative.
  * - Mouvement réduit : fondu, et pas de lancer (les boutons suffisent).
  */
-export function StudyCard({ question, answer, formula, example, revealed, onReveal, onSwipe }: StudyCardProps) {
+export function StudyCard({ question, answer, formula, example, topic, revealed, onReveal, onSwipe }: StudyCardProps) {
   // Les faces sont superposées (position absolue) : la carte prend la hauteur de la plus grande.
   const [faceHeight, setFaceHeight] = useState(HEIGHT);
   const measure = (height: number) => setFaceHeight((current) => (height > current ? height : current));
@@ -124,32 +127,35 @@ export function StudyCard({ question, answer, formula, example, revealed, onReve
           style={[styles.fill, { minHeight: faceHeight }]}
         >
           <Animated.View onLayout={(event) => measure(event.nativeEvent.layout.height)} style={[...face, frontStyle]}>
-            <Txt variant="eyebrow" tone="primary">
-              QUESTION
+            <Txt variant="eyebrow" tone="primary" raw>
+              {topic ? `${t('Question')} · ${topic}` : t('Question')}
             </Txt>
-            <Rich variant="study" center text={question} />
+            <Rich variant="question" text={question} />
             <View style={styles.hint}>
-              <Txt variant="caption" tone="faint" center>
-                Appuie pour retourner la carte
+              <Txt variant="meta" tone="muted">
+                → Touche la carte pour voir la réponse
               </Txt>
             </View>
           </Animated.View>
 
-          <Animated.View onLayout={(event) => measure(event.nativeEvent.layout.height)} style={[...face, backStyle]}>
+          <Animated.View
+            onLayout={(event) => measure(event.nativeEvent.layout.height)}
+            style={[...face, { backgroundColor: colors.mood.lilac.soft }, backStyle]}
+          >
             <Txt variant="eyebrow" tone="primary">
-              RÉPONSE
+              Réponse
             </Txt>
-            <Rich variant={answer.length > 120 ? 'body' : 'study'} center text={answer} />
+            <Rich variant={answer.length > 120 ? 'body' : 'question'} text={answer} />
             {formula ? (
-              <View style={[styles.formula, { backgroundColor: colors.surfaceMuted }]}>
+              <View style={[styles.formula, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
                 <Rich variant="bodyStrong" center text={formula} />
               </View>
             ) : null}
-            {example ? <Rich variant="caption" tone="muted" center text={example} /> : null}
+            {example ? <Rich variant="caption" tone="muted" text={example} /> : null}
             {onSwipe && !reduceMotion ? (
               <View style={styles.hint}>
-                <Txt variant="caption" tone="faint" center>
-                  Glisse à droite si tu savais, à gauche pour revoir
+                <Txt variant="meta" tone="muted">
+                  ← À revoir · glisse · Je savais →
                 </Txt>
               </View>
             ) : null}
@@ -188,14 +194,12 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     // Place pour la consigne du bas, même quand une longue réponse agrandit la carte.
     paddingBottom: spacing.xxxl,
-    alignItems: 'center',
-    justifyContent: 'center',
     gap: spacing.sm,
     backfaceVisibility: 'hidden',
   },
   hint: { position: 'absolute', bottom: spacing.md, left: spacing.md, right: spacing.md },
-  formula: { alignSelf: 'stretch', borderRadius: radius.lg, padding: spacing.sm },
-  stamp: { position: 'absolute', top: spacing.md, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  formula: { alignSelf: 'stretch', borderRadius: 14, borderWidth: 2, padding: spacing.sm },
+  stamp: { position: 'absolute', top: spacing.md, borderRadius: radius.full, borderWidth: 2, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   stampRight: { left: spacing.md, transform: [{ rotate: '-8deg' }] },
   stampLeft: { right: spacing.md, transform: [{ rotate: '8deg' }] },
 });
