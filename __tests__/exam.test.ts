@@ -1,7 +1,5 @@
-import { EXAM_LEVELS, EXAM_SIZE, localExamProvider, type ExamLevel } from '@/features/exam/exam.generator';
+import { EXAM_MIN, EXAM_SIZE, examAvailable, localExamProvider } from '@/features/exam/exam.generator';
 import type { Card } from '@/types';
-
-const LEVELS: ExamLevel[] = ['easy', 'normal', 'hard', 'extreme', 'advanced'];
 
 function card(id: string, overrides: Partial<Card> = {}): Card {
   return {
@@ -19,57 +17,76 @@ function card(id: string, overrides: Partial<Card> = {}): Card {
   };
 }
 
+const mcq = (id: string, documentId = 'ch1'): Card =>
+  card(id, {
+    type: 'mcq',
+    documentId,
+    choices: [`Bon ${id}`, `Faux1 ${id}`, `Faux2 ${id}`, `Faux3 ${id}`],
+    correctIndex: 0,
+    answer: `Bon ${id}`,
+    explanation: `Parce que ${id}.`,
+  });
+
 describe('localExamProvider', () => {
-  it.each(LEVELS)('produit des questions valides au niveau %s sur de nombreuses graines', (level) => {
-    for (let seed = 1; seed <= 200; seed += 1) {
-      const questions = localExamProvider.generate({ level, cards: [], seed });
-      expect(questions).toHaveLength(EXAM_SIZE);
+  it('ne pose que des questions tirées des cartes du cours', () => {
+    const cards = [
+      ...['a', 'b', 'c', 'd'].map((id) => mcq(id, 'ch1')),
+      ...['e', 'f', 'g', 'h', 'i'].map((id) => card(id, { documentId: id < 'g' ? 'ch2' : 'ch3' })),
+      card('p', { type: 'problem', answer: 'Réponse du problème' }),
+    ];
+    for (let seed = 1; seed <= 100; seed += 1) {
+      const questions = localExamProvider.generate({ cards, seed });
+      expect(questions.length).toBeLessThanOrEqual(EXAM_SIZE);
       for (const question of questions) {
+        const source = cards.find((c) => c.id === question.cardId);
+        expect(source).toBeDefined();
+        expect(source?.type).not.toBe('problem');
+        expect(question.prompt).toBe(source?.question);
         expect(question.choices).toHaveLength(4);
         expect(new Set(question.choices).size).toBe(4);
         expect(question.correctIndex).toBeGreaterThanOrEqual(0);
-        expect(question.correctIndex).toBeLessThan(4);
-        expect(question.explanation.length).toBeGreaterThan(0);
+        // Chaque choix vient du cours : proposition du QCM ou réponse d'une autre carte.
+        const allowed = cards.flatMap((c) => [c.answer, ...(c.choices ?? [])]);
+        for (const choice of question.choices) expect(allowed).toContain(choice);
+        expect(question.choices[question.correctIndex]).toBe(source?.answer);
       }
     }
   });
 
-  it('calcule la bonne réponse du gabarit Leyla', () => {
-    for (let seed = 1; seed <= 200; seed += 1) {
-      for (const question of localExamProvider.generate({ level: 'easy', cards: [], seed })) {
-        const match = /achète (\d+) pains/.exec(question.prompt);
-        if (match) {
-          const expected = `${String(Number(match[1]) * 0.5).replace('.', ',')} $`;
-          expect(question.choices[question.correctIndex]).toBe(expected);
-        }
-      }
-    }
+  it('pose les QCM en premier et garde leur explication', () => {
+    const cards = [...Array.from({ length: 12 }, (_, i) => mcq(`q${i}`)), card('x'), card('y'), card('z'), card('w')];
+    const questions = localExamProvider.generate({ cards, seed: 5 });
+    expect(questions).toHaveLength(EXAM_SIZE);
+    expect(questions.every((question) => question.kind === 'quiz')).toBe(true);
+    expect(questions[0]?.explanation).toMatch(/^Parce que/);
+  });
+
+  it('raccourcit l’examen plutôt que de le remplir', () => {
+    const cards = [mcq('a'), mcq('b'), mcq('c'), mcq('d'), mcq('e'), mcq('f')];
+    expect(localExamProvider.generate({ cards, seed: 2 })).toHaveLength(6);
+  });
+
+  it('écarte les réponses longues (fiches du fil) des questions de théorie', () => {
+    const long = 'x'.repeat(200);
+    const cards = ['a', 'b', 'c', 'd', 'e'].map((id) => card(id, { answer: `${long}${id}` }));
+    expect(localExamProvider.generate({ cards, seed: 1 })).toHaveLength(0);
+    expect(examAvailable(cards)).toBe(false);
+  });
+
+  it('mélange les chapitres', () => {
+    const cards = [...['a', 'b', 'c'].map((id) => mcq(id, 'ch1')), ...['d', 'e', 'f'].map((id) => mcq(id, 'ch2'))];
+    const questions = localExamProvider.generate({ cards, seed: 9 });
+    const chapters = questions.map((question) => cards.find((c) => c.id === question.cardId)?.documentId);
+    for (let i = 1; i < chapters.length; i += 1) expect(chapters[i]).not.toBe(chapters[i - 1]);
   });
 
   it('est reproductible pour une même graine', () => {
-    const input = { level: 'hard' as const, cards: [], seed: 42 };
-    expect(localExamProvider.generate(input)).toEqual(localExamProvider.generate(input));
+    const cards = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => mcq(id));
+    expect(localExamProvider.generate({ cards, seed: 42 })).toEqual(localExamProvider.generate({ cards, seed: 42 }));
   });
 
-  it('tire la théorie uniquement des cartes de la matière', () => {
-    const cards = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => card(id));
-    const questions = localExamProvider.generate({ level: 'normal', cards, seed: 7 });
-    const theory = questions.filter((question) => question.kind === 'theory');
-    expect(theory.length).toBe(EXAM_SIZE / 2);
-    for (const question of theory) {
-      expect(cards.map((c) => c.question)).toContain(question.prompt);
-      for (const choice of question.choices) expect(cards.map((c) => c.answer)).toContain(choice);
-    }
-  });
-
-  it('reste tout en calcul sans assez de cartes pour faire quatre choix', () => {
-    const questions = localExamProvider.generate({ level: 'easy', cards: [card('a'), card('b')], seed: 3 });
-    expect(questions.every((question) => question.kind === 'applied')).toBe(true);
-    expect(questions).toHaveLength(EXAM_SIZE);
-  });
-
-  it('présente le niveau avancé comme non affilié au SAT', () => {
-    const advanced = EXAM_LEVELS.find((level) => level.value === 'advanced');
-    expect(advanced?.description).toContain('Non affilié');
+  it(`cache l’examen sous ${EXAM_MIN} questions`, () => {
+    expect(examAvailable([mcq('a'), mcq('b'), mcq('c'), mcq('d')])).toBe(false);
+    expect(examAvailable([mcq('a'), mcq('b'), mcq('c'), mcq('d'), mcq('e')])).toBe(true);
   });
 });

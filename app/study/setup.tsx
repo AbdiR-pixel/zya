@@ -8,7 +8,8 @@ import { EmptyState, HardShadow, IconButton, Screen, Tag, Txt } from '@/componen
 import type { MoodColor } from '@/constants/colors';
 import { fontFamilies } from '@/constants/typography';
 import { COURSES } from '@/content';
-import { COURSE_PREFIX, courseSubjectId } from '@/features/content/course.mapper';
+import { courseSubjectId } from '@/features/content/course.mapper';
+import { examAvailable } from '@/features/exam/exam.generator';
 import { useSettings } from '@/features/settings/settings.store';
 import { DEFAULT_SESSION_SIZE } from '@/features/study/study.service';
 import { useSubject } from '@/hooks/useSubject';
@@ -26,9 +27,6 @@ const CHOICES: Record<Choice, { title: string; description: string; mood: MoodCo
   problems: { title: 'Problèmes', description: 'Difficiles, en plusieurs étapes', mood: 'coral', icon: Brain },
   exam: { title: 'Examen blanc', description: 'Teste-toi sur tout le cours', mood: 'berry', icon: Exam },
 };
-
-/** Ce que l'examen blanc sait interroger (comme `app/exam`) : ni problèmes, ni cartes du fil. */
-const examable = (card: Card) => card.type !== 'problem' && !(card.id.startsWith(COURSE_PREFIX) && card.type === 'flashcard');
 
 /**
  * Choix du mode (maquette ASH « Mode picker ») : une ligne par mode, un toucher lance la session.
@@ -54,9 +52,8 @@ export default function StudySetupScreen() {
       flash: list.filter((card) => card.type === 'flashcard' || card.type === 'open').length,
       quiz: list.filter((card) => card.type === 'mcq' || card.type === 'true_false').length,
       problems: list.filter((card) => card.type === 'problem').length,
-      exam: list.filter(examable).length,
     });
-    return { course: count(allCards), selection: count(cards) };
+    return { course: count(allCards), selection: count(cards), exam: examAvailable(allCards) };
   }, [allCards, cards]);
 
   const close = () => (router.canGoBack() ? router.back() : router.navigate('/'));
@@ -76,14 +73,14 @@ export default function StudySetupScreen() {
   }
 
   // Défi, Problèmes et Examen blanc n'apparaissent que si le cours a de quoi les remplir.
-  const { course, selection } = counts;
+  const { course, selection, exam } = counts;
   const choices: Choice[] = [
     'learn',
     'quick',
     'quiz',
     ...(course.flash > 0 && course.quiz > 0 ? (['challenge'] as const) : []),
     ...(course.problems > 0 ? (['problems'] as const) : []),
-    ...(course.exam > 0 ? (['exam'] as const) : []),
+    ...(exam ? (['exam'] as const) : []),
   ];
   // Ce que le chapitre choisi permet : une ligne vide est grisée, pas cachée.
   const available: Record<Choice, boolean> = {
@@ -92,7 +89,7 @@ export default function StudySetupScreen() {
     quiz: selection.quiz > 0,
     challenge: selection.flash + selection.quiz > 0,
     problems: selection.problems > 0,
-    exam: course.exam > 0,
+    exam,
   };
   // Bloub conseille Réviser s'il y a du retard, sinon Apprendre.
   const suggested: Choice = due > 0 ? 'quick' : 'learn';

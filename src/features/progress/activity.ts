@@ -52,8 +52,8 @@ export function sessionSuggestions(ratio: number): [Suggestion, Suggestion, Sugg
       : { title: 'Faire une autre session', detail: 'Quelques minutes de plus', target: 'review' };
   const exam: Suggestion =
     ratio >= 0.8
-      ? { title: 'Tenter un examen', detail: 'Monte d’un niveau pour voir', target: 'exam' }
-      : { title: 'Faire un examen facile', detail: 'Pour t’entraîner sans pression', target: 'exam' };
+      ? { title: 'Tenter un examen', detail: 'Teste-toi sur tout le cours', target: 'exam' }
+      : { title: 'Faire un examen blanc', detail: 'Pour t’entraîner sans pression', target: 'exam' };
   const content: Suggestion = { title: 'Ajouter un cours', detail: 'Un PDF, un texte ou une carte', target: 'content' };
   return [review, exam, content];
 }

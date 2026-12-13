@@ -10,7 +10,8 @@ import { useTheme } from '@/theme';
 export type FeedbackBarProps = {
   correct: boolean;
   message: string;
-  points: number;
+  /** XP gagnée ; sans XP (examen blanc), la pastille est cachée. */
+  points?: number;
   explanation?: string;
   expectedAnswer?: string;
 };
@@ -32,9 +33,11 @@ export function FeedbackBar({ correct, message, points, explanation, expectedAns
           <Txt style={[styles.title, { color: correct ? colors.mood.moss.strong : colors.mood.coral.strong }]}>
             {correct ? 'Correct !' : 'Raté'}
           </Txt>
-          <View style={[styles.xp, { borderColor: colors.ink, backgroundColor: colors.mood.lilac.fill }]}>
-            <Txt variant="badge" raw>{`+${points} XP`}</Txt>
-          </View>
+          {points ? (
+            <View style={[styles.xp, { borderColor: colors.ink, backgroundColor: colors.mood.lilac.fill }]}>
+              <Txt variant="badge" raw>{`+${points} XP`}</Txt>
+            </View>
+          ) : null}
         </View>
         <Txt variant="bodySm" style={styles.text}>{message}</Txt>
         {!correct && expectedAnswer ? <Rich variant="bodySm" style={styles.text} text={`${t('La bonne réponse était :')} <b>${expectedAnswer}</b>`} /> : null}

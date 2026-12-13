@@ -1,5 +1,5 @@
 import { t, tp } from '@/i18n';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +17,7 @@ import { useSubject } from '@/hooks/useSubject';
 import { useTheme } from '@/theme';
 import type { MoodColor } from '@/constants/colors';
 import type { Card } from '@/types';
+import { examAvailable } from '@/features/exam/exam.generator';
 
 type Tab = 'chapters' | 'cards';
 type CardTag = { label: string; mood: MoodColor } | null;
@@ -40,6 +41,8 @@ export default function SubjectScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { subject, documents, cards, due, mastered, state } = useSubject(id);
+  // L'examen blanc n'apparaît que si le cours a assez de questions à poser (5 au moins).
+  const hasExam = useMemo(() => examAvailable(cards), [cards]);
   const [tab, setTab] = useState<Tab>('chapters');
   const sessionSize = useSettings().settings.sessionSize;
 
@@ -162,7 +165,7 @@ export default function SubjectScreen() {
           />
         ) : null}
 
-        {cards.length > 0 ? (
+        {hasExam ? (
           <StickerRow
             icon={Exam}
             color={colors.raised}

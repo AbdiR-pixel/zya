@@ -121,7 +121,7 @@ export default function ManualCardScreen() {
         label="Question"
         value={question}
         onChangeText={setQuestion}
-        placeholder="Qu’est-ce qu’une dérivée ?"
+        placeholder="Qu’est-ce qu’une impédance ?"
         multiline
         multilineHeight={90}
         error={error}
@@ -132,7 +132,7 @@ export default function ManualCardScreen() {
           label="Réponse"
           value={answer}
           onChangeText={setAnswer}
-          placeholder="La limite du taux d’accroissement…"
+          placeholder="Le rapport entre la tension et le courant…"
           multiline
           multilineHeight={120}
         />

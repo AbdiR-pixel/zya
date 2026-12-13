@@ -41,7 +41,7 @@ export function SubjectForm({ initial, submitLabel, submitting, error, onSubmit 
         label="Nom"
         value={name}
         onChangeText={setName}
-        placeholder="Mathématiques"
+        placeholder="Électronique"
         autoFocus
         returnKeyType="next"
         maxLength={40}
@@ -53,7 +53,7 @@ export function SubjectForm({ initial, submitLabel, submitting, error, onSubmit 
         label="Description (facultatif)"
         value={description}
         onChangeText={setDescription}
-        placeholder="Analyse et algèbre"
+        placeholder="Chapitres 1 à 4"
         returnKeyType="done"
         maxLength={80}
         onSubmitEditing={handleSubmit}
