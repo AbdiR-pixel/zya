@@ -1,4 +1,4 @@
-import { buildHeatmap, countByDay, sessionSuggestions, weekCounts } from '@/features/progress/activity';
+import { buildHeatmap, countByDay, longestRun, sessionSuggestions, weekCounts } from '@/features/progress/activity';
 
 describe('carte de chaleur', () => {
   it('compte par jour local', () => {
@@ -38,5 +38,19 @@ describe('weekCounts', () => {
     expect(week[0]).toMatchObject({ day: '2026-12-07', count: 4, today: false, future: false });
     expect(week[2]).toMatchObject({ count: 2, today: true, future: false });
     expect(week[3]).toMatchObject({ count: 0, future: true });
+  });
+});
+
+describe('longestRun', () => {
+  it('finds the longest run of consecutive active days, across a month end', () => {
+    const counts = new Map([
+      ['2026-11-29', 2],
+      ['2026-11-30', 1],
+      ['2026-12-01', 4],
+      ['2026-12-03', 1],
+      ['2026-12-05', 0],
+    ]);
+    expect(longestRun(counts)).toBe(3);
+    expect(longestRun(new Map())).toBe(0);
   });
 });

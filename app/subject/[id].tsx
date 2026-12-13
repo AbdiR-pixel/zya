@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookOpen, Brain, CaretLeft, CaretRight, Exam, FileText, PencilSimple, Plus, Target, type Icon as AppIcon } from '@/components/icons';
 import { Rich } from '@/components/content/Rich';
-import { EmptyState, IconButton, Segmented, Txt, confirmDestructive, useToast } from '@/components/kit';
+import { EmptyState, IconButton, Segmented, Tag, Txt, confirmDestructive, useToast } from '@/components/kit';
 import { HardShadow, SHADOW } from '@/components/kit/HardShadow';
 import { subjectMood } from '@/components/subjects/SubjectIcon';
 import { fontFamilies } from '@/constants/typography';
@@ -314,13 +314,7 @@ function ListRow({
   return (
     <HardShadow accessibilityRole="button" accessibilityLabel={accessibilityLabel || undefined} onPress={onPress} offset={SHADOW.small} radius={18} color={colors.raised} style={styles.row}>
       <View style={styles.flex}>{children}</View>
-      {tag ? (
-        <View style={[styles.tag, { backgroundColor: tag.color }]}>
-          <Txt raw style={[styles.tagLabel, { color: colors.ink }]}>
-            {tag.label}
-          </Txt>
-        </View>
-      ) : null}
+      {tag ? <Tag raw label={tag.label} color={tag.color} style={styles.tag} /> : null}
     </HardShadow>
   );
 }
@@ -355,7 +349,6 @@ const styles = StyleSheet.create({
   list: { gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14 },
   rowTitle: { fontFamily: fontFamilies.bodyStrong, fontSize: 14, lineHeight: 19 },
-  tag: { borderRadius: 9, paddingVertical: 3, paddingHorizontal: 8 },
-  tagLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 11, lineHeight: 14 },
+  tag: { alignSelf: 'center' },
   delete: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
 });

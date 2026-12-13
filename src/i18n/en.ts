@@ -397,7 +397,7 @@ export const EN: Record<string, string> = {
   'À propos': 'About',
   'Zya — version 1.0': 'Zya — version 1.0',
   'Fonctionne entièrement hors ligne. Aucun compte, aucune collecte.': 'Works fully offline. No account, no data collection.',
-  'Composants suiss/ui (licence MIT), polices Outfit, Inter et Caveat (licence OFL). Icônes : UIcons de Flaticon (www.flaticon.com).': 'suiss/ui components (MIT licence), Outfit, Inter and Caveat fonts (OFL licence). Icons: UIcons by Flaticon (www.flaticon.com).',
+  'Composants suiss/ui (licence MIT), polices Bricolage Grotesque et Figtree (licence OFL). Icônes : UIcons de Flaticon (www.flaticon.com).': 'suiss/ui components (MIT licence), Bricolage Grotesque and Figtree fonts (OFL licence). Icons: UIcons by Flaticon (www.flaticon.com).',
 
   // Onboarding et visite
   'Bienvenue sur Zya': 'Welcome to Zya',

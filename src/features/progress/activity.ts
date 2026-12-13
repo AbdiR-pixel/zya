@@ -76,3 +76,23 @@ export function weekCounts(counts: Map<string, number>, today: Date = new Date()
     return entry;
   });
 }
+
+/** Plus longue suite de jours actifs consécutifs dans les comptes donnés (le « record » de Progrès). */
+export function longestRun(counts: Map<string, number>): number {
+  const active = new Set([...counts].filter(([, count]) => count > 0).map(([day]) => day));
+  let best = 0;
+  for (const day of active) {
+    const [y, m, d] = day.split('-').map(Number);
+    const previous = new Date(y ?? 0, (m ?? 1) - 1, (d ?? 1) - 1);
+    if (active.has(dayKey(previous))) continue; // pas le début d'une suite
+    let run = 1;
+    const cursor = new Date(y ?? 0, (m ?? 1) - 1, d ?? 1);
+    for (;;) {
+      cursor.setDate(cursor.getDate() + 1);
+      if (!active.has(dayKey(cursor))) break;
+      run += 1;
+    }
+    best = Math.max(best, run);
+  }
+  return best;
+}

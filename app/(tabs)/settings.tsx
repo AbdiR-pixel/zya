@@ -141,7 +141,7 @@ export default function SettingsScreen() {
             Fonctionne hors ligne. Le compte est facultatif et ne sert qu’à l’IA et à la sauvegarde.
           </Txt>
           <Txt variant="caption" tone="faint">
-            Composants suiss/ui (licence MIT), polices Outfit, Inter et Caveat (licence OFL). Icônes : UIcons de Flaticon (www.flaticon.com).
+            Composants suiss/ui (licence MIT), polices Bricolage Grotesque et Figtree (licence OFL). Icônes : UIcons de Flaticon (www.flaticon.com).
           </Txt>
         </Surface>
       </View>

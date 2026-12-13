@@ -14,7 +14,6 @@
   "dependencies": {
     "@better-auth/expo": "^1.7.29",
     "@expo-google-fonts/bricolage-grotesque": "^0.4.1",
-    "@expo-google-fonts/caveat": "^0.4.2",
     "@expo-google-fonts/figtree": "^0.4.1",
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/outfit": "^0.4.3",

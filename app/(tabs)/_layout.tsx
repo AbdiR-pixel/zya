@@ -2,7 +2,7 @@ import React from 'react';
 import { t } from '@/i18n';
 import { StyleSheet, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
-import { BookOpen, Cards, GearSix, House, type Icon as AppIcon } from '@/components/icons';
+import { BookOpen, GearSix, House, Stats, type Icon as AppIcon } from '@/components/icons';
 import { FloatingTabBar } from '@/components/kit/FloatingTabBar';
 import { CoachMarks } from '@/components/onboarding/CoachMarks';
 import { useSettings } from '@/features/settings/settings.store';
@@ -10,16 +10,16 @@ import { subjectsRepository } from '@/db/subjects.repository';
 import { nextToStudy } from '@/features/progress/buddy';
 
 /**
- * Onglets de la barre, dans l'ordre : Accueil, Matières | lecture | Fil, Réglages.
- * Progrès est une page de la pile (`app/progress.tsx`), ouverte depuis les tuiles de l’accueil.
+ * Onglets de la barre, dans l'ordre : Accueil, Matières | lecture | Progrès, Réglages.
+ * Le Fil reste un écran des onglets mais sort de la barre : on y entre depuis l'accueil.
  */
 const PILL: Record<string, { label: string; icon: AppIcon }> = {
   index: { label: 'Accueil', icon: House },
   library: { label: 'Matières', icon: BookOpen },
-  feed: { label: 'Fil', icon: Cards },
+  progress: { label: 'Progrès', icon: Stats },
   settings: { label: 'Réglages', icon: GearSix },
 };
-const ORDER = ['index', 'library', 'feed', 'settings'];
+const ORDER = ['index', 'library', 'progress', 'settings'];
 
 export default function TabsLayout() {
   const { settings, update } = useSettings();
@@ -38,7 +38,7 @@ export default function TabsLayout() {
         screenOptions={{ headerShown: false, animation: 'shift' }}
         tabBar={({ state, navigateToTab }) => {
           const active = state.routes[state.index];
-          // Les autres pages (Progrès, matière, révision) s’ouvrent par-dessus, sans barre.
+          // Les autres pages (Fil, matière, révision) s’affichent sans barre.
           if (!active || !PILL[active.name]) return null;
           const items = state.routes
             .filter((route) => PILL[route.name])
@@ -57,6 +57,7 @@ export default function TabsLayout() {
       >
         <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
         <Tabs.Screen name="library" options={{ title: 'Matières' }} />
+        <Tabs.Screen name="progress" options={{ title: 'Progrès' }} />
         <Tabs.Screen name="feed" options={{ title: 'Fil' }} />
         <Tabs.Screen name="settings" options={{ title: 'Réglages' }} />
       </Tabs>

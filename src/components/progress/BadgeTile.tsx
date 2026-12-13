@@ -42,7 +42,13 @@ export function BadgeTile({ badge, earned, celebrate }: BadgeTileProps) {
       accessibilityLabel={`${badge.name}. ${badge.description}. ${earned ? 'Débloqué' : 'Pas encore débloqué'}`}
       style={[styles.root, animated]}
     >
-      <HardShadow offset={SHADOW.regular} dashed={!earned} radius={18} color={earned ? colors.mood[mood].fill : undefined} style={styles.tile}>
+      <HardShadow
+        offset={SHADOW.regular}
+        dashed={!earned}
+        radius={20}
+        color={earned ? colors.mood[mood].fill : colors.raised}
+        style={[styles.tile, !earned && { borderColor: colors.hairlineStrong }]}
+      >
         <View style={!earned && styles.locked}>
           <BadgeIcon size={26} color={colors.ink} weight={earned ? 'fill' : 'regular'} />
         </View>
@@ -56,6 +62,6 @@ export function BadgeTile({ badge, earned, celebrate }: BadgeTileProps) {
 
 const styles = StyleSheet.create({
   root: { width: '22%', flexGrow: 0, gap: 6 },
-  tile: { aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+  tile: { height: 62, alignItems: 'center', justifyContent: 'center' },
   locked: { opacity: 0.35 },
 });

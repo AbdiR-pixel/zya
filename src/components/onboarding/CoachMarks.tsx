@@ -28,7 +28,7 @@ export function CoachMarks({ onDone }: { onDone: () => void }) {
         </View>
         <View style={[styles.bottom, { bottom: insets.bottom + NAV_OFFSET }]}>
           <HandNote text="Tes matières" arrow="downLeft" color="#ffffff" />
-          <HandNote text="Le fil de tes cours" arrow="downRight" color="#ffffff" />
+          <HandNote text="Tes progrès" arrow="downRight" color="#ffffff" />
         </View>
         <View style={styles.center}>
           <Txt variant="bodySm" center style={styles.hint}>

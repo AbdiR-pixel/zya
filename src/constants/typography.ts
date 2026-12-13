@@ -1,7 +1,7 @@
 import { TextStyle } from 'react-native';
 
 /**
- * Bricolage Grotesque pour les titres, Figtree pour le texte, Caveat pour les notes manuscrites
+ * Bricolage Grotesque pour les titres, Figtree pour le texte (les notes « à la main » sont en Bricolage)
  * (licence SIL OFL). Approche Apple : l'interlettrage dépend de la taille (serré en grand,
  * légèrement ouvert en petit) et l'interlignage diminue quand la taille augmente.
  */
@@ -9,7 +9,8 @@ export const fontFamilies = {
   display: 'BricolageGrotesque_800ExtraBold',
   heading: 'BricolageGrotesque_700Bold',
   headingMedium: 'BricolageGrotesque_600SemiBold',
-  hand: 'Caveat_500Medium',
+  // Notes « à la main » (repères de découverte) : Bricolage, la marque n'a que deux familles.
+  hand: 'BricolageGrotesque_700Bold',
   body: 'Figtree_400Regular',
   bodyMedium: 'Figtree_500Medium',
   bodyStrong: 'Figtree_600SemiBold',

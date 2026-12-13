@@ -4,7 +4,7 @@ import { BookOpen, Brain, Cards, CheckCircle, DiceFive, Exam, type Icon as AppIc
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EmptyState, HardShadow, IconButton, Screen, Txt } from '@/components/kit';
+import { EmptyState, HardShadow, IconButton, Screen, Tag, Txt } from '@/components/kit';
 import type { MoodColor } from '@/constants/colors';
 import { fontFamilies } from '@/constants/typography';
 import { COURSES } from '@/content';
@@ -176,11 +176,7 @@ export default function StudySetupScreen() {
                     {t(info.title)}
                   </Txt>
                   {choice === suggested ? (
-                    <View style={[styles.badge, { backgroundColor: colors.raised }]}>
-                      <Txt raw style={[styles.tagLabel, { color: colors.ink }]}>
-                        {t('Bloub conseille')}
-                      </Txt>
-                    </View>
+                    <Tag label="Bloub conseille" />
                   ) : null}
                 </View>
                 <Txt variant="bodySm" raw style={[styles.description, { color: colors.ink }]}>
@@ -218,6 +214,5 @@ const styles = StyleSheet.create({
   icon: { width: 46, height: 46, borderRadius: 16, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   modeHead: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   modeTitle: { fontFamily: fontFamilies.display, fontSize: 22, lineHeight: 26, letterSpacing: -0.4 },
-  badge: { borderRadius: 9, paddingVertical: 3, paddingHorizontal: 8 },
   description: { fontFamily: fontFamilies.body, fontSize: 14, lineHeight: 19 },
 });

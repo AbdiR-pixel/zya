@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FeedNotion, FeedQuiz } from '@/components/feed/FeedCard';
-import { BookOpen, DiceFive } from '@/components/icons';
+import { BookOpen, CaretLeft, DiceFive } from '@/components/icons';
+import { useRouter } from 'expo-router';
 import { EmptyState, HardShadow, IconButton, SHADOW, Txt } from '@/components/kit';
 import { TAB_BAR_REACH, TAB_BAR_SPACE } from '@/components/kit/FloatingTabBar';
 import { UPCOMING } from '@/content';
@@ -21,6 +22,7 @@ const sameFilter = (a: FeedFilter, b: FeedFilter) =>
  */
 export default function FeedScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { colors } = useTheme();
   const feed = useFeed();
   const [pageHeight, setPageHeight] = useState(0);
@@ -79,7 +81,9 @@ export default function FeedScreen() {
   return (
     <View style={[styles.root, { backgroundColor: colors.canvas, paddingTop: insets.top + spacing.xs }]}>
       <View style={[styles.header, { paddingLeft: insets.left + 20, paddingRight: insets.right + 20 }]}>
-        <Txt variant="largeTitle" accessibilityRole="header">
+        {/* Le Fil n'est plus dans la barre d'onglets : on revient à l'accueil d'ici. */}
+        <IconButton icon={CaretLeft} label="Revenir à l’accueil" onPress={() => router.navigate('/')} />
+        <Txt variant="largeTitle" accessibilityRole="header" style={styles.headerTitle}>
           Fil
         </Txt>
         <IconButton icon={DiceFive} label="Mélanger le fil" onPress={feed.shuffle} />
@@ -166,9 +170,10 @@ export default function FeedScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerTitle: { flex: 1 },
   root: { flex: 1 },
   flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   chipRow: { flexGrow: 0, flexShrink: 0 },
   chips: { gap: spacing.xs, paddingTop: spacing.sm, paddingBottom: spacing.sm, alignItems: 'flex-start' },
   chip: { height: 40, justifyContent: 'center', paddingHorizontal: 14 },

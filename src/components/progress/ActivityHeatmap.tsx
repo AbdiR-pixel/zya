@@ -9,11 +9,12 @@ import { useTheme } from '@/theme';
 
 const CELL = 12;
 const GAP = 3;
-const INK_LEVELS = [0.1, 0.35, 0.65, 1];
+/** Carte soleil (maquette ASH) : soleil pâle = rien, soleil foncé = un peu, encre = actif. */
+const SUN_DEEP = '#D9A12A';
 
 /** Activité façon GitHub, en gris. Le nombre de jours actifs est aussi donné en toutes lettres. */
-/** `ink` : carrés d'encre plus ou moins pleins, pour une carte de couleur (soleil). */
-export function ActivityHeatmap({ counts, ink = false }: { counts: Map<string, number>; ink?: boolean }) {
+/** `ink` : sur la carte soleil de Progrès ; `caption` remplace la phrase du bas. */
+export function ActivityHeatmap({ counts, ink = false, caption }: { counts: Map<string, number>; ink?: boolean; caption?: string }) {
   const { colors } = useTheme();
   const columns = useMemo(() => buildHeatmap(counts), [counts]);
   const activeDays = useMemo(() => columns.flat().filter((cell) => cell.count > 0).length, [columns]);
@@ -35,15 +36,14 @@ export function ActivityHeatmap({ counts, ink = false }: { counts: Map<string, n
                 width={CELL}
                 height={CELL}
                 rx={3}
-                fill={ink ? colors.ink : colors.heat[cell.level]}
-                fillOpacity={ink ? INK_LEVELS[cell.level] : 1}
+                fill={ink ? (cell.level === 0 ? colors.mood.sun.soft : cell.level === 1 ? SUN_DEEP : colors.ink) : colors.heat[cell.level]}
               />
             ),
           ),
         )}
       </Svg>
-      <Txt variant="meta" tone={ink ? 'default' : 'muted'}>
-        {summary}
+      <Txt variant="meta" tone={ink ? 'default' : 'muted'} raw={Boolean(caption)}>
+        {caption ?? summary}
       </Txt>
     </View>
   );

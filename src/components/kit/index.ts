@@ -16,3 +16,4 @@ export { Surface } from './Surface';
 export { ToastProvider, useToast } from './Toast';
 export { TwoTone } from './TwoTone';
 export { Txt } from './Txt';
+export { Tag, type TagProps } from './Tag';

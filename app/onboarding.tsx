@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { t } from '@/i18n';
-import { Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Switch } from '@/components/ui/switch';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -326,10 +327,8 @@ export default function OnboardingScreen() {
                   </Txt>
                   <Switch
                     accessibilityLabel={t('Rappel à 18 h')}
-                    value={settings.notifications}
-                    onValueChange={(on) => void toggleReminder(on)}
-                    trackColor={{ true: colors.ink, false: colors.hairline }}
-                    thumbColor={colors.raised}
+                    checked={settings.notifications}
+                    onCheckedChange={(on) => void toggleReminder(on)}
                   />
                 </HardShadow>
               </View>

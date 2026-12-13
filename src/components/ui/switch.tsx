@@ -7,28 +7,19 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated"
 import * as SwitchPrimitives from "@/components/primitives/switch"
-import { shadow, type ThemeColors, useTheme } from "@/components/ui/theme"
+import { type ThemeColors, useTheme } from "@/components/ui/theme"
 
 type SwitchSize = "default" | "sm"
 
-const HIT_SLOP = { top: 8, bottom: 8, left: 12, right: 12 }
+const HIT_SLOP = { top: 10, bottom: 10, left: 12, right: 12 }
 
-const THUMB = {
-  default: {
-    height: 20,
-    width: 32,
-    pressedWidth: 36,
-    travel: 16,
-    pressedTravel: 12,
-  },
-  sm: {
-    height: 16,
-    width: 26,
-    pressedWidth: 30,
-    travel: 14,
-    pressedTravel: 10,
-  },
-} satisfies Record<SwitchSize, Record<string, number>>
+/**
+ * Interrupteur de la maquette ASH : 46 × 28, coins de 14, bordure d'encre de 2 px dans les deux
+ * états, 3 px de marge ; allumé = encre, éteint = #E2DCCF ; pastille blanche de 18.
+ * (`size` reste accepté pour les anciens appels, la taille est unique.)
+ */
+const KNOB = 18
+const TRAVEL = 46 - 2 * 2 - 3 * 2 - KNOB
 
 const TIMING = {
   duration: 200,
@@ -41,56 +32,31 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 9999,
+    width: 46,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 2,
+    padding: 3,
   },
-  default: { height: 24, width: 52 },
-  sm: { height: 20, width: 44 },
-  thumb: { borderRadius: 9999, ...shadow.sm },
+  thumb: { width: KNOB, height: KNOB, borderRadius: 9, backgroundColor: "#FFFFFF" },
 })
 
 function trackColors(checked: boolean, colors: ThemeColors) {
-  if (!checked) {
-    return { borderColor: "transparent", backgroundColor: colors.input }
-  }
-  return { borderColor: colors.primary, backgroundColor: colors.primary }
+  return { borderColor: colors.foreground, backgroundColor: checked ? colors.foreground : colors.border }
 }
 
-function SwitchThumb({
-  size,
-  pressed,
-}: {
-  size: SwitchSize
-  pressed: boolean
-}) {
-  const { colors, isDark } = useTheme()
+function SwitchThumb() {
   const { state } = SwitchPrimitives.useRootContext()
-  const metrics = THUMB[size]
-  const squeezed = pressed && !state.disabled && !state.readOnly
-  const width = squeezed ? metrics.pressedWidth : metrics.width
-  let travel = 0
-  if (state.checked) travel = squeezed ? metrics.pressedTravel : metrics.travel
+  const travel = state.checked ? TRAVEL : 0
   const animatedStyle = useAnimatedStyle(() => ({
-    width: withTiming(width, TIMING),
     transform: [{ translateX: withTiming(travel, TIMING) }],
   }))
-  return (
-    <SwitchPrimitives.Thumb
-      style={[
-        styles.thumb,
-        {
-          height: metrics.height,
-          backgroundColor: isDark ? colors.foreground : colors.background,
-        },
-      ]}
-      render={<Animated.View style={animatedStyle} />}
-    />
-  )
+  return <SwitchPrimitives.Thumb style={styles.thumb} render={<Animated.View style={animatedStyle} />} />
 }
 
 function Switch({
   style,
-  size = "default",
+  size: _size = "default",
   invalid,
   onPressIn,
   onPressOut,
@@ -100,29 +66,21 @@ function Switch({
   invalid?: boolean
 }) {
   const { colors } = useTheme()
-  const [pressed, setPressed] = React.useState(false)
   return (
     <SwitchPrimitives.Root
       style={(state) => [
         styles.root,
-        styles[size],
         trackColors(state.checked, colors),
         invalid && !state.disabled && { borderColor: colors.destructive },
         state.disabled && { opacity: 0.5 },
         typeof style === "function" ? style(state) : style,
       ]}
       hitSlop={HIT_SLOP}
-      onPressIn={(event: GestureResponderEvent) => {
-        setPressed(true)
-        onPressIn?.(event)
-      }}
-      onPressOut={(event: GestureResponderEvent) => {
-        setPressed(false)
-        onPressOut?.(event)
-      }}
+      onPressIn={(event: GestureResponderEvent) => onPressIn?.(event)}
+      onPressOut={(event: GestureResponderEvent) => onPressOut?.(event)}
       {...props}
     >
-      <SwitchThumb size={size} pressed={pressed} />
+      <SwitchThumb />
     </SwitchPrimitives.Root>
   )
 }

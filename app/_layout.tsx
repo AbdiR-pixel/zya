@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { setLanguage, type Language } from '@/i18n';
 import { View } from 'react-native';
 import { useFonts } from 'expo-font';
-import { Caveat_500Medium } from '@expo-google-fonts/caveat/500Medium';
 import { BricolageGrotesque_600SemiBold } from '@expo-google-fonts/bricolage-grotesque/600SemiBold';
 import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque/700Bold';
 import { BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque/800ExtraBold';
@@ -54,7 +53,6 @@ function RootNavigator() {
     BricolageGrotesque_600SemiBold,
     BricolageGrotesque_700Bold,
     BricolageGrotesque_800ExtraBold,
-    Caveat_500Medium,
     Figtree_400Regular,
     Figtree_500Medium,
     Figtree_600SemiBold,
@@ -94,7 +92,6 @@ function RootNavigator() {
           <Stack.Screen name="study/recap" options={{ animation: 'fade', gestureEnabled: false }} />
           {/* Protégé lui aussi : sinon, sans consentement, le routeur ouvre « Compte » au lieu de l'onboarding. */}
           <Stack.Screen name="account" />
-          <Stack.Screen name="progress" />
         </Stack.Protected>
         <Stack.Protected guard={needsOnboarding}>
           <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
