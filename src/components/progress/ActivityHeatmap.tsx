@@ -9,9 +9,11 @@ import { useTheme } from '@/theme';
 
 const CELL = 12;
 const GAP = 3;
+const INK_LEVELS = [0.1, 0.35, 0.65, 1];
 
 /** Activité façon GitHub, en gris. Le nombre de jours actifs est aussi donné en toutes lettres. */
-export function ActivityHeatmap({ counts }: { counts: Map<string, number> }) {
+/** `ink` : carrés d'encre plus ou moins pleins, pour une carte de couleur (soleil). */
+export function ActivityHeatmap({ counts, ink = false }: { counts: Map<string, number>; ink?: boolean }) {
   const { colors } = useTheme();
   const columns = useMemo(() => buildHeatmap(counts), [counts]);
   const activeDays = useMemo(() => columns.flat().filter((cell) => cell.count > 0).length, [columns]);
@@ -33,13 +35,14 @@ export function ActivityHeatmap({ counts }: { counts: Map<string, number> }) {
                 width={CELL}
                 height={CELL}
                 rx={3}
-                fill={colors.heat[cell.level]}
+                fill={ink ? colors.ink : colors.heat[cell.level]}
+                fillOpacity={ink ? INK_LEVELS[cell.level] : 1}
               />
             ),
           ),
         )}
       </Svg>
-      <Txt variant="caption" tone="muted">
+      <Txt variant="meta" tone={ink ? 'default' : 'muted'}>
         {summary}
       </Txt>
     </View>

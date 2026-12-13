@@ -11,7 +11,7 @@ import { nextToStudy } from '@/features/progress/buddy';
 
 /**
  * Onglets de la barre, dans l'ordre : Accueil, Matières | lecture | Fil, Réglages.
- * Progrès est une page pleine, ouverte depuis les puces de l'accueil.
+ * Progrès est une page de la pile (`app/progress.tsx`), ouverte depuis les tuiles de l’accueil.
  */
 const PILL: Record<string, { label: string; icon: AppIcon }> = {
   index: { label: 'Accueil', icon: House },
@@ -38,7 +38,7 @@ export default function TabsLayout() {
         screenOptions={{ headerShown: false, animation: 'shift' }}
         tabBar={({ state, navigateToTab }) => {
           const active = state.routes[state.index];
-          // Progrès et Réglages sont des pages pleines, avec un retour en haut.
+          // Les autres pages (Progrès, matière, révision) s’ouvrent par-dessus, sans barre.
           if (!active || !PILL[active.name]) return null;
           const items = state.routes
             .filter((route) => PILL[route.name])
@@ -58,7 +58,6 @@ export default function TabsLayout() {
         <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
         <Tabs.Screen name="library" options={{ title: 'Matières' }} />
         <Tabs.Screen name="feed" options={{ title: 'Fil' }} />
-        <Tabs.Screen name="progress" options={{ title: 'Progrès' }} />
         <Tabs.Screen name="settings" options={{ title: 'Réglages' }} />
       </Tabs>
       {settings.coachSeen ? null : <CoachMarks onDone={() => update('coachSeen', true)} />}

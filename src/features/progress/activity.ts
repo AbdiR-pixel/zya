@@ -57,3 +57,22 @@ export function sessionSuggestions(ratio: number): [Suggestion, Suggestion, Sugg
   const content: Suggestion = { title: 'Ajouter un cours', detail: 'Un PDF, un texte ou une carte', target: 'content' };
   return [review, exam, content];
 }
+
+export type WeekDay = { day: string; letter: string; count: number; today: boolean; future: boolean };
+
+const LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+
+/** La semaine en cours, du lundi au dimanche : cartes révisées par jour. */
+export function weekCounts(counts: Map<string, number>, today: Date = new Date()): WeekDay[] {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const todayKey = dayKey(today);
+  let future = false;
+  return LETTERS.map((letter, index) => {
+    const day = dayKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() + index));
+    const isToday = day === todayKey;
+    const entry = { day, letter, count: future ? 0 : counts.get(day) ?? 0, today: isToday, future };
+    if (isToday) future = true;
+    return entry;
+  });
+}

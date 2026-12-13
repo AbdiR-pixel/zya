@@ -1,4 +1,4 @@
-import { buildHeatmap, countByDay, sessionSuggestions } from '@/features/progress/activity';
+import { buildHeatmap, countByDay, sessionSuggestions, weekCounts } from '@/features/progress/activity';
 
 describe('carte de chaleur', () => {
   it('compte par jour local', () => {
@@ -22,5 +22,21 @@ describe('suggestions de fin de session', () => {
     expect(sessionSuggestions(0.2)).toHaveLength(3);
     expect(sessionSuggestions(0.2)[0].title).toBe('Revoir ces cartes');
     expect(sessionSuggestions(0.9)[1].title).toBe('Tenter un examen');
+  });
+});
+
+describe('weekCounts', () => {
+  it('runs Monday to Sunday, marks today and empties the days to come', () => {
+    const wednesday = new Date(2026, 11, 9, 15); // mercredi 9 décembre 2026
+    const counts = new Map([
+      ['2026-12-07', 4],
+      ['2026-12-09', 2],
+      ['2026-12-10', 9],
+    ]);
+    const week = weekCounts(counts, wednesday);
+    expect(week.map((d) => d.letter).join('')).toBe('LMMJVSD');
+    expect(week[0]).toMatchObject({ day: '2026-12-07', count: 4, today: false, future: false });
+    expect(week[2]).toMatchObject({ count: 2, today: true, future: false });
+    expect(week[3]).toMatchObject({ count: 0, future: true });
   });
 });

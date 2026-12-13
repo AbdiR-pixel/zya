@@ -2,27 +2,31 @@ import React, { useEffect } from 'react';
 import { Brain, Calendar, Fire, type Icon as AppIcon, Leaf, Star, Target } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
-import { Txt } from '@/components/kit';
-import { radius, spacing, springs } from '@/constants/spacing';
+import { HardShadow, SHADOW, Txt } from '@/components/kit';
+import { springs } from '@/constants/spacing';
+import type { MoodColor } from '@/constants/colors';
 import { useTheme } from '@/theme';
 import type { BadgeDefinition } from '@/constants/badges';
 
-const BADGE_ICONS: Record<string, AppIcon> = {
-  first_step: Leaf,
-  on_a_roll: Fire,
-  full_week: Calendar,
-  flawless: Target,
-  iron_memory: Brain,
-  point_hunter: Star,
+const BADGE_ICONS: Record<string, { icon: AppIcon; mood: MoodColor }> = {
+  first_step: { icon: Leaf, mood: 'moss' },
+  on_a_roll: { icon: Fire, mood: 'sun' },
+  full_week: { icon: Calendar, mood: 'sky' },
+  flawless: { icon: Target, mood: 'coral' },
+  iron_memory: { icon: Brain, mood: 'lilac' },
+  point_hunter: { icon: Star, mood: 'berry' },
 };
 
 export type BadgeTileProps = { badge: BadgeDefinition; earned: boolean; celebrate?: boolean };
 
-/** Le badge ne s'anime qu'au moment où il est débloqué (§40). Le reste du temps, il se tait. */
+/**
+ * Un badge : bloc plein de sa couleur une fois gagné, cadre en tirets avant. Il ne s'anime
+ * qu'au moment où il est débloqué (§40). Le reste du temps, il se tait.
+ */
 export function BadgeTile({ badge, earned, celebrate }: BadgeTileProps) {
   const { colors, reduceMotion } = useTheme();
   const scale = useSharedValue(1);
-  const BadgeIcon = BADGE_ICONS[badge.id] ?? Star;
+  const { icon: BadgeIcon, mood } = BADGE_ICONS[badge.id] ?? { icon: Star, mood: 'sun' as MoodColor };
 
   useEffect(() => {
     if (celebrate && !reduceMotion) {
@@ -36,36 +40,22 @@ export function BadgeTile({ badge, earned, celebrate }: BadgeTileProps) {
     <Animated.View
       accessible
       accessibilityLabel={`${badge.name}. ${badge.description}. ${earned ? 'Débloqué' : 'Pas encore débloqué'}`}
-      style={[
-        styles.tile,
-        { backgroundColor: earned ? colors.tints.amber.soft : colors.surfaceMuted, borderColor: colors.hairline },
-        animated,
-      ]}
+      style={[styles.root, animated]}
     >
-      <View style={!earned && styles.locked}>
-        <BadgeIcon size={28} color={earned ? colors.tints.amber.strong : colors.inkMuted} weight={earned ? 'fill' : 'regular'} />
-      </View>
-      <View style={styles.text}>
-        <Txt variant="caption" tone={earned ? 'default' : 'faint'} numberOfLines={1}>
-          {badge.name}
-        </Txt>
-        <Txt variant="caption" tone="faint" numberOfLines={2}>
-          {earned ? badge.description : 'À débloquer'}
-        </Txt>
-      </View>
+      <HardShadow offset={SHADOW.regular} dashed={!earned} radius={18} color={earned ? colors.mood[mood].fill : undefined} style={styles.tile}>
+        <View style={!earned && styles.locked}>
+          <BadgeIcon size={26} color={colors.ink} weight={earned ? 'fill' : 'regular'} />
+        </View>
+      </HardShadow>
+      <Txt variant="meta" tone={earned ? 'default' : 'muted'} numberOfLines={2} center>
+        {badge.name}
+      </Txt>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  tile: {
-    flexGrow: 1,
-    flexBasis: '46%',
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    padding: spacing.sm,
-    gap: spacing.xxs,
-  },
-  locked: { opacity: 0.4 },
-  text: { gap: 1 },
+  root: { width: '22%', flexGrow: 1, gap: 6 },
+  tile: { aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+  locked: { opacity: 0.35 },
 });

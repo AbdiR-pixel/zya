@@ -80,7 +80,8 @@ export default function HomeScreen() {
 
   const initial = (account.email?.[0] ?? 'Z').toLocaleUpperCase();
   const study = (subjectId: string) => router.push(`/study/setup?subjectId=${subjectId}`);
-  const openProgress = () => router.navigate('/progress');
+  // Chaque tuile ouvre Progrès avec sa partie en tête (page de la pile, pas un onglet caché).
+  const openProgress = (focus: 'today' | 'mastered' | 'xp') => router.push(`/progress?focus=${focus}`);
   const barTop = Math.max(insets.bottom, 12) + 8 + TAB_BAR_REACH;
 
   return (
@@ -140,9 +141,9 @@ export default function HomeScreen() {
         )}
 
         <View style={styles.stats}>
-          <StatChip mood="sky" icon={Target} value={`${Math.min(goalDone, DAILY_GOAL)}/${DAILY_GOAL}`} label="aujourd’hui" onPress={openProgress} />
-          <StatChip mood="moss" icon={CheckCircle} value={String(mastered)} label="maîtrisées" onPress={openProgress} />
-          <StatChip mood="lilac" icon={Trophy} value={String(stats.points)} label={t('XP · niv. {0}', level.level)} onPress={openProgress} />
+          <StatChip mood="sky" icon={Target} value={`${Math.min(goalDone, DAILY_GOAL)}/${DAILY_GOAL}`} label="aujourd’hui" onPress={() => openProgress('today')} />
+          <StatChip mood="moss" icon={CheckCircle} value={String(mastered)} label="maîtrisées" onPress={() => openProgress('mastered')} />
+          <StatChip mood="lilac" icon={Trophy} value={String(stats.points)} label={t('XP · niv. {0}', level.level)} onPress={() => openProgress('xp')} />
         </View>
 
         <View style={styles.block}>

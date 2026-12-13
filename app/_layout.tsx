@@ -94,6 +94,7 @@ function RootNavigator() {
           <Stack.Screen name="study/recap" options={{ animation: 'fade', gestureEnabled: false }} />
           {/* Protégé lui aussi : sinon, sans consentement, le routeur ouvre « Compte » au lieu de l'onboarding. */}
           <Stack.Screen name="account" />
+          <Stack.Screen name="progress" />
         </Stack.Protected>
         <Stack.Protected guard={needsOnboarding}>
           <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
