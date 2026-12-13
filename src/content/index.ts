@@ -11,14 +11,14 @@
  */
 import { circuits } from './courses/circuits';
 import { stats } from './courses/stats';
+import { mesure } from './courses/mesure';
 import type { Course, UpcomingCourse } from './types';
 
-export const COURSES: readonly Course[] = [circuits, stats];
+export const COURSES: readonly Course[] = [circuits, stats, mesure];
 
 /** Annoncés dans le fil et les cours, en attente de leur contenu. */
 export const UPCOMING: readonly UpcomingCourse[] = [
   { id: 'energie', short: 'Énergie', name: 'Systèmes énergétiques', mood: 'coral' },
-  { id: 'mesure', short: 'Mesure', name: 'Mesure et instrumentation', mood: 'lilac' },
 ];
 
 export type { Course, Chapter, ScrollCard, QuizQuestion, HardProblem, UpcomingCourse } from './types';

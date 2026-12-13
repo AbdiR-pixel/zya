@@ -18,11 +18,11 @@ const seeded = (seed = 1) => () => {
 
 describe('contenu des cours', () => {
   it('reprend tout le contenu de la page Zya', () => {
-    expect(COURSES.map((course) => course.id)).toEqual(['circuits', 'stats']);
-    expect(cards.filter((card) => card.type === 'flashcard')).toHaveLength(107);
-    expect(cards.filter((card) => card.type === 'mcq')).toHaveLength(77);
-    expect(cards.filter((card) => card.type === 'problem')).toHaveLength(30);
-    expect(cards.filter(isCorrectionCard)).toHaveLength(3);
+    expect(COURSES.map((course) => course.id)).toEqual(['circuits', 'stats', 'mesure']);
+    expect(cards.filter((card) => card.type === 'flashcard')).toHaveLength(150);
+    expect(cards.filter((card) => card.type === 'mcq')).toHaveLength(115);
+    expect(cards.filter((card) => card.type === 'problem')).toHaveLength(38);
+    expect(cards.filter(isCorrectionCard)).toHaveLength(4);
   });
 
   it('a les chapitres 3 à 6 en circuits', () => {
@@ -140,8 +140,8 @@ describe('fil', () => {
       if (item.card.type === 'mcq') expect(feed[index - 1]?.card.type).toBe('flashcard');
     });
     const notions = feed.filter((item) => item.card.type === 'flashcard');
-    expect(notions).toHaveLength(107);
-    expect(feed.filter((item) => item.card.type === 'mcq')).toHaveLength(Math.floor(107 / QUIZ_EVERY));
+    expect(notions).toHaveLength(150);
+    expect(feed.filter((item) => item.card.type === 'mcq')).toHaveLength(Math.floor(150 / QUIZ_EVERY));
   });
 
   it('filtre par cours, favoris et « À revoir »', () => {
