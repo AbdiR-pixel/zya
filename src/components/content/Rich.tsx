@@ -4,6 +4,9 @@ import { Txt, type TxtProps } from '@/components/kit/Txt';
 import { fontFamilies, typography } from '@/constants/typography';
 import { hasMarkup, needsParens, parseRich, plainText, toScript, type RichNode } from '@/features/content/rich';
 
+const VULGAR: Record<string, string> = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕', '1/6': '⅙', '1/8': '⅛' };
+const toPlain = (nodes: RichNode[]) => nodes.map((node) => (node.kind === 'text' ? node.text : '#')).join('').trim();
+
 export type RichProps = Omit<TxtProps, 'children' | 'raw'> & { text: string };
 
 /**
@@ -45,6 +48,17 @@ export function Rich({ text, variant = 'body', accessibilityLabel, ...rest }: Ri
           const raw = node.children.map((child) => (child.kind === 'text' ? child.text : '')).join('');
           const script = onlyText ? toScript(raw, node.kind) : null;
           if (script) return script;
+          // Exposant de plusieurs termes (« β(1/T − 1/T₀) », « −t/τ ») : React Native ne sait pas le
+          // remonter, et en petit sur la ligne il se lirait comme un produit. On l'écrit e^(…).
+          if (node.kind === 'sup' && (!onlyText || needsParens(node.children))) {
+            return (
+              <Text key={k}>
+                {'^('}
+                {render(node.children, k)}
+                {')'}
+              </Text>
+            );
+          }
           return (
             <Text key={k} style={small}>
               {render(node.children, k)}
@@ -63,7 +77,10 @@ export function Rich({ text, variant = 'body', accessibilityLabel, ...rest }: Ri
           );
         }
         case 'fr': {
-          const top = needsParens(node.num);
+          // ½, ¼, ¾… : un seul signe, sans ambiguïté devant un produit (« ½CρAv² »).
+          const vulgar = VULGAR[`${toPlain(node.num)}/${toPlain(node.den)}`];
+          if (vulgar) return vulgar;
+          const top = needsParens(node.num, true);
           const bottom = needsParens(node.den);
           return (
             <Text key={k}>

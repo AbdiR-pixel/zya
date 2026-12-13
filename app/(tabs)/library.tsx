@@ -153,7 +153,7 @@ function SubjectStack({ subject, onPress }: { subject: SubjectWithStats; onPress
         color={colors.mood[subjectMood(subject)].fill}
         style={styles.front}
       >
-        <Txt variant="name" raw numberOfLines={3} style={styles.name}>
+        <Txt variant="name" raw numberOfLines={3} style={[styles.name, longWord(subject.name) && styles.nameSmall]}>
           {subject.name}
         </Txt>
         <Txt variant="meta" style={styles.metaText}>
@@ -172,7 +172,11 @@ function SubjectStack({ subject, onPress }: { subject: SubjectWithStats; onPress
 const CARD_W = 148;
 const CARD_H = 126;
 
+/** Un mot trop long pour la tuile (« instrumentation ») se couperait au milieu : on réduit le titre. */
+const longWord = (name: string) => name.split(/\s+/).some((word) => word.length > 13);
+
 const styles = StyleSheet.create({
+  nameSmall: { fontSize: 13, lineHeight: 17 },
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },

@@ -185,8 +185,14 @@ export function toScript(text: string, kind: 'sub' | 'sup'): string | null {
 }
 
 /** Une partie de fraction a besoin de parenthèses en ligne si elle n'est pas un seul terme. */
-export function needsParens(nodes: RichNode[]): boolean {
+export function needsParens(nodes: RichNode[], numerator = false): boolean {
   const plain = toPlain(nodes).trim();
-  for (const ch of plain) if (ch === ' ' || ch === '+' || ch === '−' || ch === '-' || ch === '/' || ch === '·' || ch === '×') return true;
+  // Numérateur : ce qui est déjà entre parenthèses ou crochets ne compte pas (« 2(P₁ − P₂)/… »).
+  let depth = 0;
+  for (const ch of plain) {
+    if (numerator && (ch === '(' || ch === '[')) depth += 1;
+    else if (numerator && (ch === ')' || ch === ']')) depth = Math.max(0, depth - 1);
+    else if (depth === 0 && (ch === ' ' || ch === '+' || ch === '−' || ch === '-' || ch === '/' || ch === '·' || ch === '×')) return true;
+  }
   return nodes.some((node) => node.kind === 'fr');
 }
