@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Rich } from '@/components/content/Rich';
 import { Bloub } from '@/components/brand/Bloub';
 import { CheckCircle, X, XCircle } from '@/components/icons';
-import { EmptyState, HardShadow, IconButton, Txt } from '@/components/kit';
+import { Button, EmptyState, HardShadow, IconButton, Txt } from '@/components/kit';
+import { hasDetail } from '@/content/details';
 import { FeedbackBar } from '@/components/study/FeedbackBar';
 import { QuizOption } from '@/components/study/QuizOption';
 import { fontFamilies } from '@/constants/typography';
@@ -148,6 +149,12 @@ export default function ExamScreen() {
               expectedAnswer={right ? undefined : question.choices[question.correctIndex]}
             />
           ) : null}
+          {done && hasDetail(question.cardId) ? (
+            // La fiche de la carte d'où vient la question ; l'examen reste où il en est au retour.
+            <View style={styles.openRow}>
+              <Button label="Lire la fiche" size="md" variant="secondary" fullWidth={false} onPress={() => router.push(`/notion/${question.cardId}`)} />
+            </View>
+          ) : null}
         </ScrollView>
         <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
           {done ? (
@@ -252,6 +259,7 @@ export default function ExamScreen() {
 }
 
 const styles = StyleSheet.create({
+  openRow: { flexDirection: 'row' },
   root: { flex: 1 },
   flex: { flex: 1, gap: 4 },
   center: { flex: 1, justifyContent: 'center', padding: 20 },

@@ -6,7 +6,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Rich } from '@/components/content/Rich';
 import { CaretLeft, CaretRight, Cards, X } from '@/components/icons';
-import { EmptyState, HardShadow, IconButton, Txt } from '@/components/kit';
+import { Button, EmptyState, HardShadow, IconButton, Txt } from '@/components/kit';
+import { hasDetail } from '@/content/details';
 import { Spinner } from '@/components/ui/spinner';
 import { SessionProgress } from '@/components/study/SessionProgress';
 import { fontFamilies } from '@/constants/typography';
@@ -128,6 +129,12 @@ export default function LearnScreen() {
                     <Rich text={card.question} style={styles.question} />
                   )}
                 </Pressable>
+                {flipped && hasDetail(card.id) ? (
+                  // Même fiche que dans le fil ; rangée à part pour garder un bouton de taille normale.
+                  <View style={styles.openRow}>
+                    <Button label="Lire la fiche" size="md" variant="secondary" fullWidth={false} onPress={() => router.push(`/notion/${card.id}`)} />
+                  </View>
+                ) : null}
               </ScrollView>
               <Txt raw style={[styles.hint, { color: colors.inkMuted }]}>
                 {flipped ? t('Touche pour revoir la question') : t('→ Touche pour voir la réponse')}
@@ -179,6 +186,7 @@ const styles = StyleSheet.create({
   cardWrap: { flex: 1, maxHeight: 437 },
   card: { flex: 1, padding: 24, gap: 12 },
   cardBody: { flexGrow: 1 },
+  openRow: { flexDirection: 'row', marginTop: 12 },
   eyebrow: { fontFamily: fontFamilies.bodyBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.9 },
   question: { fontFamily: fontFamilies.display, fontSize: 28, lineHeight: 32, letterSpacing: -0.5 },
   answer: { gap: 12 },
