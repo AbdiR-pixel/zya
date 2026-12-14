@@ -63,7 +63,7 @@ export default function SessionScreen() {
   const [selected, setSelected] = useState<number | null>(null);
   const [written, setWritten] = useState('');
   const [confused, setConfused] = useState(false);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   /** Problème difficile : étapes dévoilées. */
   const [stepsShown, setStepsShown] = useState(0);
 
