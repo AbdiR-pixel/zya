@@ -1,16 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
 import { Bloub } from '@/components/brand/Bloub';
+import { Rich } from '@/components/content/Rich';
 import { Lightbulb } from '@/components/icons';
 import { Button, Input, Txt } from '@/components/kit';
 import { radius, spacing } from '@/constants/spacing';
+import { findDetail } from '@/content/details';
 import { useAccount } from '@/features/account/useAccount';
 import {
   aiExplanationProvider,
   localExplanationProvider,
   type Explanation,
 } from '@/features/study/explanation.provider';
+import { getLanguage } from '@/i18n';
 import { useTheme } from '@/theme';
 import type { Card } from '@/types';
 
@@ -27,16 +31,26 @@ export type ExplanationPanelProps = {
  */
 export function ExplanationPanel({ card, onSave }: ExplanationPanelProps) {
   const { colors, reduceMotion } = useTheme();
+  const router = useRouter();
+  // Carte du fil avec une fiche : on montre son résumé, et écrire la sienne devient facultatif.
+  const fiche = findDetail(card.id);
+  const [writeOwn, setWriteOwn] = useState(false);
   const account = useAccount();
   const provider = account.signedIn ? aiExplanationProvider : localExplanationProvider;
   const [explanation, setExplanation] = useState<Explanation | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(card.explanation ?? '');
+  const [draft, setDraft] = useState(fiche ? '' : (card.explanation ?? ''));
   const [error, setError] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    // Avec une fiche, pas besoin de chercher (ni d'appeler l'IA) : on écrit seulement si on veut.
+    if (fiche) {
+      setLoading(false);
+      setEditing(true);
+      return;
+    }
     let alive = true;
     setLoading(true);
     provider
@@ -56,7 +70,7 @@ export function ExplanationPanel({ card, onSave }: ExplanationPanelProps) {
     return () => {
       alive = false;
     };
-  }, [card, provider]);
+  }, [card, provider, fiche]);
 
   const save = async (text = draft) => {
     if (!text.trim()) {
@@ -87,13 +101,20 @@ export function ExplanationPanel({ card, onSave }: ExplanationPanelProps) {
         </Txt>
       </View>
 
-      {loading ? (
+      {fiche && !writeOwn ? (
+        <>
+          <Rich variant="bodyStrong" text={fiche.detail[getLanguage()].lead} />
+          <Rich variant="bodySm" text={fiche.detail[getLanguage()].definition} />
+          <Button label="Lire la fiche" variant="secondary" onPress={() => router.push(`/notion/${card.id}`)} />
+          <Button label="Écrire ma propre explication" variant="ghost" onPress={() => setWriteOwn(true)} />
+        </>
+      ) : loading ? (
         <Txt variant="bodySm" tone="muted">
           Bloub cherche une explication plus simple…
         </Txt>
       ) : editing ? (
         <>
-          {explanation === null ? (
+          {explanation === null && !fiche ? (
             <Txt variant="bodySm">
               {account.signedIn
                 ? 'Bloub n’a pas trouvé d’explication cette fois. Écris la tienne, avec tes mots, pour la prochaine fois.'

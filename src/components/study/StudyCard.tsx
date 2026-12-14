@@ -24,11 +24,14 @@ export type StudyCardProps = {
   onReveal: () => void;
   /** Lancer à droite = « Je savais », à gauche = « À revoir ». */
   onSwipe?: (knew: boolean) => void;
+  /** Carte plus basse (le texte défile dedans), pour laisser la place au panneau d'explication. */
+  compact?: boolean;
 };
 
 /** Taille de la maquette ASH (« Revise ») ; la largeur suit l'écran sur les petits téléphones. */
 const CARD_WIDTH = 300;
 const CARD_HEIGHT = 420;
+const COMPACT_HEIGHT = 300;
 const SHADOW = 7;
 
 /**
@@ -38,10 +41,11 @@ const SHADOW = 7;
  * Lecteur d'écran : deux actions cachées font la même chose. Mouvement réduit : pas de lancer,
  * les actions restent disponibles.
  */
-export function StudyCard({ question, answer, formula, example, topic, revealed, onReveal, onSwipe }: StudyCardProps) {
+export function StudyCard({ question, answer, formula, example, topic, revealed, onReveal, onSwipe, compact }: StudyCardProps) {
   const { colors, reduceMotion } = useTheme();
   const { width: screen } = useWindowDimensions();
   const width = Math.min(CARD_WIDTH, screen - 40);
+  const height = compact ? COMPACT_HEIGHT : CARD_HEIGHT;
   const x = useSharedValue(0);
   const fade = useSharedValue(1);
 
@@ -92,13 +96,13 @@ export function StudyCard({ question, answer, formula, example, topic, revealed,
     : undefined;
 
   return (
-    <View style={[styles.stage, { width, height: CARD_HEIGHT + SHADOW }]}>
+    <View style={[styles.stage, { width, height: height + SHADOW }]}>
       {/* La carte suivante, blanche et inclinée, attend dessous. */}
-      <View style={[styles.under, { backgroundColor: colors.raised, borderColor: colors.ink }]} />
+      <View style={[styles.under, { height, backgroundColor: colors.raised, borderColor: colors.ink }]} />
       <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.fill, cardStyle]}>
-          <View style={[styles.shadow, { backgroundColor: colors.ink }]} />
-          <Animated.View style={[styles.face, { borderColor: colors.ink }, faceStyle]}>
+        <Animated.View style={[styles.fill, { height: height + SHADOW }, cardStyle]}>
+          <View style={[styles.shadow, { height, backgroundColor: colors.ink }]} />
+          <Animated.View style={[styles.face, { height, borderColor: colors.ink }, faceStyle]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={revealed ? `${plainText(question)}. ${t('Réponse')} : ${plainText(answer)}` : plainText(question)}

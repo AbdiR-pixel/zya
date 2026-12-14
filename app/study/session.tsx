@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from '@/i18n';
 import { checkAnswer } from '@/features/study/answer.service';
 import { MODE_MOODS } from '@/features/study/study.service';
@@ -62,6 +62,7 @@ export default function SessionScreen() {
   const [selected, setSelected] = useState<number | null>(null);
   const [written, setWritten] = useState('');
   const [confused, setConfused] = useState(false);
+  const scroll = useRef<ScrollView>(null);
   /** Problème difficile : étapes dévoilées. */
   const [stepsShown, setStepsShown] = useState(0);
 
@@ -206,7 +207,7 @@ export default function SessionScreen() {
           entering={reduceMotion ? FadeIn.duration(120) : FadeIn.duration(200)}
           style={styles.flex}
         >
-          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <ScrollView ref={scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           {card.type === 'mcq' || card.type === 'true_false' ? (
             <View style={styles.quiz}>
               <Rich text={card.question} style={styles.quizQuestion} />
@@ -293,6 +294,7 @@ export default function SessionScreen() {
                 setRevealed(true);
               }}
               onSwipe={session.phase === 'question' && card.type === 'flashcard' ? (knew) => void swipe(knew) : undefined}
+              compact={confused}
             />
           )}
 
@@ -352,7 +354,11 @@ export default function SessionScreen() {
               icon={Lightbulb}
               iconColor={colors.warningStrong}
               accessibilityHint="Affiche une explication plus simple"
-              onPress={() => setConfused(true)}
+              onPress={() => {
+                // La carte rétrécit et la page revient en haut : la question reste visible.
+                setConfused(true);
+                scroll.current?.scrollTo({ y: 0, animated: !reduceMotion });
+              }}
             />
           ) : null}
           {session.phase === 'feedback' ? (

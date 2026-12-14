@@ -224,6 +224,7 @@ export const EN: Record<string, string> = {
   'Par exemple : c’est comme…': 'For example: it’s like…',
   'Enregistrer l’explication': 'Save the explanation',
   'Modifier l’explication': 'Edit the explanation',
+  'Écrire ma propre explication': 'Write my own explanation',
 
   // Récapitulatif
   'Session terminée': 'Session complete',
