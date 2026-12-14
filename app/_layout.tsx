@@ -89,9 +89,9 @@ function RootNavigator() {
   });
   const ready = settingsReady && databaseReady && (fontsLoaded || Boolean(fontsError));
 
-  // Zya : ses cours sont en français, toute l'interface aussi, quelle que soit la langue du téléphone.
-  // (ASH suivait la langue du téléphone ; les traductions anglaises restent dans src/i18n.)
-  const language: Language = 'fr';
+  // Zya : interface en français par défaut, quelle que soit la langue du téléphone.
+  // Réglages > Langue permet de passer en anglais.
+  const language: Language = settings.language === 'en' ? 'en' : 'fr';
   setLanguage(language);
 
   // Sans consentement enregistré, l'onboarding s'affiche, même avec un ancien drapeau `onboarded`.

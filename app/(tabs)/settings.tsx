@@ -181,6 +181,13 @@ export default function SettingsScreen() {
       </Group>
 
       <Group label="App">
+        <Row
+          icon={Language}
+          mood="lilac"
+          label="Langue"
+          value={settings.language === 'en' ? 'English' : 'Français'}
+          onPress={() => update('language', settings.language === 'en' ? 'fr' : 'en')}
+        />
         <Row icon={Language} mood="sky" label="Révision bilingue" toggle={settings.bilingual} onToggle={(v) => update('bilingual', v)} />
         <Row icon={Music} mood="berry" label="Sons" toggle={settings.sounds} onToggle={(v) => update('sounds', v)} />
       </Group>
