@@ -1,5 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
+import { copyAsync, getInfoAsync } from 'expo-file-system/legacy';
 import { Image } from 'react-native';
 
 /** Formats que le téléphone sait afficher partout. Le HEIC des iPhone ou de certains Android ne l'est pas. */
@@ -39,11 +40,17 @@ export async function pickProfilePhoto(previous: string | null): Promise<string 
   const extension = FORMATS[(asset.mimeType ?? '').toLowerCase()];
   if (!extension) throw new PhotoError('format');
   if (asset.size && asset.size > MAX_BYTES) throw new PhotoError('size');
-  const source = new File(asset.uri);
   const target = new File(Paths.document, `profile-${Date.now()}.${extension}`);
   // Copie native : rien ne passe par la mémoire de l'app, même pour une grosse photo.
-  source.copy(target);
-  if (!target.exists || !target.size) throw new PhotoError('unreadable');
+  // L'ancienne API lit aussi les adresses content:// d'Android, que File refuse faute de droit de lecture.
+  try {
+    await copyAsync({ from: asset.uri, to: target.uri });
+    const info = await getInfoAsync(target.uri);
+    if (!info.exists || !info.size) throw new PhotoError('unreadable');
+  } catch (error) {
+    removeProfilePhoto(target.uri);
+    throw error instanceof PhotoError ? error : new PhotoError('unreadable');
+  }
   try {
     await checkDisplays(target.uri);
   } catch (error) {
