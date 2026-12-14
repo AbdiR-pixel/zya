@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bloub } from '@/components/brand/Bloub';
+import { StreakWidget } from '@/components/home/StreakWidget';
 import { TodayDeck } from '@/components/home/TodayDeck';
 import { BookOpen, Cards, CaretRight, CheckCircle, Fire, Target, Trophy, type Icon as AppIcon } from '@/components/icons';
 import { EmptyState, HardShadow, Screen, SectionHeader, SHADOW, Txt } from '@/components/kit';
@@ -15,6 +16,7 @@ import { courseSubjectId } from '@/features/content/course.mapper';
 import { useAccount } from '@/features/account/useAccount';
 import { buddyNudge, dayOfYear, nextToStudy } from '@/features/progress/buddy';
 import { DAILY_GOAL, streakRisk } from '@/features/progress/gamification.service';
+import { useActivity } from '@/hooks/useActivity';
 import { useProgress } from '@/hooks/useProgress';
 import { useSubjects } from '@/hooks/useSubjects';
 import { t } from '@/i18n';
@@ -49,7 +51,7 @@ function StatChip({ mood, icon: Glyph, value, label, onPress }: { mood: MoodColo
 
 /**
  * Accueil « le prochain paquet d'abord » : en-tête (avatar, salutation, série), la pile du jour
- * avec « Commencer », trois puces de statistiques, le rail des matières, et Bloub dans son coin
+ * avec « Commencer », le widget soleil (série, activité) et ses trois puces, le rail des matières, et Bloub dans son coin
  * avec une seule phrase courte.
  */
 export default function HomeScreen() {
@@ -59,6 +61,7 @@ export default function HomeScreen() {
   const { subjects } = useSubjects();
   const { goalDone, streak, stats, level } = useProgress();
   const account = useAccount();
+  const activity = useActivity();
   const now = new Date();
   const nudge = buddyNudge({
     subjects,
@@ -143,6 +146,9 @@ export default function HomeScreen() {
             onStart={(subject) => study(subject.id)}
           />
         )}
+
+        {/* Widget de la maquette ASH : la carte soleil (série, puis carte d'activité) et ses trois puces. */}
+        <StreakWidget streak={streak} doneToday={goalDone} activity={activity} onPress={() => router.navigate('/progress')} />
 
         <View style={styles.stats}>
           <StatChip mood="sky" icon={Target} value={`${Math.min(goalDone, DAILY_GOAL)}/${DAILY_GOAL}`} label="aujourd’hui" onPress={() => openProgress('today')} />

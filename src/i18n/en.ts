@@ -556,4 +556,12 @@ export const EN: Record<string, string> = {
   'Cette fiche n’existe pas.': 'This page does not exist.',
   'La carte n’a pas encore de fiche détaillée.': 'This card has no detailed page yet.',
   'Retour au fil': 'Back to feed',
+  'SÉRIE': 'STREAK',
+  'Série de {0} jours': '{0}-day streak',
+  'Ouvre tes progrès': 'Opens your progress',
+  'La série tient aujourd’hui.': 'Your streak is safe today.',
+  'Révise aujourd’hui pour lancer ta série.': 'Study today to start your streak.',
+  'ACTIVITÉ · {0} SEMAINES': 'ACTIVITY · {0} WEEKS',
+  'Record : {0} jours d’affilée': 'Best: {0} days in a row',
+  'Page {0} sur 2': 'Page {0} of 2',
 };
