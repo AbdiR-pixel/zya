@@ -1,0 +1,243 @@
+import type { CardDetail } from '../types';
+
+/** Ch. 5 · Panneaux et systèmes PV. */
+export const ch5b: Record<string, CardDetail> = {
+  "Les conditions STC": {
+    fr: {
+      lead: "Les STC sont les mêmes conditions de laboratoire pour tous les panneaux, afin de pouvoir les comparer.",
+      definition: "Les conditions d’essai standard, ou Standard Test Conditions (STC), sont les conditions de laboratoire dans lesquelles on mesure les caractéristiques de tous les panneaux photovoltaïques [1]. Elles fixent un éclairement de 1 000 W/m², une température de cellule de 25 °C et un spectre AM 1,5. La puissance mesurée dans ces conditions est la puissance crête, notée en watts-crête (Wp).",
+      use: "On utilise les valeurs STC de la fiche technique comme point de départ de tous les calculs : puissance, tension, courant et rendement. Comme les conditions réelles diffèrent presque toujours, on corrige ensuite ces valeurs avec l’éclairement et la température réels. Les STC servent donc à comparer, pas à prédire directement la production.",
+      fields: "Les fabricants impriment les valeurs STC sur la plaque signalétique et la fiche technique de chaque panneau, et les acheteurs comparent les offres en euros ou en dollars par watt-crête. Les normes IEC 61215 et IEC 61730 encadrent ces essais.",
+      example: "Un panneau de 330 Wp produit 330 W aux STC. Sur un toit à Djibouti, sous 950 W/m² et avec des cellules à environ 65 °C, il ne fournit plus qu’environ 330 × 0,95 × 0,82 ≈ 257 W, car la chaleur réduit sa puissance d’environ 18 %.",
+    },
+    en: {
+      title: "Standard test conditions (STC)",
+      lead: "STC are the same lab conditions for every panel, so that panels can be compared.",
+      definition: "Standard Test Conditions (STC) are the laboratory conditions under which the characteristics of all photovoltaic panels are measured [1]. They set an irradiance of 1,000 W/m², a cell temperature of 25 °C and an AM 1.5 spectrum. The power measured under these conditions is the peak power, written in watts-peak (Wp).",
+      use: "The STC values on the datasheet are the starting point of every calculation: power, voltage, current and efficiency. Since real conditions almost always differ, these values are then corrected for the actual irradiance and temperature. STC are therefore for comparing, not for directly predicting output.",
+      fields: "Manufacturers print STC values on each panel’s nameplate and datasheet, and buyers compare offers in price per watt-peak. The IEC 61215 and IEC 61730 standards govern these tests.",
+      example: "A 330 Wp panel produces 330 W at STC. On a roof in Djibouti, under 950 W/m² and with cells at about 65 °C, it delivers only about 330 × 0.95 × 0.82 ≈ 257 W, because the heat cuts its power by about 18 %.",
+    },
+  },
+  "La courbe I-V": {
+    fr: {
+      lead: "La courbe I-V montre tous les couples courant-tension qu’un panneau peut fournir.",
+      definition: "La courbe I-V d’un panneau s’obtient en faisant varier une résistance de charge à ses bornes et en relevant à chaque fois le courant I et la tension V [1]. Elle part du courant de court-circuit I<sub>sc</sub>, obtenu pour V = 0, et descend jusqu’à la tension à vide V<sub>oc</sub>, obtenue pour I = 0. Aux deux extrémités, la puissance P = V · I est nulle.",
+      use: "On lit sur la courbe les trois valeurs clés d’un panneau, V<sub>oc</sub>, I<sub>sc</sub> et le point de puissance maximale. La forme de la courbe renseigne aussi sur la qualité du panneau et sur d’éventuels défauts, comme une cellule ombrée ou une soudure abîmée. La résistance de charge qui correspond au point de puissance maximale vaut V<sub>mp</sub> / I<sub>mp</sub>.",
+      fields: "Les techniciens de maintenance tracent la courbe I-V sur site avec un traceur portable pour diagnostiquer des chaînes de panneaux, et les laboratoires l’utilisent pour certifier les modules. Les onduleurs modernes la balayent aussi périodiquement pour retrouver le meilleur point de fonctionnement.",
+      example: "Pour le panneau de l’examen, V<sub>oc</sub> = 46,2 V et I<sub>sc</sub> = 9,27 A. Si son point de puissance maximale se situe vers V<sub>mp</sub> = 37,8 V et I<sub>mp</sub> = 8,73 A, la charge idéale vaut 37,8 / 8,73 ≈ 4,33 Ω, et la puissance y atteint 37,8 × 8,73 ≈ 330 W.",
+    },
+    en: {
+      title: "The I-V curve",
+      lead: "The I-V curve shows every current–voltage pair a panel can deliver.",
+      definition: "A panel’s I-V curve is obtained by varying a load resistance across its terminals and recording the current I and voltage V each time [1]. It starts at the short-circuit current I<sub>sc</sub>, for V = 0, and falls to the open-circuit voltage V<sub>oc</sub>, for I = 0. At both ends the power P = V · I is zero.",
+      use: "The curve gives the three key values of a panel: V<sub>oc</sub>, I<sub>sc</sub> and the maximum power point. Its shape also reveals the panel’s quality and possible faults, such as a shaded cell or a damaged solder joint. The load resistance at the maximum power point is V<sub>mp</sub> / I<sub>mp</sub>.",
+      fields: "Maintenance technicians trace the I-V curve on site with a portable tracer to diagnose strings of panels, and laboratories use it to certify modules. Modern inverters also sweep it periodically to find the best operating point again.",
+      example: "For the exam panel, V<sub>oc</sub> = 46.2 V and I<sub>sc</sub> = 9.27 A. If its maximum power point lies near V<sub>mp</sub> = 37.8 V and I<sub>mp</sub> = 8.73 A, the ideal load is 37.8 / 8.73 ≈ 4.33 Ω, and the power there reaches 37.8 × 8.73 ≈ 330 W.",
+    },
+  },
+  "Le point de puissance maximale": {
+    fr: {
+      lead: "Il existe un seul point de la courbe où le panneau donne le plus de puissance.",
+      definition: "Le point de puissance maximale (Maximum Power Point, MPP) est le point unique de la courbe I-V où le produit V · I atteint sa plus grande valeur [1]. La puissance correspondante est donnée par (1), où V<sub>mp</sub> et I<sub>mp</sub> sont la tension et le courant en ce point. Ce point se déplace quand l’éclairement ou la température changent.",
+      use: "Pour récupérer le maximum d’énergie, il faut faire travailler le panneau en permanence à son MPP. C’est le rôle des régulateurs et onduleurs MPPT (Maximum Power Point Tracking), qui ajustent la tension de fonctionnement, mesurent la puissance obtenue et corrigent jusqu’à trouver le sommet. Sans ce suivi, une partie de la puissance disponible est perdue.",
+      fields: "Les MPPT équipent pratiquement tous les onduleurs réseau, les régulateurs de charge des systèmes autonomes, les véhicules solaires et les satellites. Les ingénieurs en électronique de puissance conçoivent leurs algorithmes, comme la méthode « perturber et observer ».",
+      example: "Le panneau de l’examen donne 330 W à son MPP (37,8 V et 8,73 A). Branché directement sur une batterie qui impose 30 V, il travaille avec un courant proche de 9,1 A et ne fournit que 30 × 9,1 ≈ 273 W. Le suivi MPPT récupère donc environ 57 W, soit 17 % de plus.",
+    },
+    en: {
+      title: "The maximum power point",
+      lead: "There is only one point on the curve where the panel gives the most power.",
+      definition: "The maximum power point (MPP) is the single point of the I-V curve where the product V · I reaches its largest value [1]. The corresponding power is given by (1), where V<sub>mp</sub> and I<sub>mp</sub> are the voltage and current at that point. The point moves when irradiance or temperature change.",
+      use: "To recover the most energy, the panel must work at its MPP at all times. This is the job of MPPT (Maximum Power Point Tracking) charge controllers and inverters, which adjust the operating voltage, measure the resulting power and correct until they find the peak. Without this tracking, part of the available power is lost.",
+      fields: "MPPT is built into nearly every grid inverter, off-grid charge controller, solar vehicle and satellite. Power electronics engineers design its algorithms, such as the “perturb and observe” method.",
+      example: "The exam panel gives 330 W at its MPP (37.8 V and 8.73 A). Connected straight to a battery that holds it at 30 V, it works at a current near 9.1 A and supplies only 30 × 9.1 ≈ 273 W. MPP tracking therefore recovers about 57 W, or 17 % more.",
+    },
+  },
+  "Le facteur de forme (fill factor)": {
+    fr: {
+      lead: "Le facteur de forme mesure à quel point la courbe I-V ressemble à un rectangle.",
+      definition: "Le facteur de forme (fill factor, FF) est le rapport entre la puissance maximale réelle d’une cellule et le produit V<sub>oc</sub> · I<sub>sc</sub>, qui serait la puissance d’une courbe parfaitement rectangulaire [1]. Il est donné par (1) et vaut toujours moins de 1. Plus il est proche de 1, plus la courbe est « carrée » et meilleure est la cellule ; les bonnes cellules au silicium dépassent 0,75.",
+      use: "On calcule le facteur de forme à partir de trois valeurs de la fiche technique : la puissance maximale, la tension à vide et le courant de court-circuit. Il sert à comparer la qualité de fabrication de deux panneaux et à détecter un vieillissement, car des résistances parasites qui augmentent font baisser le FF. On peut aussi l’utiliser à l’envers pour retrouver P<sub>max</sub>.",
+      fields: "Les fabricants de cellules suivent le FF en contrôle qualité, les laboratoires de recherche s’en servent pour comparer de nouvelles technologies, et les techniciens le surveillent pour repérer des modules dégradés dans une centrale.",
+      example: "Pour le panneau de l’examen, FF = 330 / (46,2 × 9,27) = 330 / 428,3 ≈ 0,77, soit 77 %. Si, après dix ans, un défaut de contact fait tomber le FF à 0,70 avec les mêmes V<sub>oc</sub> et I<sub>sc</sub>, la puissance devient 0,70 × 428,3 ≈ 300 W, soit 30 W de perdus.",
+    },
+    en: {
+      title: "The fill factor",
+      lead: "The fill factor measures how close the I-V curve is to a rectangle.",
+      definition: "The fill factor (FF) is the ratio between a cell’s actual maximum power and the product V<sub>oc</sub> · I<sub>sc</sub>, which would be the power of a perfectly rectangular curve [1]. It is given by (1) and is always below 1. The closer it is to 1, the “squarer” the curve and the better the cell; good silicon cells exceed 0.75.",
+      use: "The fill factor is computed from three datasheet values: maximum power, open-circuit voltage and short-circuit current. It is used to compare the build quality of two panels and to detect ageing, since growing parasitic resistances lower the FF. It can also be used backwards to recover P<sub>max</sub>.",
+      fields: "Cell manufacturers track FF in quality control, research labs use it to compare new technologies, and technicians watch it to spot degraded modules in a plant.",
+      example: "For the exam panel, FF = 330 / (46.2 × 9.27) = 330 / 428.3 ≈ 0.77, or 77 %. If after ten years a contact fault drops the FF to 0.70 with the same V<sub>oc</sub> and I<sub>sc</sub>, the power becomes 0.70 × 428.3 ≈ 300 W, a loss of 30 W.",
+    },
+  },
+  "Le rendement": {
+    fr: {
+      lead: "Le rendement dit quelle part de la lumière reçue ressort en électricité.",
+      definition: "Le rendement η d’un panneau est le rapport entre la puissance électrique qu’il fournit et la puissance solaire qu’il reçoit [1]. Selon (1), on l’obtient en divisant la puissance maximale par le produit de l’éclairement G et de la surface A du panneau. Il s’exprime en pourcentage et se mesure en principe aux conditions STC.",
+      use: "Le rendement sert surtout à estimer la surface nécessaire pour une puissance donnée, puisqu’un panneau plus efficace produit plus sur la même surface. Pour le calculer, on prend P<sub>max</sub> et les dimensions du panneau sur sa fiche technique, et on applique G = 1 000 W/m². Attention à utiliser la surface totale du module, cadre compris, si l’on compare des panneaux entre eux.",
+      fields: "Le rendement guide le choix des panneaux quand la place est limitée, sur les toits urbains, les bateaux ou les véhicules. Il intéresse aussi les chercheurs, qui publient des records de rendement pour chaque technologie.",
+      example: "Le panneau de l’examen mesure 1,8 m² et fournit 330 W : η = 330 / (1 000 × 1,8) ≈ 0,183, soit 18,3 %. Pour installer 3,3 kW, il faut alors environ 3 300 / (1 000 × 0,183) ≈ 18 m² de panneaux, contre environ 15 m² avec un panneau à 22 %.",
+    },
+    en: {
+      title: "Efficiency",
+      lead: "Efficiency tells what share of the received light comes out as electricity.",
+      definition: "A panel’s efficiency η is the ratio between the electrical power it delivers and the solar power it receives [1]. From (1), it is obtained by dividing the maximum power by the product of the irradiance G and the panel area A. It is expressed as a percentage and is normally measured at STC.",
+      use: "Efficiency is mainly used to estimate the area needed for a given power, since a more efficient panel produces more on the same area. To compute it, take P<sub>max</sub> and the panel dimensions from the datasheet and use G = 1,000 W/m². Be sure to use the full module area, frame included, when comparing panels.",
+      fields: "Efficiency guides panel choice when space is limited, on city roofs, boats or vehicles. It also matters to researchers, who publish efficiency records for each technology.",
+      example: "The exam panel measures 1.8 m² and delivers 330 W: η = 330 / (1,000 × 1.8) ≈ 0.183, or 18.3 %. Installing 3.3 kW then needs about 3,300 / (1,000 × 0.183) ≈ 18 m² of panels, against about 15 m² with a 22 % panel.",
+    },
+  },
+  "Effet de la température": {
+    fr: {
+      lead: "Quand la cellule chauffe, sa tension baisse, son courant monte à peine, et sa puissance diminue.",
+      definition: "Au-dessus de 25 °C, la tension d’un panneau baisse nettement, avec un coefficient de température négatif, tandis que son courant augmente très légèrement, avec un petit coefficient positif ; au total, la puissance diminue [1]. Chaque grandeur X se corrige avec la relation (1), où γ est le coefficient de température de cette grandeur, donné en %/°C sur la fiche technique, et T la température de la cellule.",
+      use: "Pour corriger une valeur STC, on prend le coefficient γ de la grandeur voulue, on calcule l’écart de température T − 25, puis on applique (1). Le coefficient de la puissance, souvent autour de −0,4 %/°C, est celui qui compte le plus pour estimer la production. Il faut utiliser la température de la cellule, et non celle de l’air, qu’on obtient avec le modèle NOCT.",
+      fields: "Ce calcul est indispensable dans les pays chauds comme Djibouti, où les cellules dépassent souvent 60 °C. Il sert aussi au dimensionnement des chaînes : en hiver froid, la tension monte et ne doit pas dépasser la tension maximale de l’onduleur.",
+      example: "Avec γ = −0,45 %/°C et une cellule à 64,7 °C, la puissance du panneau de 330 W devient 330 × [1 − 0,0045 × (64,7 − 25)] = 330 × 0,821 ≈ 271 W. Avec γ<sub>V</sub> = −0,30 %/°C, sa tension à vide passe de 46,2 V à 46,2 × [1 − 0,003 × 39,7] ≈ 40,7 V.",
+    },
+    en: {
+      title: "Effect of temperature",
+      lead: "When the cell heats up, its voltage drops, its current barely rises, and its power falls.",
+      definition: "Above 25 °C, a panel’s voltage drops clearly, with a negative temperature coefficient, while its current rises very slightly, with a small positive coefficient; overall, the power falls [1]. Each quantity X is corrected with relation (1), where γ is that quantity’s temperature coefficient, given in %/°C on the datasheet, and T is the cell temperature.",
+      use: "To correct an STC value, take the coefficient γ of the quantity, compute the temperature difference T − 25, then apply (1). The power coefficient, often around −0.4 %/°C, matters most for estimating output. The cell temperature must be used, not the air temperature, and it is found with the NOCT model.",
+      fields: "This calculation is essential in hot countries such as Djibouti, where cells often exceed 60 °C. It is also used to size strings: in cold winters the voltage rises and must not exceed the inverter’s maximum voltage.",
+      example: "With γ = −0.45 %/°C and a cell at 64.7 °C, the 330 W panel’s power becomes 330 × [1 − 0.0045 × (64.7 − 25)] = 330 × 0.821 ≈ 271 W. With γ<sub>V</sub> = −0.30 %/°C, its open-circuit voltage goes from 46.2 V to 46.2 × [1 − 0.003 × 39.7] ≈ 40.7 V.",
+    },
+  },
+  "Pourquoi V baisse et I monte avec la chaleur": {
+    fr: {
+      lead: "La chaleur rétrécit la bande interdite du silicium, ce qui fait baisser la tension et monter un peu le courant.",
+      definition: "Quand le silicium chauffe, sa bande interdite rétrécit et le courant de fuite de la jonction augmente, ce qui fait baisser la tension à vide V<sub>oc</sub> [1]. Dans le même temps, la bande interdite plus étroite permet d’absorber quelques photons supplémentaires de grande longueur d’onde, qui n’avaient pas assez d’énergie auparavant, ce qui fait monter légèrement le courant de court-circuit I<sub>sc</sub>.",
+      use: "Cette explication permet de retrouver le signe des coefficients de température sans les apprendre par cœur : négatif pour la tension, faiblement positif pour le courant. Comme la baisse de tension est bien plus forte que la hausse de courant, on en déduit que la puissance diminue. C’est aussi la raison pour laquelle on cherche à refroidir les panneaux.",
+      fields: "Les concepteurs de centrales en tiennent compte en laissant de l’espace sous les panneaux pour la ventilation, et certains systèmes hybrides PV-thermiques récupèrent cette chaleur pour chauffer de l’eau tout en refroidissant les cellules.",
+      example: "Pour une cellule à 65 °C, soit 40 °C au-dessus des STC, avec −0,30 %/°C pour V<sub>oc</sub> et +0,05 %/°C pour I<sub>sc</sub>, la tension est multipliée par 1 − 0,003 × 40 = 0,88 et le courant par 1 + 0,0005 × 40 = 1,02. Le produit vaut 0,88 × 1,02 ≈ 0,90 : la hausse du courant ne compense donc qu’une toute petite partie de la perte.",
+    },
+    en: {
+      title: "Why V drops and I rises with heat",
+      lead: "Heat narrows silicon’s band gap, which lowers the voltage and slightly raises the current.",
+      definition: "When silicon heats up, its band gap narrows and the junction’s leakage current increases, which lowers the open-circuit voltage V<sub>oc</sub> [1]. At the same time, the narrower band gap lets a few extra long-wavelength photons be absorbed that did not have enough energy before, which slightly raises the short-circuit current I<sub>sc</sub>.",
+      use: "This explanation lets you recover the sign of the temperature coefficients without memorising them: negative for voltage, slightly positive for current. Since the voltage drop is much larger than the current gain, the power must fall. It is also why panels are kept as cool as possible.",
+      fields: "Plant designers allow for it by leaving space under panels for ventilation, and some hybrid PV-thermal systems recover this heat to warm water while cooling the cells.",
+      example: "For a cell at 65 °C, 40 °C above STC, with −0.30 %/°C for V<sub>oc</sub> and +0.05 %/°C for I<sub>sc</sub>, the voltage is multiplied by 1 − 0.003 × 40 = 0.88 and the current by 1 + 0.0005 × 40 = 1.02. The product is 0.88 × 1.02 ≈ 0.90: the rise in current offsets only a very small part of the loss.",
+    },
+  },
+  "Température de cellule : le modèle NOCT": {
+    fr: {
+      lead: "Le modèle NOCT estime la température réelle de la cellule à partir de l’air et du soleil.",
+      definition: "La cellule d’un panneau au soleil est toujours plus chaude que l’air ambiant. La NOCT (Nominal Operating Cell Temperature) est la température qu’atteint la cellule sous 800 W/m² avec un air à 20 °C ; elle est donnée par le fabricant [1]. La relation (1) permet d’en déduire la température de cellule T<sub>c</sub> pour n’importe quelle température d’air T<sub>a</sub> et n’importe quel éclairement G.",
+      use: "On applique le modèle en trois étapes : on lit la NOCT sur la fiche technique, on calcule l’échauffement (NOCT − 20) / 800 × G, puis on l’ajoute à la température de l’air. La température obtenue sert ensuite à corriger la puissance, la tension et le courant avec les coefficients de température. C’est l’étape qui relie la météo à la production réelle.",
+      fields: "Les logiciels de dimensionnement comme PVsyst ou SAM utilisent ce type de modèle pour simuler la production heure par heure. Les installateurs s’en servent aussi pour vérifier les tensions maximales et minimales d’une chaîne.",
+      example: "Avec un air à 35 °C, NOCT = 45 °C et G = 950 W/m², T<sub>c</sub> = 35 + (45 − 20) / 800 × 950 = 35 + 29,7 ≈ 64,7 °C. La cellule est donc presque 30 °C plus chaude que l’air, et c’est cette valeur qu’on utilise pour corriger la puissance.",
+    },
+    en: {
+      title: "Cell temperature: the NOCT model",
+      lead: "The NOCT model estimates the real cell temperature from the air and the sun.",
+      definition: "A panel’s cell in the sun is always hotter than the surrounding air. The NOCT (Nominal Operating Cell Temperature) is the temperature the cell reaches under 800 W/m² with air at 20 °C; it is given by the manufacturer [1]. Relation (1) gives the cell temperature T<sub>c</sub> for any air temperature T<sub>a</sub> and any irradiance G.",
+      use: "The model is applied in three steps: read the NOCT on the datasheet, compute the temperature rise (NOCT − 20) / 800 × G, then add it to the air temperature. The result is then used to correct power, voltage and current with the temperature coefficients. It is the step that links the weather to the real output.",
+      fields: "Design software such as PVsyst or SAM uses this kind of model to simulate output hour by hour. Installers also use it to check a string’s maximum and minimum voltages.",
+      example: "With air at 35 °C, NOCT = 45 °C and G = 950 W/m², T<sub>c</sub> = 35 + (45 − 20) / 800 × 950 = 35 + 29.7 ≈ 64.7 °C. The cell is almost 30 °C hotter than the air, and this is the value used to correct the power.",
+    },
+  },
+  "Effet de l'éclairement": {
+    fr: {
+      lead: "Plus il y a de soleil, plus le courant monte, et la puissance avec lui.",
+      definition: "Quand l’éclairement augmente, le courant d’un panneau augmente presque proportionnellement, car le nombre de photons reçus augmente, tandis que la tension n’augmente que légèrement [1]. La puissance augmente donc elle aussi, à peu près en proportion de l’éclairement. À l’inverse, un nuage ou de l’ombre réduisent surtout le courant.",
+      use: "Pour estimer le courant sous un éclairement G différent de 1 000 W/m², on multiplie I<sub>sc</sub> par G / 1 000. La tension, elle, ne baisse que de quelques pour cent quand l’éclairement est divisé par deux, si bien qu’on la considère souvent comme presque constante. On combine ensuite cette correction avec celle de la température.",
+      fields: "Ce comportement explique pourquoi les panneaux produisent encore par temps couvert, et pourquoi l’ombre sur une seule cellule peut faire chuter le courant de toute une chaîne en série. Les diodes de dérivation (bypass) placées dans la boîte de jonction limitent ce problème.",
+      example: "Le panneau de l’examen donne I<sub>sc</sub> = 9,27 A sous 1 000 W/m². Sous 500 W/m², son courant tombe à environ 9,27 × 0,5 ≈ 4,6 A, alors que sa tension à vide ne perd qu’environ 1,3 V, passant de 46,2 V à environ 44,9 V. Sa puissance tombe ainsi un peu en dessous de la moitié, vers 160 W.",
+    },
+    en: {
+      title: "Effect of irradiance",
+      lead: "The more sunlight, the higher the current, and the power rises with it.",
+      definition: "When irradiance increases, a panel’s current rises almost proportionally, because more photons arrive, while the voltage rises only slightly [1]. The power therefore increases too, roughly in proportion to the irradiance. Conversely, a cloud or shade mainly cuts the current.",
+      use: "To estimate the current under an irradiance G other than 1,000 W/m², multiply I<sub>sc</sub> by G / 1,000. The voltage drops only a few per cent when irradiance is halved, so it is often treated as almost constant. This correction is then combined with the temperature correction.",
+      fields: "This behaviour explains why panels still produce on cloudy days, and why shade on a single cell can pull down the current of a whole series string. Bypass diodes in the junction box limit this problem.",
+      example: "The exam panel gives I<sub>sc</sub> = 9.27 A under 1,000 W/m². Under 500 W/m², its current falls to about 9.27 × 0.5 ≈ 4.6 A, while its open-circuit voltage loses only about 1.3 V, going from 46.2 V to about 44.9 V. Its power thus falls slightly below half, to around 160 W.",
+    },
+  },
+  "Monocristallin ou polycristallin": {
+    fr: {
+      lead: "Le monocristallin est plus efficace et plus cher, le polycristallin moins efficace et moins cher.",
+      definition: "Une cellule monocristalline est taillée dans un seul cristal de silicium, sans défauts internes ; elle offre le meilleur rendement, coûte plus cher et présente un aspect noir uniforme [1]. Une cellule polycristalline est faite de silicium coulé dans des moules carrés puis refroidi, ce qui forme plusieurs cristaux ; les joints entre cristaux freinent les électrons, d’où un rendement plus faible, un coût moindre et un aspect bleu « pailleté ».",
+      use: "On choisit entre les deux selon la place disponible et le budget. Quand la surface est limitée, le monocristallin permet d’installer plus de puissance ; quand la place est abondante, le polycristallin peut revenir moins cher par watt. On reconnaît facilement les deux sur un toit grâce à leur couleur.",
+      fields: "Le monocristallin domine aujourd’hui le marché résidentiel et la plupart des grandes centrales, car son prix a fortement baissé. Le polycristallin reste présent dans des installations plus anciennes et dans certains projets où le coût initial prime.",
+      example: "Pour installer 3,3 kW, des panneaux monocristallins à 20 % demandent 3 300 / (1 000 × 0,20) = 16,5 m², alors que des panneaux polycristallins à 16 % demandent 3 300 / (1 000 × 0,16) ≈ 20,6 m². Sur un petit toit de 18 m², seul le monocristallin permet d’atteindre cette puissance.",
+    },
+    en: {
+      title: "Monocrystalline or polycrystalline",
+      lead: "Monocrystalline is more efficient and costlier; polycrystalline is less efficient and cheaper.",
+      definition: "A monocrystalline cell is cut from a single silicon crystal without internal defects; it offers the best efficiency, costs more and has a uniform black look [1]. A polycrystalline cell is made of silicon cast in square moulds and cooled, which forms several crystals; the boundaries between crystals slow the electrons, hence a lower efficiency, a lower cost and a blue “flaky” look.",
+      use: "The choice depends on the available space and the budget. When area is limited, monocrystalline lets more power be installed; when space is plentiful, polycrystalline can be cheaper per watt. The two are easy to tell apart on a roof by their colour.",
+      fields: "Monocrystalline now dominates the residential market and most large plants, since its price has dropped sharply. Polycrystalline remains in older systems and in some projects where upfront cost comes first.",
+      example: "To install 3.3 kW, 20 % monocrystalline panels need 3,300 / (1,000 × 0.20) = 16.5 m², while 16 % polycrystalline panels need 3,300 / (1,000 × 0.16) ≈ 20.6 m². On a small 18 m² roof, only monocrystalline reaches that power.",
+    },
+  },
+  "Attention : rendement du monocristallin": {
+    fr: {
+      lead: "Les panneaux monocristallins du commerce tournent autour de 18 à 23 %, pas 25 à 30 %.",
+      definition: "Les diapositives du cours annoncent un rendement de 25 à 30 % pour le monocristallin [1]. En réalité, les panneaux du commerce atteignent plutôt 18 à 23 %, et les meilleures cellules de laboratoire au silicium dépassent à peine 26 %. La limite théorique d’une cellule au silicium à une seule jonction, appelée limite de Shockley-Queisser, se situe vers 29 à 30 %, ce qui explique pourquoi on ne peut pas aller beaucoup plus haut.",
+      use: "Pour l’examen, la chose à retenir est l’ordre : le monocristallin a un meilleur rendement que le polycristallin. Pour un calcul réaliste, il vaut mieux partir des 18 à 23 % des fiches techniques, et toujours distinguer le rendement d’une cellule de laboratoire de celui d’un module complet, plus faible à cause du cadre, des espaces entre cellules et des connexions.",
+      fields: "Cette distinction est importante dans les études de faisabilité et les offres commerciales, où un rendement surévalué conduirait à promettre une production impossible. Les organismes comme le NREL publient chaque année un tableau officiel des records de rendement.",
+      example: "Un toit de 20 m² sous 1 000 W/m² produirait 20 × 1 000 × 0,28 = 5,6 kW avec le rendement de 28 % des diapositives, mais seulement 20 × 1 000 × 0,21 = 4,2 kW avec un rendement réaliste de 21 %. L’écart de 1,4 kW montre pourquoi il faut se méfier des chiffres trop optimistes.",
+    },
+    en: {
+      title: "Careful: monocrystalline efficiency",
+      lead: "Commercial monocrystalline panels sit around 18 to 23 %, not 25 to 30 %.",
+      definition: "The course slides give an efficiency of 25 to 30 % for monocrystalline [1]. In reality, commercial panels reach about 18 to 23 %, and the best laboratory silicon cells barely exceed 26 %. The theoretical limit of a single-junction silicon cell, the Shockley–Queisser limit, lies around 29 to 30 %, which explains why it cannot go much higher.",
+      use: "For the exam, the thing to remember is the ranking: monocrystalline is more efficient than polycrystalline. For a realistic calculation, start from the 18 to 23 % of datasheets, and always distinguish a laboratory cell’s efficiency from that of a full module, which is lower because of the frame, the gaps between cells and the connections.",
+      fields: "The distinction matters in feasibility studies and commercial offers, where an overstated efficiency would promise impossible output. Bodies such as NREL publish an official chart of efficiency records every year.",
+      example: "A 20 m² roof under 1,000 W/m² would produce 20 × 1,000 × 0.28 = 5.6 kW with the slides’ 28 % efficiency, but only 20 × 1,000 × 0.21 = 4.2 kW with a realistic 21 %. The 1.4 kW gap shows why overly optimistic figures should be treated with care.",
+    },
+  },
+  "Fabriquer une cellule mono": {
+    fr: {
+      lead: "On tire un lingot d’un seul cristal, on le découpe en plaquettes, puis on le dope.",
+      definition: "La fabrication d’une cellule monocristalline suit quatre étapes [1]. On fait d’abord fondre du silicium très pur dans un creuset en quartz. On y trempe ensuite un germe (seed), que l’on tire lentement vers le haut en le faisant tourner, ce qui donne un lingot fait d’un seul cristal ; c’est le procédé Czochralski. On découpe ce lingot en plaquettes (wafers) de 200 à 300 µm d’épaisseur, puis on les dope par diffusion, environ 100 plaquettes à la fois dans une nacelle (boat).",
+      use: "Connaître ces étapes aide à comprendre d’où viennent le coût et la qualité d’une cellule. La croissance lente du lingot garantit un cristal sans défauts, mais consomme beaucoup d’énergie, et la découpe perd une partie du silicium sous forme de poussière. Réduire l’épaisseur des plaquettes et les pertes de sciage fait donc baisser le prix des panneaux.",
+      fields: "Ce procédé est utilisé dans les grandes usines de plaquettes, principalement en Chine, ainsi que dans l’industrie des microprocesseurs, qui utilise des lingots de silicium encore plus purs. Les ingénieurs procédés travaillent sur la vitesse de tirage et la découpe au fil diamanté.",
+      example: "Un lingot de 1 m de long est découpé en plaquettes de 250 µm, avec 150 µm de silicium perdu à chaque trait de scie. Chaque plaquette consomme donc 0,4 mm de lingot, ce qui donne 1 000 / 0,4 = 2 500 plaquettes, et environ 150 / 400 ≈ 38 % du silicium part en poussière.",
+    },
+    en: {
+      title: "Making a mono cell",
+      lead: "A single-crystal ingot is pulled, sliced into wafers, then doped.",
+      definition: "Making a monocrystalline cell takes four steps [1]. Very pure silicon is first melted in a quartz crucible. A seed is then dipped into it and slowly pulled upward while rotating, which gives an ingot made of a single crystal; this is the Czochralski process. The ingot is sliced into wafers 200 to 300 µm thick, which are then doped by diffusion, about 100 wafers at a time in a boat.",
+      use: "Knowing these steps helps explain where a cell’s cost and quality come from. Slow ingot growth guarantees a defect-free crystal but uses a lot of energy, and slicing loses part of the silicon as dust. Thinner wafers and smaller sawing losses therefore lower panel prices.",
+      fields: "The process is used in large wafer plants, mainly in China, and in the microprocessor industry, which uses even purer silicon ingots. Process engineers work on pulling speed and diamond-wire sawing.",
+      example: "A 1 m ingot is sliced into 250 µm wafers, with 150 µm of silicon lost at each saw cut. Each wafer therefore uses 0.4 mm of ingot, giving 1,000 / 0.4 = 2,500 wafers, and about 150 / 400 ≈ 38 % of the silicon turns into dust.",
+    },
+  },
+  "Système autonome (off-grid)": {
+    fr: {
+      lead: "Sans réseau, le système doit produire, stocker et convertir lui-même toute l’énergie.",
+      definition: "Un système photovoltaïque autonome (off-grid) n’est pas relié au réseau électrique [1]. L’énergie suit la chaîne suivante : les panneaux alimentent un régulateur de charge, qui charge des batteries, puis un onduleur transforme le courant continu (DC) en courant alternatif (AC) pour les appareils. Un groupe électrogène est souvent ajouté en secours pour les longues périodes sans soleil.",
+      use: "On dimensionne un système autonome en partant de la consommation. On calcule d’abord l’énergie consommée par jour, puis la capacité des batteries selon le nombre de jours d’autonomie voulus et leur profondeur de décharge admissible, et enfin la puissance des panneaux selon les heures de plein soleil et un rendement global du système.",
+      fields: "Ces systèmes alimentent les maisons isolées, les villages sans réseau grâce à des mini-réseaux, les relais de télécommunication, les pompes d’irrigation et les stations météo. Dans les zones rurales de Djibouti, ils remplacent souvent un groupe électrogène diesel.",
+      example: "Une maison consomme 2 kWh par jour et veut 2 jours d’autonomie avec des batteries de 48 V déchargées au plus à 50 %. Il faut stocker 2 × 2 / 0,5 = 8 kWh, soit 8 000 / 48 ≈ 167 Ah. Avec 6 heures de plein soleil et un rendement global de 75 %, il faut 2 000 / (6 × 0,75) ≈ 444 W de panneaux, donc deux panneaux de 330 W.",
+    },
+    en: {
+      title: "Stand-alone (off-grid) system",
+      lead: "With no grid, the system must produce, store and convert all the energy itself.",
+      definition: "A stand-alone (off-grid) photovoltaic system is not connected to the power grid [1]. Energy follows this chain: the panels feed a charge controller, which charges batteries, then an inverter turns direct current (DC) into alternating current (AC) for the appliances. A generator is often added as backup for long periods without sun.",
+      use: "An off-grid system is sized from the consumption. First compute the energy used per day, then the battery capacity from the desired days of autonomy and the allowed depth of discharge, and finally the panel power from the peak sun hours and an overall system efficiency.",
+      fields: "These systems power isolated homes, off-grid villages through mini-grids, telecom relays, irrigation pumps and weather stations. In rural Djibouti they often replace a diesel generator.",
+      example: "A house uses 2 kWh a day and wants 2 days of autonomy with 48 V batteries discharged to 50 % at most. It must store 2 × 2 / 0.5 = 8 kWh, or 8,000 / 48 ≈ 167 Ah. With 6 peak sun hours and 75 % overall efficiency, it needs 2,000 / (6 × 0.75) ≈ 444 W of panels, so two 330 W panels.",
+    },
+  },
+  "Système raccordé (on-grid) et hybride": {
+    fr: {
+      lead: "Le système raccordé échange avec le réseau ; l’hybride ajoute des batteries pour les coupures.",
+      definition: "Dans un système raccordé au réseau (grid-tied), les panneaux alimentent un onduleur qui fournit la maison et injecte le surplus dans le réseau ; ce surplus est compté par un compteur bidirectionnel (net metering) ou par deux compteurs, et il n’y a pas de batterie [1]. Un système hybride est à la fois raccordé au réseau et équipé de batteries, ce qui permet de garder du courant pendant une coupure.",
+      use: "Pour un système raccordé, on compare la production annuelle à la consommation pour savoir quelle part sera autoconsommée et quelle part sera injectée. Pour un système hybride, on dimensionne en plus les batteries selon les appareils à secourir et la durée des coupures. Le système raccordé est le moins cher, l’hybride le plus sûr.",
+      fields: "Les toits résidentiels et commerciaux raccordés sont la forme la plus répandue du solaire dans le monde. L’hybride se développe là où le réseau est instable, ainsi que pour les hôpitaux, les écoles et les entreprises qui ne peuvent pas se permettre de coupure.",
+      example: "Un toit de 3,3 kW reçoit 6 heures de plein soleil avec un rendement global de 80 %, soit 3,3 × 6 × 0,8 ≈ 15,8 kWh par jour. Si la maison en consomme 10 kWh pendant la journée, environ 5,8 kWh partent sur le réseau. Avec une batterie de 5 kWh en mode hybride, ce surplus pourrait plutôt servir le soir ou pendant une coupure.",
+    },
+    en: {
+      title: "Grid-tied and hybrid systems",
+      lead: "A grid-tied system trades with the grid; a hybrid adds batteries for outages.",
+      definition: "In a grid-tied system, the panels feed an inverter that supplies the house and sends the surplus to the grid; this surplus is counted by a bidirectional meter (net metering) or by two meters, and there is no battery [1]. A hybrid system is both grid-connected and fitted with batteries, which keeps power available during an outage.",
+      use: "For a grid-tied system, annual production is compared with consumption to see how much will be used on site and how much will be exported. For a hybrid system, the batteries are also sized for the appliances to back up and the length of outages. The grid-tied system is the cheapest, the hybrid the most secure.",
+      fields: "Grid-tied residential and commercial roofs are the most common form of solar worldwide. Hybrids are spreading where the grid is unstable, and for hospitals, schools and businesses that cannot afford an outage.",
+      example: "A 3.3 kW roof gets 6 peak sun hours with 80 % overall efficiency, or 3.3 × 6 × 0.8 ≈ 15.8 kWh a day. If the house uses 10 kWh during the day, about 5.8 kWh goes to the grid. With a 5 kWh battery in hybrid mode, that surplus could instead serve in the evening or during an outage.",
+    },
+  },
+};

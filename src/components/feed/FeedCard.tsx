@@ -57,7 +57,8 @@ export function FeedNotion({
   total,
   onFavorite,
   onFlag,
-}: CommonProps & { onFavorite: () => void; onFlag: () => void }) {
+  onOpen,
+}: CommonProps & { onFavorite: () => void; onFlag: () => void; /** Ouvre la fiche détaillée, quand la carte en a une. */ onOpen?: () => void }) {
   const { colors } = useTheme();
   const warn = isCorrectionCard(card);
   const tint = colors.mood[mood];
@@ -85,6 +86,7 @@ export function FeedNotion({
             <Rich variant="bodySm" tone="secondary" text={card.explanation} />
           </View>
         ) : null}
+        {onOpen ? <Button label="Lire la fiche" size="md" fullWidth={false} onPress={onOpen} style={styles.open} /> : null}
         {card.seenAt ? (
           <View style={[styles.seen, { backgroundColor: tint.soft }]}>
             <Txt raw style={[styles.seenLabel, { color: tint.strong }]}>
@@ -206,6 +208,7 @@ const styles = StyleSheet.create({
   tile: { width: 26, height: 26, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   formula: { borderRadius: 18, borderWidth: 2, borderCurve: 'continuous', padding: spacing.md },
   example: { borderLeftWidth: 4, paddingLeft: spacing.sm },
+  open: { alignSelf: 'flex-start' },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 14 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14 },
   options: { gap: 10 },

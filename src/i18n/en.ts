@@ -550,4 +550,8 @@ export const EN: Record<string, string> = {
   'Bientôt : {0}.': 'Coming soon: {0}.',
   'Tes cours sont déjà là': 'Your courses are already here',
   'Fais défiler le fil, puis attaque les problèmes': 'Scroll the feed, then tackle the problems',
+  'Lire la fiche': 'Read the full page',
+  'Cette fiche n’existe pas.': 'This page does not exist.',
+  'La carte n’a pas encore de fiche détaillée.': 'This card has no detailed page yet.',
+  'Retour au fil': 'Back to feed',
 };

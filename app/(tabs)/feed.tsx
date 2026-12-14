@@ -6,6 +6,7 @@ import { BookOpen, CaretLeft, DiceFive } from '@/components/icons';
 import { useRouter } from 'expo-router';
 import { EmptyState, HardShadow, IconButton, SHADOW, Txt } from '@/components/kit';
 import { UPCOMING } from '@/content';
+import { hasDetail } from '@/content/details';
 import { spacing } from '@/constants/spacing';
 import { fontFamilies } from '@/constants/typography';
 import type { FeedFilter, FeedItem } from '@/features/feed/feed.service';
@@ -72,12 +73,17 @@ export default function FeedScreen() {
               onNext={index + 1 < total ? () => listRef.current?.scrollToIndex({ index: index + 1, animated: true }) : undefined}
             />
           ) : (
-            <FeedNotion {...common} onFavorite={() => void feed.toggleFavorite(item.card)} onFlag={() => void feed.toggleFlagged(item.card)} />
+            <FeedNotion
+              {...common}
+              onFavorite={() => void feed.toggleFavorite(item.card)}
+              onFlag={() => void feed.toggleFlagged(item.card)}
+              onOpen={hasDetail(item.card.id) ? () => router.push(`/notion/${item.card.id}`) : undefined}
+            />
           )}
         </View>
       );
     },
-    [bottomSpace, feed, pageHeight, total],
+    [bottomSpace, feed, pageHeight, router, total],
   );
 
   return (

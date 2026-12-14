@@ -1,0 +1,226 @@
+import type { CardDetail } from '../types';
+
+/** Ch. 6 · Énergie éolienne. */
+export const ch6: Record<string, CardDetail> = {
+  "L'éolienne": {
+    fr: {
+      lead: "Une éolienne change le mouvement de l’air en rotation, puis en électricité.",
+      definition: "Une éolienne est une machine qui convertit l’énergie cinétique du vent en énergie mécanique de rotation, puis en énergie électrique grâce à un alternateur [1]. Le vent fait tourner les pales, la rotation est transmise par un arbre jusqu’à l’alternateur placé dans la nacelle, et l’électricité produite est envoyée vers le réseau ou vers des batteries.",
+      use: "Pour évaluer une éolienne, on suit cette chaîne de conversions en appliquant à chaque étape un rendement : la part du vent captée par le rotor, puis les pertes du multiplicateur et de l’alternateur. On compare ensuite la production réelle sur l’année à ce qu’elle produirait à pleine puissance en permanence, ce qui donne le facteur de charge.",
+      fields: "Les éoliennes équipent les parcs terrestres et en mer qui alimentent les réseaux nationaux, mais aussi de petites installations pour les fermes, les bateaux et les sites isolés. Djibouti a mis en service un parc éolien dans la région du Ghoubet, où le vent est fort et régulier.",
+      example: "Une éolienne de 2 MW fonctionne avec un facteur de charge de 30 %. Sur une année de 8 760 heures, elle produit 2 × 8 760 × 0,30 ≈ 5 256 MWh, de quoi couvrir la consommation de plusieurs milliers de foyers modestes.",
+    },
+    en: {
+      title: "The wind turbine",
+      lead: "A wind turbine turns moving air into rotation, then into electricity.",
+      definition: "A wind turbine is a machine that converts the kinetic energy of wind into mechanical rotation, then into electrical energy through a generator [1]. The wind turns the blades, the rotation is carried by a shaft to the generator in the nacelle, and the electricity produced goes to the grid or to batteries.",
+      use: "To assess a turbine, this chain of conversions is followed with an efficiency at each step: the share of the wind captured by the rotor, then the gearbox and generator losses. The real yearly output is then compared with what it would produce at full power all the time, which gives the capacity factor.",
+      fields: "Wind turbines equip onshore and offshore farms that feed national grids, as well as small systems for farms, boats and isolated sites. Djibouti has commissioned a wind farm in the Ghoubet area, where the wind is strong and steady.",
+      example: "A 2 MW turbine runs with a 30 % capacity factor. Over a year of 8,760 hours, it produces 2 × 8,760 × 0.30 ≈ 5,256 MWh, enough for several thousand modest households.",
+    },
+  },
+  "Axe horizontal ou vertical": {
+    fr: {
+      lead: "L’axe horizontal domine la production commerciale grâce à son meilleur rendement.",
+      definition: "Une éolienne à axe horizontal (HAWT, Horizontal Axis Wind Turbine) a des pales qui tournent autour d’un axe parallèle au sol ; elle offre le meilleur rendement et c’est le choix de la production commerciale [1]. Une éolienne à axe vertical (VAWT, Vertical Axis Wind Turbine) tourne autour d’un axe perpendiculaire au sol ; elle capte le vent de toutes les directions sans orientation, mais avec un rendement plus faible.",
+      use: "On choisit l’axe horizontal dès qu’on cherche à produire beaucoup d’électricité au meilleur coût, car son coefficient de puissance est plus élevé et il peut monter très haut, là où le vent est plus fort. L’axe vertical se justifie pour de petites puissances, en ville ou sur un toit, où le vent change souvent de direction et où le bruit et l’encombrement comptent.",
+      fields: "Les parcs éoliens terrestres et en mer utilisent presque exclusivement des HAWT à trois pales. Les VAWT de type Darrieus ou Savonius se trouvent sur certains bâtiments, sur des lampadaires autonomes ou dans des projets de recherche.",
+      example: "Pour une surface balayée de 1 000 m² et un vent de 10 m/s, la puissance du vent vaut 0,5 × 1,225 × 1 000 × 10³ ≈ 612 kW. Une HAWT avec C<sub>p</sub> = 0,45 en capte environ 276 kW, alors qu’une VAWT avec C<sub>p</sub> = 0,30 n’en capte qu’environ 184 kW.",
+    },
+    en: {
+      title: "Horizontal or vertical axis",
+      lead: "The horizontal axis dominates commercial production thanks to its higher efficiency.",
+      definition: "A horizontal axis wind turbine (HAWT) has blades turning around an axis parallel to the ground; it offers the best efficiency and is the choice for commercial production [1]. A vertical axis wind turbine (VAWT) turns around an axis perpendicular to the ground; it catches wind from any direction without yaw control, but with lower efficiency.",
+      use: "The horizontal axis is chosen whenever the goal is a lot of electricity at the lowest cost, because its power coefficient is higher and it can reach great heights where the wind is stronger. The vertical axis makes sense for small powers, in cities or on roofs, where the wind often changes direction and noise and size matter.",
+      fields: "Onshore and offshore wind farms use almost only three-bladed HAWTs. Darrieus or Savonius VAWTs are found on some buildings, on autonomous street lamps and in research projects.",
+      example: "For a 1,000 m² swept area and a 10 m/s wind, the wind power is 0.5 × 1.225 × 1,000 × 10³ ≈ 612 kW. A HAWT with C<sub>p</sub> = 0.45 captures about 276 kW, while a VAWT with C<sub>p</sub> = 0.30 captures only about 184 kW.",
+    },
+  },
+  "Le rotor": {
+    fr: {
+      lead: "Le rotor, ce sont les pales et le moyeu qui les relie à l’arbre.",
+      definition: "Le rotor d’une éolienne est formé des pales et du moyeu (hub) [1]. Le moyeu relie les pales à l’arbre principal ; les pales captent l’énergie du vent et la transforment en rotation, qui est transmise à l’arbre lent. La surface balayée par les pales, un disque de rayon égal à leur longueur, détermine la quantité de vent que le rotor peut intercepter.",
+      use: "Pour dimensionner un rotor, on part de la surface balayée A = π · R², où R est le rayon du rotor, puisque la puissance captée lui est proportionnelle. On vérifie aussi la vitesse en bout de pale, égale à ω · R, qui doit rester sous environ 80 à 90 m/s pour limiter le bruit et l’usure. Allonger les pales augmente fortement la puissance, car la surface croît avec le carré du rayon.",
+      fields: "Les fabricants comme Vestas ou Siemens Gamesa conçoivent des pales en fibres de verre et de carbone qui dépassent 100 m pour l’éolien en mer. Les ingénieurs en mécanique et en matériaux travaillent sur leur poids, leur rigidité et leur résistance à la fatigue.",
+      example: "Un rotor a des pales de 20 m et tourne à 40 tr/min. Sa surface balayée vaut π × 20² ≈ 1 257 m². Sa vitesse angulaire est ω = 40 × 2π / 60 ≈ 4,19 rad/s, donc le bout des pales se déplace à 4,19 × 20 ≈ 84 m/s, soit environ 300 km/h.",
+    },
+    en: {
+      title: "The rotor",
+      lead: "The rotor is the blades and the hub that links them to the shaft.",
+      definition: "A wind turbine’s rotor is made of the blades and the hub [1]. The hub connects the blades to the main shaft; the blades capture the wind’s energy and turn it into rotation, which is passed to the low-speed shaft. The area swept by the blades, a disc whose radius equals their length, sets how much wind the rotor can intercept.",
+      use: "To size a rotor, start from the swept area A = π · R², where R is the rotor radius, since the captured power is proportional to it. The tip speed, ω · R, is also checked and must stay below about 80 to 90 m/s to limit noise and wear. Longer blades raise the power sharply, because the area grows with the square of the radius.",
+      fields: "Manufacturers such as Vestas or Siemens Gamesa design glass- and carbon-fibre blades over 100 m long for offshore wind. Mechanical and materials engineers work on their weight, stiffness and fatigue resistance.",
+      example: "A rotor has 20 m blades and turns at 40 rpm. Its swept area is π × 20² ≈ 1,257 m². Its angular speed is ω = 40 × 2π / 60 ≈ 4.19 rad/s, so the blade tips move at 4.19 × 20 ≈ 84 m/s, about 300 km/h.",
+    },
+  },
+  "Pourquoi les pales tournent : la portance": {
+    fr: {
+      lead: "Les pales tournent grâce à la portance, la même force qui fait voler un avion.",
+      definition: "Le profil d’une pale est asymétrique : sa face supérieure est plus longue que sa face inférieure [1]. L’air qui passe au-dessus va plus vite, et la pression y devient plus basse que sous la pale. Cette différence de pression crée une force perpendiculaire au vent relatif, la portance (lift), qui fait tourner le rotor. Elle s’exprime par L = ½ · ρ · v² · S · C<sub>L</sub>, où S est la surface de la pale et C<sub>L</sub> son coefficient de portance.",
+      use: "La formule de portance montre que la force dépend du carré de la vitesse de l’air sur la pale et du coefficient C<sub>L</sub>, qui dépend lui-même de l’angle d’attaque. Les ingénieurs choisissent le profil et l’angle pour obtenir beaucoup de portance et peu de traînée, la force qui freine la pale dans le sens du vent. Le rapport portance sur traînée est le meilleur indicateur d’un bon profil.",
+      fields: "Ce principe, issu de l’aérodynamique, s’applique aux ailes d’avion, aux hélices, aux pales d’hélicoptère, aux voiles de bateau et aux turbines. Les profils de pales d’éoliennes sont d’ailleurs souvent dérivés des profils NACA conçus pour l’aviation.",
+      example: "Une section de pale de 2 m² reçoit un vent relatif de 60 m/s avec un coefficient de portance C<sub>L</sub> = 1,0. La portance vaut L = 0,5 × 1,225 × 60² × 2 × 1,0 ≈ 4 410 N, soit environ le poids d’une masse de 450 kg, ce qui montre la force qu’exerce l’air sur les pales.",
+    },
+    en: {
+      title: "Why the blades turn: lift",
+      lead: "The blades turn thanks to lift, the same force that keeps a plane in the air.",
+      definition: "A blade’s profile is asymmetric: its upper surface is longer than its lower one [1]. Air passing over the top moves faster, and the pressure there becomes lower than under the blade. This pressure difference creates a force perpendicular to the relative wind, lift, which turns the rotor. It is written L = ½ · ρ · v² · S · C<sub>L</sub>, where S is the blade area and C<sub>L</sub> its lift coefficient.",
+      use: "The lift formula shows that the force depends on the square of the air speed over the blade and on the coefficient C<sub>L</sub>, which itself depends on the angle of attack. Engineers choose the profile and the angle to get a lot of lift and little drag, the force that holds the blade back in the wind direction. The lift-to-drag ratio is the best indicator of a good profile.",
+      fields: "This aerodynamic principle applies to aircraft wings, propellers, helicopter rotors, sails and turbines. Wind blade profiles are often derived from the NACA profiles designed for aviation.",
+      example: "A 2 m² blade section meets a relative wind of 60 m/s with a lift coefficient C<sub>L</sub> = 1.0. The lift is L = 0.5 × 1.225 × 60² × 2 × 1.0 ≈ 4,410 N, roughly the weight of a 450 kg mass, which shows the force the air exerts on the blades.",
+    },
+  },
+  "Angle d'attaque et calage (pitch)": {
+    fr: {
+      lead: "L’angle d’attaque règle la portance, et le calage permet de le changer.",
+      definition: "L’angle d’attaque est l’angle entre la pale et la direction du vent relatif ; c’est lui qui règle la portance [1]. Un angle faible, de quelques degrés, donne une forte portance et peu de traînée ; à 90°, il ne reste presque que de la traînée et la pale ne fait plus tourner le rotor. Le système de calage (pitch) fait tourner chaque pale autour de son axe pour modifier cet angle.",
+      use: "Par vent faible ou moyen, le contrôleur règle le calage pour garder l’angle d’attaque optimal et produire le plus possible. Par vent fort, il tourne les pales pour réduire l’angle utile, ce qui diminue la portance et limite la puissance à sa valeur nominale. En cas d’urgence, il met les pales « en drapeau », presque parallèles au vent, pour arrêter le rotor.",
+      fields: "Le calage variable équipe toutes les grandes éoliennes modernes, ainsi que les hélices d’avions à turbopropulseur et certains navires. Il remplace l’ancien système de décrochage passif, moins précis, utilisé sur les petites éoliennes.",
+      example: "Avec une section de pale qui produit 4 410 N de portance pour C<sub>L</sub> = 1,0, le système de calage tourne la pale pour faire tomber C<sub>L</sub> à 0,5 quand le vent forcit. La portance retombe alors à environ 2 205 N, ce qui empêche la puissance de dépasser la valeur nominale de l’éolienne.",
+    },
+    en: {
+      title: "Angle of attack and pitch",
+      lead: "The angle of attack sets the lift, and the pitch system changes it.",
+      definition: "The angle of attack is the angle between the blade and the relative wind direction; it sets the lift [1]. A small angle of a few degrees gives strong lift and little drag; at 90°, almost only drag remains and the blade no longer turns the rotor. The pitch system rotates each blade about its axis to change this angle.",
+      use: "In light or moderate wind, the controller sets the pitch to keep the angle of attack optimal and produce as much as possible. In strong wind, it turns the blades to reduce the effective angle, which lowers lift and caps the power at its rated value. In an emergency, it “feathers” the blades, almost parallel to the wind, to stop the rotor.",
+      fields: "Variable pitch is fitted to all large modern turbines, as well as to turboprop aircraft propellers and some ships. It has replaced the older, less precise passive stall control used on small turbines.",
+      example: "With a blade section producing 4,410 N of lift at C<sub>L</sub> = 1.0, the pitch system turns the blade to drop C<sub>L</sub> to 0.5 when the wind picks up. The lift falls back to about 2,205 N, which keeps the power from exceeding the turbine’s rated value.",
+    },
+  },
+  "La nacelle": {
+    fr: {
+      lead: "La nacelle est le boîtier en haut du mât qui contient toute la chaîne mécanique et électrique.",
+      definition: "La nacelle est le carter placé en haut du mât, derrière le rotor [1]. Elle contient l’arbre lent, qui tourne à 30 à 60 tr/min, le multiplicateur (gearbox), l’arbre rapide, qui tourne à 1 000 à 1 800 tr/min, l’alternateur et un frein à disque, utilisé pour la maintenance, en urgence ou par vent trop fort. Elle porte aussi les capteurs de vent et repose sur le système d’orientation.",
+      use: "Comprendre la nacelle permet de suivre la transmission de la puissance : la même puissance passe de l’arbre lent à l’arbre rapide, mais avec un couple très différent, car P = C · ω. Un arbre lent doit donc supporter un couple énorme, alors que l’arbre rapide peut être plus fin. Les techniciens organisent aussi la maintenance autour de la nacelle, qu’ils atteignent par l’intérieur du mât.",
+      fields: "Les nacelles sont conçues par les ingénieurs mécaniciens et électriciens des fabricants d’éoliennes, et entretenues par des techniciens de maintenance spécialisés, un métier en forte croissance. Certaines éoliennes à entraînement direct n’ont pas de multiplicateur, ce qui simplifie la nacelle.",
+      example: "Une éolienne de 1,5 MW a un arbre lent à 40 tr/min, soit ω ≈ 4,19 rad/s. Le couple vaut C = P / ω = 1,5 × 10⁶ / 4,19 ≈ 358 000 N·m. Après le multiplicateur, à 1 500 tr/min (ω ≈ 157 rad/s), le couple n’est plus que 1,5 × 10⁶ / 157 ≈ 9 550 N·m.",
+    },
+    en: {
+      title: "The nacelle",
+      lead: "The nacelle is the housing on top of the tower that holds the whole mechanical and electrical chain.",
+      definition: "The nacelle is the housing on top of the tower, behind the rotor [1]. It contains the low-speed shaft, turning at 30 to 60 rpm, the gearbox, the high-speed shaft, turning at 1,000 to 1,800 rpm, the generator and a disc brake used for maintenance, emergencies or excessive wind. It also carries the wind sensors and sits on the yaw system.",
+      use: "Understanding the nacelle lets you follow how power is transmitted: the same power passes from the low-speed shaft to the high-speed shaft, but with a very different torque, since P = T · ω. The low-speed shaft must therefore carry a huge torque, while the high-speed shaft can be thinner. Technicians also plan maintenance around the nacelle, which they reach from inside the tower.",
+      fields: "Nacelles are designed by the mechanical and electrical engineers of turbine makers and serviced by specialised maintenance technicians, a fast-growing trade. Some direct-drive turbines have no gearbox, which simplifies the nacelle.",
+      example: "A 1.5 MW turbine has a low-speed shaft at 40 rpm, or ω ≈ 4.19 rad/s. The torque is T = P / ω = 1.5 × 10⁶ / 4.19 ≈ 358,000 N·m. After the gearbox, at 1,500 rpm (ω ≈ 157 rad/s), the torque is only 1.5 × 10⁶ / 157 ≈ 9,550 N·m.",
+    },
+  },
+  "Le multiplicateur (gearbox)": {
+    fr: {
+      lead: "Le multiplicateur fait passer la rotation lente du rotor à la vitesse rapide dont l’alternateur a besoin.",
+      definition: "Le multiplicateur (gearbox) est un ensemble d’engrenages qui augmente la vitesse de rotation entre l’arbre lent et l’arbre rapide [1]. Le rotor tourne lentement, à 30 à 60 tr/min, alors qu’un alternateur classique a besoin de 1 000 à 1 800 tr/min. Le rapport de multiplication est le quotient de la vitesse de sortie par la vitesse d’entrée.",
+      use: "Pour choisir le rapport, on part de la vitesse imposée par l’alternateur, qui dépend de la fréquence du réseau et du nombre de pôles, selon n = 60 · f / p, où p est le nombre de paires de pôles. On divise ensuite cette vitesse par celle du rotor. Le multiplicateur conserve la puissance, aux pertes près, mais divise le couple par le même rapport.",
+      fields: "Les multiplicateurs sont fabriqués par des spécialistes de la transmission mécanique et représentent une source importante de pannes dans les éoliennes, d’où une surveillance par analyse des vibrations et de l’huile. On retrouve le même principe dans les boîtes de vitesses de voitures et les réducteurs industriels.",
+      example: "Un alternateur à 2 paires de pôles relié à un réseau à 50 Hz doit tourner à n = 60 × 50 / 2 = 1 500 tr/min. Si le rotor tourne à 40 tr/min, le rapport du multiplicateur vaut 1 500 / 40 = 37,5 : l’arbre rapide fait 37,5 tours pendant que le rotor en fait un.",
+    },
+    en: {
+      title: "The gearbox",
+      lead: "The gearbox turns the rotor’s slow rotation into the high speed the generator needs.",
+      definition: "The gearbox is a set of gears that increases the rotational speed between the low-speed shaft and the high-speed shaft [1]. The rotor turns slowly, at 30 to 60 rpm, while a conventional generator needs 1,000 to 1,800 rpm. The gear ratio is the output speed divided by the input speed.",
+      use: "To choose the ratio, start from the speed set by the generator, which depends on the grid frequency and the number of poles, through n = 60 · f / p, where p is the number of pole pairs. That speed is then divided by the rotor speed. The gearbox keeps the power, apart from losses, but divides the torque by the same ratio.",
+      fields: "Gearboxes are made by mechanical transmission specialists and are a major source of turbine failures, hence monitoring through vibration and oil analysis. The same principle is found in car gearboxes and industrial speed reducers.",
+      example: "A generator with 2 pole pairs on a 50 Hz grid must turn at n = 60 × 50 / 2 = 1,500 rpm. If the rotor turns at 40 rpm, the gear ratio is 1,500 / 40 = 37.5: the high-speed shaft makes 37.5 turns while the rotor makes one.",
+    },
+  },
+  "Mesure du vent et orientation": {
+    fr: {
+      lead: "L’anémomètre mesure la vitesse, la girouette la direction, et le système d’orientation suit le vent.",
+      definition: "Une éolienne mesure en permanence le vent avec deux capteurs placés sur la nacelle : l’anémomètre, qui mesure la vitesse, et la girouette (wind vane), qui mesure la direction [1]. Le système d’orientation (yaw), composé de moteurs et d’un entraînement à couronne dentée, utilise les données de la girouette pour tourner la nacelle face au vent.",
+      use: "Garder le rotor face au vent est essentiel, car seule la composante du vent perpendiculaire au rotor est utile. Si le vent arrive avec un angle θ, cette composante vaut v · cos θ, et la puissance, qui dépend du cube de la vitesse, baisse environ comme cos³ θ. Le contrôleur ne réoriente toutefois pas la nacelle à chaque rafale, pour éviter l’usure : il attend que l’écart dure quelques secondes.",
+      fields: "Anémomètres et girouettes servent aussi en météorologie, dans les aéroports et sur les mâts de mesure installés un an ou plus sur un site avant de construire un parc éolien. Les nouveaux systèmes utilisent aussi le lidar, qui mesure le vent à distance avec un laser.",
+      example: "Si la nacelle reste décalée de 30° par rapport au vent, la composante utile vaut v · cos 30° ≈ 0,866 · v, et la puissance tombe à environ 0,866³ ≈ 0,65 de sa valeur. L’éolienne perd donc environ 35 % de sa production tant que le système d’orientation n’a pas corrigé l’écart.",
+    },
+    en: {
+      title: "Wind measurement and yaw",
+      lead: "The anemometer measures speed, the vane measures direction, and the yaw system follows the wind.",
+      definition: "A turbine constantly measures the wind with two sensors on the nacelle: the anemometer, which measures speed, and the wind vane, which measures direction [1]. The yaw system, made of motors and a toothed ring drive, uses the vane data to turn the nacelle into the wind.",
+      use: "Keeping the rotor facing the wind is essential, since only the wind component perpendicular to the rotor is useful. If the wind arrives at an angle θ, that component is v · cos θ, and the power, which depends on the cube of the speed, drops roughly as cos³ θ. The controller does not re-orient the nacelle at every gust, to avoid wear: it waits until the offset lasts a few seconds.",
+      fields: "Anemometers and vanes are also used in meteorology, at airports and on measurement masts set up on a site for a year or more before building a wind farm. Newer systems also use lidar, which measures wind remotely with a laser.",
+      example: "If the nacelle stays 30° off the wind, the useful component is v · cos 30° ≈ 0.866 · v, and the power falls to about 0.866³ ≈ 0.65 of its value. The turbine thus loses about 35 % of its output until the yaw system corrects the offset.",
+    },
+  },
+  "Le contrôleur": {
+    fr: {
+      lead: "Le contrôleur est le cerveau de l’éolienne : il cherche le maximum de production en toute sécurité.",
+      definition: "Le contrôleur est l’ordinateur qui pilote l’éolienne [1]. Il commande le calage des pales, le frein et l’orientation pour produire le plus possible tout en protégeant la machine. Il démarre l’éolienne quand le vent atteint environ 3,5 à 7 m/s et l’arrête vers 25 m/s (55 mph) pour éviter les dégâts.",
+      use: "Le contrôleur lit en continu la vitesse et la direction du vent, la vitesse du rotor, la puissance produite et l’état des composants. Il applique ensuite des règles : démarrer au-dessus de la vitesse de démarrage, ajuster le calage pour rester à la puissance nominale, s’orienter face au vent, et freiner en cas de vent extrême ou de défaut. Il transmet aussi ses données au centre de supervision.",
+      fields: "Les systèmes de contrôle-commande sont conçus par des ingénieurs en automatique et en électronique, et les parcs sont surveillés à distance par des systèmes SCADA. On retrouve la même logique dans les automates des usines et le pilotage des centrales électriques.",
+      example: "Comme la puissance du vent varie avec le cube de la vitesse, un vent de 25 m/s apporte (25 / 12)³ ≈ 9 fois plus de puissance qu’un vent de 12 m/s, vitesse nominale typique. Plutôt que de subir ces efforts neuf fois plus grands, le contrôleur met les pales en drapeau et serre le frein.",
+    },
+    en: {
+      title: "The controller",
+      lead: "The controller is the turbine’s brain: it seeks the most output while staying safe.",
+      definition: "The controller is the computer that runs the turbine [1]. It commands blade pitch, the brake and yaw to produce as much as possible while protecting the machine. It starts the turbine when the wind reaches about 3.5 to 7 m/s and stops it around 25 m/s (55 mph) to prevent damage.",
+      use: "The controller continuously reads wind speed and direction, rotor speed, output power and component status. It then applies rules: start above the cut-in speed, adjust pitch to stay at rated power, face the wind, and brake in extreme wind or on a fault. It also sends its data to the monitoring centre.",
+      fields: "Control systems are designed by control and electronics engineers, and wind farms are monitored remotely through SCADA systems. The same logic is found in factory PLCs and power plant control.",
+      example: "Since wind power varies with the cube of speed, a 25 m/s wind carries (25 / 12)³ ≈ 9 times more power than a 12 m/s wind, a typical rated speed. Rather than bear loads nine times larger, the controller feathers the blades and applies the brake.",
+    },
+  },
+  "La courbe de puissance": {
+    fr: {
+      lead: "La courbe de puissance montre ce que l’éolienne produit pour chaque vitesse de vent.",
+      definition: "La courbe de puissance d’une éolienne donne la puissance électrique produite en fonction de la vitesse du vent [1]. Elle est découpée par trois vitesses : la vitesse de démarrage (cut-in), la vitesse nominale (rated) et la vitesse de coupure (cut-out). En région 1, le vent est trop faible et rien n’est produit ; en région 2, la puissance monte avec le vent ; en région 3, la puissance est maintenue à sa valeur nominale en réduisant l’angle des pales ; au-delà de la coupure, l’éolienne est arrêtée au frein.",
+      use: "Pour estimer la production annuelle, on combine la courbe de puissance avec la répartition des vitesses de vent du site, souvent décrite par une loi de Weibull. On lit, pour chaque vitesse, la puissance produite, puis on la multiplie par le nombre d’heures où cette vitesse se présente. En région 2, on peut estimer la puissance en la faisant varier à peu près comme le cube du vent.",
+      fields: "Les fabricants publient la courbe de puissance de chaque modèle, et les bureaux d’études s’en servent pour comparer les machines et prévoir la rentabilité d’un parc. Les exploitants la surveillent aussi pour détecter une baisse de performance.",
+      example: "L’éolienne du cours a une puissance nominale de 1 550 kW. Si elle l’atteint à 12 m/s, alors à 8 m/s, en région 2, elle produit environ 1 550 × (8 / 12)³ ≈ 459 kW. Entre 12 et 25 m/s, elle reste à 1 550 kW, et au-delà de 25 m/s elle s’arrête.",
+    },
+    en: {
+      title: "The power curve",
+      lead: "The power curve shows what the turbine produces at each wind speed.",
+      definition: "A turbine’s power curve gives the electrical power produced as a function of wind speed [1]. It is divided by three speeds: cut-in, rated and cut-out. In region 1 the wind is too weak and nothing is produced; in region 2 power rises with the wind; in region 3 power is held at its rated value by reducing the blade angle; beyond cut-out the turbine is stopped by the brake.",
+      use: "To estimate annual output, the power curve is combined with the site’s wind speed distribution, often described by a Weibull law. For each speed, read the power produced and multiply it by the number of hours that speed occurs. In region 2, power can be estimated as varying roughly with the cube of the wind speed.",
+      fields: "Manufacturers publish the power curve of each model, and engineering firms use it to compare machines and forecast a wind farm’s profitability. Operators also monitor it to detect a drop in performance.",
+      example: "The course turbine has a rated power of 1,550 kW. If it reaches it at 12 m/s, then at 8 m/s, in region 2, it produces about 1,550 × (8 / 12)³ ≈ 459 kW. Between 12 and 25 m/s it stays at 1,550 kW, and above 25 m/s it stops.",
+    },
+  },
+  "Puissance du vent": {
+    fr: {
+      lead: "La puissance du vent dépend du cube de sa vitesse : un vent deux fois plus fort donne huit fois plus de puissance.",
+      definition: "La puissance du vent est l’énergie cinétique de l’air, ½ · m · v², qui traverse chaque seconde la surface balayée A par le rotor [1]. Comme la masse d’air qui passe chaque seconde vaut ρ · A · v, on obtient la relation (1), où ρ ≈ 1,225 kg/m³ est la masse volumique de l’air et A = π · D² / 4 la surface d’un rotor de diamètre D. La puissance varie donc comme le cube de la vitesse.",
+      use: "On applique (1) en calculant d’abord la surface balayée à partir du diamètre, puis en élevant la vitesse au cube. Cette dépendance au cube explique pourquoi le choix du site compte autant : un site un peu plus venteux produit beaucoup plus. Il faut aussi corriger la masse volumique de l’air quand il fait très chaud ou en altitude, car l’air y est moins dense.",
+      fields: "Cette formule est la base de toute étude de potentiel éolien, des atlas du vent nationaux jusqu’au choix de l’emplacement de chaque machine dans un parc. Elle sert aussi pour les hydroliennes, en remplaçant la masse volumique de l’air par celle de l’eau.",
+      example: "Pour un rotor de 80 m de diamètre, A = π × 80² / 4 ≈ 5 027 m². Sous un vent de 10 m/s, P = 0,5 × 1,225 × 5 027 × 10³ ≈ 3,08 MW. Si le vent tombe à 5 m/s, la puissance est divisée par 2³ = 8 et ne vaut plus que 3,08 / 8 ≈ 385 kW.",
+    },
+    en: {
+      title: "Wind power",
+      lead: "Wind power depends on the cube of its speed: twice the wind gives eight times the power.",
+      definition: "Wind power is the kinetic energy of the air, ½ · m · v², passing each second through the area A swept by the rotor [1]. Since the air mass passing each second is ρ · A · v, this gives relation (1), where ρ ≈ 1.225 kg/m³ is the air density and A = π · D² / 4 the area of a rotor of diameter D. Power therefore varies with the cube of the speed.",
+      use: "Relation (1) is applied by first computing the swept area from the diameter, then cubing the speed. This cube law explains why site choice matters so much: a slightly windier site produces much more. The air density should also be corrected in very hot weather or at altitude, where the air is less dense.",
+      fields: "The formula is the basis of every wind resource study, from national wind atlases to placing each machine in a farm. It also serves for tidal turbines, replacing the air density with that of water.",
+      example: "For an 80 m rotor, A = π × 80² / 4 ≈ 5,027 m². In a 10 m/s wind, P = 0.5 × 1.225 × 5,027 × 10³ ≈ 3.08 MW. If the wind drops to 5 m/s, the power is divided by 2³ = 8 and is only 3.08 / 8 ≈ 385 kW.",
+    },
+  },
+  "Puissance extraite et limite de Betz": {
+    fr: {
+      lead: "Aucune éolienne ne peut capter plus de 59,3 % de la puissance du vent.",
+      definition: "La puissance réellement extraite par une éolienne est la puissance du vent multipliée par le coefficient de puissance C<sub>p</sub>, la part du vent que le rotor capte, selon la relation (1) [1]. La limite de Lanchester-Betz fixe la valeur maximale de ce coefficient à 16/27 ≈ 0,593 : si le rotor arrêtait complètement l’air, celui-ci ne pourrait plus s’écouler, et le meilleur compromis consiste à ralentir le vent jusqu’au tiers de sa vitesse derrière le rotor.",
+      use: "Pour estimer la puissance d’une éolienne, on calcule la puissance du vent, puis on la multiplie par un C<sub>p</sub> réaliste, entre 0,40 et 0,50 pour une bonne machine moderne. La limite de Betz sert de garde-fou : un calcul qui donne C<sub>p</sub> supérieur à 0,593 contient forcément une erreur. On peut aussi retrouver le C<sub>p</sub> d’une machine en divisant sa puissance mesurée par la puissance du vent.",
+      fields: "Les concepteurs de pales cherchent à se rapprocher de cette limite, et les études de rentabilité utilisent des valeurs de C<sub>p</sub> issues des courbes de puissance des fabricants. La même limite s’applique aux hydroliennes non carénées.",
+      example: "Pour le rotor de 80 m sous 10 m/s, la puissance du vent vaut 3,08 MW. La limite de Betz autorise au plus 3,08 × 0,593 ≈ 1,83 MW. Une machine réelle avec C<sub>p</sub> = 0,45 en extrait environ 3,08 × 0,45 ≈ 1,39 MW.",
+    },
+    en: {
+      title: "Extracted power and the Betz limit",
+      lead: "No wind turbine can capture more than 59.3 % of the wind’s power.",
+      definition: "The power actually extracted by a turbine is the wind power multiplied by the power coefficient C<sub>p</sub>, the share of the wind the rotor captures, as in relation (1) [1]. The Lanchester–Betz limit sets this coefficient’s maximum at 16/27 ≈ 0.593: if the rotor stopped the air completely, it could no longer flow through, and the best compromise slows the wind to a third of its speed behind the rotor.",
+      use: "To estimate a turbine’s power, compute the wind power, then multiply by a realistic C<sub>p</sub>, between 0.40 and 0.50 for a good modern machine. The Betz limit acts as a safeguard: a calculation giving C<sub>p</sub> above 0.593 must contain an error. A machine’s C<sub>p</sub> can also be found by dividing its measured power by the wind power.",
+      fields: "Blade designers try to approach this limit, and profitability studies use C<sub>p</sub> values from manufacturers’ power curves. The same limit applies to open tidal turbines.",
+      example: "For the 80 m rotor in 10 m/s wind, the wind power is 3.08 MW. The Betz limit allows at most 3.08 × 0.593 ≈ 1.83 MW. A real machine with C<sub>p</sub> = 0.45 extracts about 3.08 × 0.45 ≈ 1.39 MW.",
+    },
+  },
+  "Le vent en hauteur": {
+    fr: {
+      lead: "Le vent souffle plus fort en hauteur, d’où des mâts toujours plus hauts.",
+      definition: "Près du sol, le frottement sur le terrain freine le vent, qui devient plus fort en hauteur [1]. On décrit cette variation par une loi en puissance, la relation (1), où v<sub>1</sub> est la vitesse mesurée à la hauteur h<sub>1</sub>, v<sub>2</sub> la vitesse à la hauteur h<sub>2</sub>, et α le coefficient de frottement, qui dépend de la rugosité du sol. Une valeur α ≈ 1/7 correspond à un terrain dégagé, et α augmente pour un sol couvert d’obstacles.",
+      use: "On mesure souvent le vent à 10 m, la hauteur standard des stations météo, alors que le moyeu d’une éolienne se trouve bien plus haut. On applique donc (1) pour extrapoler la vitesse à la hauteur du moyeu, puis on calcule la puissance avec la loi du cube. Comme la puissance dépend du cube de la vitesse, un petit gain de vitesse en hauteur donne un gros gain de puissance.",
+      fields: "Cette loi sert aux bureaux d’études pour choisir la hauteur des mâts, aux météorologues pour corriger leurs mesures, et aux ingénieurs en génie civil pour calculer les efforts du vent sur les tours et les ponts.",
+      example: "Avec 4 m/s mesurés à 10 m et α = 0,5, comme à l’examen, le vent à 90 m vaut v = 4 × (90 / 10)<sup>0,5</sup> = 4 × 3 = 12 m/s, et la puissance est multipliée par (12 / 4)³ = 27. Sur un terrain dégagé avec α = 1/7, on trouverait seulement 4 × 9<sup>1/7</sup> ≈ 5,5 m/s.",
+    },
+    en: {
+      title: "Wind at height",
+      lead: "The wind blows harder higher up, hence ever taller towers.",
+      definition: "Near the ground, friction with the terrain slows the wind, which becomes stronger with height [1]. This variation is described by a power law, relation (1), where v<sub>1</sub> is the speed measured at height h<sub>1</sub>, v<sub>2</sub> the speed at height h<sub>2</sub>, and α the friction coefficient, which depends on ground roughness. A value α ≈ 1/7 corresponds to open terrain, and α increases for ground covered with obstacles.",
+      use: "Wind is often measured at 10 m, the standard height of weather stations, while a turbine hub sits much higher. Relation (1) is therefore applied to extrapolate the speed to hub height, then the power is computed with the cube law. Since power depends on the cube of speed, a small speed gain at height gives a large power gain.",
+      fields: "This law helps engineering firms choose tower heights, meteorologists correct their measurements, and civil engineers compute wind loads on towers and bridges.",
+      example: "With 4 m/s measured at 10 m and α = 0.5, as in the exam, the wind at 90 m is v = 4 × (90 / 10)<sup>0.5</sup> = 4 × 3 = 12 m/s, and the power is multiplied by (12 / 4)³ = 27. On open terrain with α = 1/7, one would find only 4 × 9<sup>1/7</sup> ≈ 5.5 m/s.",
+    },
+  },
+};

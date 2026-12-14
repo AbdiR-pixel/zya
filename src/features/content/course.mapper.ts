@@ -28,6 +28,10 @@ export function fingerprint(text: string): string {
   return hash.toString(36);
 }
 
+/** Identifiant d'une carte intégrée : cours, chapitre, nature et texte de la question. */
+export const builtInCardId = (courseId: string, documentId: string, kind: string, key: string) =>
+  `${COURSE_PREFIX}${fingerprint(`${courseId}|${documentId}|${kind}|${key}`)}`;
+
 export type CourseRows = {
   subject: Omit<Subject, 'updatedAt'>;
   documents: Document[];
@@ -43,7 +47,7 @@ export function mapCourse(course: Course, now: number = Date.now()): CourseRows 
   let order = 0;
 
   const base = (documentId: string, kind: string, key: string) => ({
-    id: `${COURSE_PREFIX}${fingerprint(`${course.id}|${documentId}|${kind}|${key}`)}`,
+    id: builtInCardId(course.id, documentId, kind, key),
     subjectId,
     documentId,
     level: 0,
