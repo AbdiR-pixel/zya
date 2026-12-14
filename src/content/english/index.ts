@@ -4,6 +4,7 @@ import type { CourseEnglish } from './types';
 import { circuitsEn } from './circuits';
 import { energieEn } from './energie';
 import { statsEn } from './stats';
+import { mesureEn } from './mesure';
 
 export type { CourseEnglish, EnglishCard, EnglishChapter, EnglishProblem, EnglishQuiz } from './types';
 
@@ -12,6 +13,7 @@ export const ENGLISH: Record<string, CourseEnglish> = {
   circuits: circuitsEn,
   energie: energieEn,
   stats: statsEn,
+  mesure: mesureEn,
 };
 
 let index: Map<string, string> | null = null;
