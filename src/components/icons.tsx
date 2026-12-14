@@ -49,12 +49,6 @@ export const SmileyMeh = icon('SmileyMeh');
 export const Star = icon('Star');
 export const Envelope = icon('Envelope');
 
-/** Noms repris par les composants suiss/ui copiés dans le projet. */
-export const CaretLeftIcon = CaretLeft;
-export const CheckIcon = Check;
-export const ExclamationMarkIcon = ExclamationMark;
-export const MinusIcon = Minus;
-export const XIcon = X;
 
 type Filled = { d: string; evenOdd?: boolean }[];
 
@@ -248,3 +242,10 @@ export const Fingerprint = ashIcon('Fingerprint', [
   'M8.65 22c.21-.66.45-1.32.57-2',
   'M9 6.8a6 6 0 0 1 9 5.2v2',
 ]);
+
+/** Noms repris par les composants suiss/ui copiés dans le projet. */
+export const CaretLeftIcon = CaretLeft;
+export const CheckIcon = Check;
+export const ExclamationMarkIcon = ExclamationMark;
+export const MinusIcon = Minus;
+export const XIcon = X;
