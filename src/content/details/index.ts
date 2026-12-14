@@ -4,6 +4,7 @@ import { builtInCardId, chapterDocumentId } from '@/features/content/course.mapp
 import type { CardDetail, CourseDetails } from './types';
 import { energieDetails } from './energie';
 import { academicDetails } from './academic';
+import { mesureDetails } from './mesure';
 
 export type { CardDetail, CourseDetails, DetailText } from './types';
 
@@ -11,12 +12,14 @@ export type { CardDetail, CourseDetails, DetailText } from './types';
 export const DETAILS: Record<string, CourseDetails> = {
   energie: energieDetails,
   academic: academicDetails,
+  mesure: mesureDetails,
 };
 
 /** Nom anglais des cours qui ont des fiches (le reste de l'app reste en français). */
 export const COURSE_NAME_EN: Record<string, string> = {
   energie: 'Energy systems',
   academic: 'Academic reporting',
+  mesure: 'Measurement and instrumentation',
 };
 
 export type DetailEntry = { course: Course; chapter: Chapter; card: ScrollCard; detail: CardDetail };
