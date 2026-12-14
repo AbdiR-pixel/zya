@@ -119,3 +119,16 @@ docs/                   architecture, design system, handoff, a11y, tests, dépl
 | `docs/accessibility.md` | audit WCAG 2.1 AA |
 | `docs/testing.md` | stratégie de test et plan de recette |
 | `docs/deploy-checklist.md` | avant de mettre l'app sur le téléphone |
+
+## Construire l'APK Android
+
+Le profil `preview` de `eas.json` produit un fichier `.apk` à installer directement sur le téléphone.
+
+```bash
+npm install -g eas-cli
+eas login
+eas init            # une seule fois : relie le projet au compte Expo
+eas build -p android --profile preview
+```
+
+À la fin, EAS donne un lien de téléchargement de l'APK. L'app fonctionne hors ligne ; la sauvegarde et Google ne s'affichent que si `EXPO_PUBLIC_API_URL` est défini au moment du build.
