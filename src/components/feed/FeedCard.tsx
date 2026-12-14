@@ -86,7 +86,12 @@ export function FeedNotion({
             <Rich variant="bodySm" tone="secondary" text={card.explanation} />
           </View>
         ) : null}
-        {onOpen ? <Button label="Lire la fiche" size="md" fullWidth={false} onPress={onOpen} style={styles.open} /> : null}
+        {onOpen ? (
+          // Rangée à part : le bouton garde sa hauteur normale au lieu de remplir la carte.
+          <View style={styles.openRow}>
+            <Button label="Lire la fiche" size="md" fullWidth={false} onPress={onOpen} style={styles.open} />
+          </View>
+        ) : null}
         {card.seenAt ? (
           <View style={[styles.seen, { backgroundColor: tint.soft }]}>
             <Txt raw style={[styles.seenLabel, { color: tint.strong }]}>
@@ -198,7 +203,8 @@ export function FeedQuiz({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: { flex: 1, overflow: 'hidden' },
-  notionBody: { flexGrow: 1, justifyContent: 'center', gap: 12, padding: 24 },
+  // Le texte part du haut : centré, une carte longue débordait et sa première ligne était coupée.
+  notionBody: { flexGrow: 1, justifyContent: 'flex-start', gap: 12, padding: 24, paddingTop: 28 },
   eyebrow: { fontFamily: fontFamilies.bodyBold, fontSize: 11, lineHeight: 14, letterSpacing: 0.8 },
   seen: { alignSelf: 'flex-start', borderRadius: 8, paddingVertical: 3, paddingHorizontal: 8 },
   seenLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 12, lineHeight: 16 },
@@ -208,7 +214,8 @@ const styles = StyleSheet.create({
   tile: { width: 26, height: 26, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   formula: { borderRadius: 18, borderWidth: 2, borderCurve: 'continuous', padding: spacing.md },
   example: { borderLeftWidth: 4, paddingLeft: spacing.sm },
-  open: { alignSelf: 'flex-start' },
+  openRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 4 },
+  open: { flexGrow: 0, flexShrink: 0 },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 14 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 14 },
   options: { gap: 10 },
