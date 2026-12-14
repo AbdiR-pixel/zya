@@ -1,12 +1,14 @@
 import { COURSES } from '../index';
 import { isHardProblem } from '../types';
 import type { CourseEnglish } from './types';
+import { circuitsEn } from './circuits';
 import { energieEn } from './energie';
 
 export type { CourseEnglish, EnglishCard, EnglishChapter, EnglishProblem, EnglishQuiz } from './types';
 
 /** Cours traduits ; un cours absent reste en français seulement. */
 export const ENGLISH: Record<string, CourseEnglish> = {
+  circuits: circuitsEn,
   energie: energieEn,
 };
 
