@@ -3,6 +3,7 @@ import { isHardProblem } from '../types';
 import type { CourseEnglish } from './types';
 import { circuitsEn } from './circuits';
 import { energieEn } from './energie';
+import { statsEn } from './stats';
 
 export type { CourseEnglish, EnglishCard, EnglishChapter, EnglishProblem, EnglishQuiz } from './types';
 
@@ -10,6 +11,7 @@ export type { CourseEnglish, EnglishCard, EnglishChapter, EnglishProblem, Englis
 export const ENGLISH: Record<string, CourseEnglish> = {
   circuits: circuitsEn,
   energie: energieEn,
+  stats: statsEn,
 };
 
 let index: Map<string, string> | null = null;
@@ -58,4 +60,17 @@ export function englishOf(french: string | undefined): string | undefined {
   index ??= buildIndex();
   const en = index.get(french.trim());
   return en && en !== french.trim() ? en : undefined;
+}
+
+/** Mots (2 lettres ou plus) d'un texte, sans balises ni entités. */
+function words(text: string): string {
+  return (text.replace(/<[^>]*>|&[a-z]+;/g, ' ').match(/[A-Za-zÀ-ÖØ-öø-ÿ]{2,}/g) ?? []).join(' ').toLowerCase();
+}
+
+/**
+ * Vrai quand l'anglais ne diffère du français que par les nombres (virgule ou point, espaces) :
+ * « 1,5 » et « 1.5 ». Dans ce cas, inutile d'afficher les deux langues.
+ */
+export function sameWords(french: string, english: string): boolean {
+  return words(french) === words(english);
 }

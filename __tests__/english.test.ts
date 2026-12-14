@@ -1,5 +1,5 @@
 import { COURSES } from '@/content';
-import { ENGLISH, englishOf } from '@/content/english';
+import { ENGLISH, englishOf, sameWords } from '@/content/english';
 import { isHardProblem } from '@/content/types';
 
 /** La version anglaise suit le cours français pas à pas : même nombre et même nature d'éléments. */
@@ -39,5 +39,11 @@ describe('révision bilingue', () => {
     if (!english || !chapter?.cards[0]) return;
     expect(englishOf(chapter.cards[0].t)).toBe(english[chapter.id]?.cards[0]?.t.trim());
     expect(englishOf('Un texte qui n’est dans aucun cours')).toBeUndefined();
+  });
+
+  it('reconnaît quand seuls les nombres changent', () => {
+    expect(sameWords('1,5', '1.5')).toBe(true);
+    expect(sameWords('2 A, 4 A, 0,1 s', '2 A, 4 A, 0.1 s')).toBe(true);
+    expect(sameWords('Un court-circuit', 'A short circuit')).toBe(false);
   });
 });
