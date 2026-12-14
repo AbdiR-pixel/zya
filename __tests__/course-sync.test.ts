@@ -57,7 +57,7 @@ describe('installation des cours', () => {
     expect(await count(db, "SELECT COUNT(*) AS n FROM documents WHERE type = 'course'")).toBe(9);
     expect(await count(db, "SELECT COUNT(*) AS n FROM cards WHERE type = 'flashcard'")).toBe(107);
     expect(await count(db, "SELECT COUNT(*) AS n FROM cards WHERE type = 'mcq'")).toBe(77);
-    expect(await count(db, "SELECT COUNT(*) AS n FROM cards WHERE type = 'problem'")).toBe(30);
+    expect(await count(db, "SELECT COUNT(*) AS n FROM cards WHERE type = 'problem'")).toBe(34);
     const problem = await db.getFirstAsync<{ steps: string }>("SELECT steps FROM cards WHERE type = 'problem' LIMIT 1");
     expect(JSON.parse(problem!.steps).length).toBeGreaterThan(1);
   });

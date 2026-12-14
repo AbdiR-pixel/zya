@@ -1,6 +1,7 @@
 import { t } from '@/i18n';
 import { accountsEnabled, authClient } from './auth-client';
 import { authMessage } from './messages';
+import { authError, sessionUser } from './result';
 
 /**
  * « Continuer avec Google » : affiché seulement si le serveur est configuré (EXPO_PUBLIC_API_URL)
@@ -17,10 +18,11 @@ export type GoogleOutcome = { ok: true } | { ok: false; cancelled: boolean; mess
 export async function signInWithGoogle(callbackPath = '/'): Promise<GoogleOutcome> {
   try {
     const result = await authClient.signIn.social({ provider: 'google', callbackURL: callbackPath });
-    if (result.error) return { ok: false, cancelled: false, message: authMessage(result.error.code, result.error.status) };
+    const error = authError(result);
+    if (error) return { ok: false, cancelled: false, message: authMessage(error.code, error.status) };
     // Fenêtre fermée sans finir : pas d'erreur, mais pas de session non plus.
     const session = await authClient.getSession();
-    if (!session.data?.user) return { ok: false, cancelled: true, message: t('Connexion annulée.') };
+    if (!sessionUser(session)) return { ok: false, cancelled: true, message: t('Connexion annulée.') };
     return { ok: true };
   } catch {
     return { ok: false, cancelled: false, message: t('La connexion a échoué. Vérifie ta connexion Internet puis réessaie.') };

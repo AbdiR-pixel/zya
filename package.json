@@ -68,7 +68,11 @@
       "/node_modules/",
       "/.expo/",
       "/server/",
-      "/__tests__/mocks/"
+      "/__tests__/mocks/",
+      "/zya-heroui-reference/"
+    ],
+    "modulePathIgnorePatterns": [
+      "<rootDir>/zya-heroui-reference/"
     ]
   }
 }

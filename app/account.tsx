@@ -8,6 +8,7 @@ import { forgetMe } from '@/features/account/api';
 import { authClient } from '@/features/account/auth-client';
 import { googleEnabled, signInWithGoogle } from '@/features/account/google';
 import { authMessage } from '@/features/account/messages';
+import { authError } from '@/features/account/result';
 import { GoogleButton } from '@/components/account/GoogleButton';
 import { downloadAndRestore, uploadBackup } from '@/features/account/backup.service';
 import { useAccount } from '@/features/account/useAccount';
@@ -158,10 +159,10 @@ function AccountPanel() {
       message: 'Ton compte, ta sauvegarde en ligne et ton historique IA seront effacés du serveur. Les cours de ce téléphone restent. Cette action est définitive.',
       confirmLabel: 'Supprimer mon compte',
       onConfirm: async () => {
-        const result = await authClient.deleteUser();
-        if (result.error) {
+        const error = authError(await authClient.deleteUser());
+        if (error) {
           toast.show(
-            result.error.status === 401 || result.error.status === 403
+            error.status === 401 || error.status === 403
               ? 'Reconnecte-toi, puis recommence la suppression.'
               : 'La suppression a échoué. Réessaie.',
             'error',

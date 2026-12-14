@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Rich } from '@/components/content/Rich';
-import { CaretLeft } from '@/components/icons';
+import { CaretLeft, XCircle } from '@/components/icons';
 import { Button, EmptyState, IconButton, Segmented, Txt } from '@/components/kit';
 import { COURSE_NAME_EN, findDetail, readingMinutes } from '@/content/details';
 import { fontFamilies } from '@/constants/typography';
@@ -33,7 +33,7 @@ export default function NotionScreen() {
   if (!entry) {
     return (
       <View style={[styles.root, styles.missing, { backgroundColor: colors.canvas, paddingTop: insets.top }]}>
-        <EmptyState mascot title="Cette fiche n’existe pas." description="La carte n’a pas encore de fiche détaillée." actionLabel="Retour au fil" onAction={back} />
+        <EmptyState icon={XCircle} mascot title="Cette fiche n’existe pas." description="La carte n’a pas encore de fiche détaillée." actionLabel="Retour au fil" onAction={back} />
       </View>
     );
   }
