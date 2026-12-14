@@ -1,9 +1,9 @@
-import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
 import { File, Paths } from 'expo-file-system';
 import { copyAsync, getInfoAsync } from 'expo-file-system/legacy';
 import { Image } from 'react-native';
 
-/** Formats que le téléphone sait afficher partout. Le HEIC des iPhone ou de certains Android ne l'est pas. */
+/** Formats que le téléphone sait afficher partout. Le recadrage réenregistre d'ordinaire la photo en JPEG. */
 const FORMATS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 /** Au-delà, la photo prend trop de place pour un simple avatar. */
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -28,21 +28,27 @@ function checkDisplays(uri: string): Promise<void> {
 }
 
 /**
- * Photo de profil : choisie dans le téléphone, copiée dans le dossier de l'app.
- * Elle ne quitte jamais le téléphone. Un nouveau nom à chaque fois évite l'ancienne image en cache.
- * Le cercle de l'avatar la recadre au carré à l'affichage.
+ * Photo de profil : choisie dans la galerie, recadrée au carré, puis copiée dans le dossier de l'app
+ * pour survivre au vidage du cache. Elle ne quitte jamais le téléphone.
+ * Un nouveau nom à chaque fois évite l'ancienne image en cache.
  */
 export async function pickProfilePhoto(previous: string | null): Promise<string | null> {
-  const result = await DocumentPicker.getDocumentAsync({ type: ['image/jpeg', 'image/png', 'image/webp'], multiple: false, copyToCacheDirectory: true });
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsEditing: true,
+    aspect: [1, 1],
+    quality: 0.6,
+  });
   if (result.canceled) return null;
   const asset = result.assets[0];
   if (!asset) return null;
-  const extension = FORMATS[(asset.mimeType ?? '').toLowerCase()];
+  const fromName = asset.uri.split('.').pop()?.toLowerCase() ?? '';
+  const extension = FORMATS[(asset.mimeType ?? `image/${fromName}`).toLowerCase()];
   if (!extension) {
     if (__DEV__) console.warn('[photo] format refusé', asset.mimeType, asset.uri);
     throw new PhotoError('format');
   }
-  if (asset.size && asset.size > MAX_BYTES) throw new PhotoError('size');
+  if (asset.fileSize && asset.fileSize > MAX_BYTES) throw new PhotoError('size');
   let saved = new File(Paths.document, `profile-${Date.now()}.${extension}`).uri;
   // Copie native dans le dossier de l'app : rien ne passe par la mémoire, même pour une grosse photo.
   try {
@@ -50,7 +56,7 @@ export async function pickProfilePhoto(previous: string | null): Promise<string 
     const info = await getInfoAsync(saved);
     if (!info.exists || !info.size) throw new Error('copie vide');
   } catch (error) {
-    // Expo Go peut refuser de lire le cache du sélecteur : on garde alors la copie du cache.
+    // Si la copie échoue malgré tout, on garde le fichier du sélecteur plutôt que rien.
     if (__DEV__) console.warn('[photo] copie impossible, on garde le fichier du sélecteur', asset.uri, error);
     removeProfilePhoto(saved);
     saved = asset.uri;

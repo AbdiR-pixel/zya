@@ -41,6 +41,14 @@
         {
           "faceIDPermission": "Zya utilise Face ID pour garder tes cours privés."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Zya ouvre ta galerie pour choisir ta photo de profil.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
