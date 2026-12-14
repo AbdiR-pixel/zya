@@ -31,8 +31,8 @@ describe('accueil Zya', () => {
     expect(hello(new Date(2026, 0, 1, 21))).toBe('Bonsoir');
   });
 
-  it('couleurs des cours : circuits soleil, stats ciel, énergie corail, mesure lilas', () => {
+  it('couleurs des cours : circuits soleil, stats ciel, énergie corail, mesure lilas, reporting baie', () => {
     const moods = Object.fromEntries([...COURSES, ...UPCOMING].map((course) => [course.id, course.mood]));
-    expect(moods).toEqual({ circuits: 'sun', stats: 'sky', energie: 'coral', mesure: 'lilac' });
+    expect(moods).toEqual({ circuits: 'sun', stats: 'sky', energie: 'coral', mesure: 'lilac', academic: 'berry' });
   });
 });

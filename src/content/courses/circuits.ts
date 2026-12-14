@@ -195,7 +195,15 @@ export const circuits = defineCourse({
           "v(t) = v<sub>ss</sub> + (A<sub>1</sub> + A<sub>2</sub>t)e<sup>−2t</sup>, avec v<sub>ss</sub> = V<sub>s</sub> = 10 V.",
           "v(0) = 0 → 10 + A<sub>1</sub> = 0 → A<sub>1</sub> = −10.",
           "dv(0)/dt = i(0)/C = 0. Or dv/dt(0) = −2A<sub>1</sub> + A<sub>2</sub> = 20 + A<sub>2</sub> = 0 → A<sub>2</sub> = −20."
-        ], ans: "v(t) = 10 − (10 + 20t)e<sup>−2t</sup> V", check: "On vérifie que v'' + 4v' + 4v = 40 = V<sub>s</sub>/(LC). ✔" }
+        ], ans: "v(t) = 10 − (10 + 20t)e<sup>−2t</sup> V", check: "On vérifie que v'' + 4v' + 4v = 40 = V<sub>s</sub>/(LC). ✔" },
+      { type: "pb", q: "Examen, exercice 1. RLC parallèle alimenté par une source de courant de 24 mA (échelon à t = 0) : R = 625 Ω, L = 25 mH, C = 25 nF, avec v<sub>C</sub>(0) = 0 et i<sub>L</sub>(0) = 0. Trouve i<sub>L</sub>(t).", steps: [
+          "α = 1/(2RC) = 1/(2 × 625 × 25×10⁻⁹) = <b>32 000 s⁻¹</b>.",
+          "ω<sub>0</sub> = 1/√(LC) = 1/√(625×10⁻¹²) = <b>40 000 rad/s</b>. α &lt; ω<sub>0</sub> : sous-amorti.",
+          "ω<sub>d</sub> = √(ω<sub>0</sub>² − α²) = √(1,6×10⁹ − 1,024×10⁹) = <b>24 000 rad/s</b>.",
+          "Régime final : en continu la bobine est un court-circuit, tout le courant passe par elle : i<sub>L</sub>(∞) = 24 mA.",
+          "Forme : i<sub>L</sub>(t) = 24 + e<sup>−32 000t</sup>(A<sub>1</sub> cos 24 000t + A<sub>2</sub> sin 24 000t) mA.",
+          "i<sub>L</sub>(0) = 0 → A<sub>1</sub> = −24 mA. di<sub>L</sub>/dt(0) = v<sub>C</sub>(0)/L = 0 → −αA<sub>1</sub> + ω<sub>d</sub>A<sub>2</sub> = 0 → A<sub>2</sub> = αA<sub>1</sub>/ω<sub>d</sub> = <b>−32 mA</b>."
+        ], ans: "i<sub>L</sub>(t) = 24 − e<sup>−32 000t</sup>(24 cos 24 000t + 32 sin 24 000t) mA", check: "À t = 0 : 24 − 24 = 0 ✔ ; quand t → ∞ : 24 mA ✔." }
     ]
   },
 

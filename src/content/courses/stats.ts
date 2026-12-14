@@ -60,7 +60,14 @@ export const stats = defineCourse({
           "Effectifs cumulés : 5, 17, 35, 45, 50. N/2 = 25 → classe [20;30[ : Me = 20 + (25 − 17)/18 × 10 = <b>24,44</b>.",
           "N/4 = 12,5 → [10;20[ : Q1 = 10 + (12,5 − 5)/12 × 10 = <b>16,25</b>. 3N/4 = 37,5 → [30;40[ : Q3 = 30 + (37,5 − 35)/10 × 10 = <b>32,5</b>.",
           "Classe modale [20;30[ : Δ<sub>1</sub> = 18 − 12 = 6, Δ<sub>2</sub> = 18 − 10 = 8 → Mo = 20 + 6/14 × 10 = <b>24,29</b>."
-        ], ans: "x̄ = 24,6 ; V = 123,84 ; Me ≈ 24,44 ; Q1 = 16,25 ; Q3 = 32,5 ; Mo ≈ 24,29" }
+        ], ans: "x̄ = 24,6 ; V = 123,84 ; Me ≈ 24,44 ; Q1 = 16,25 ; Q3 = 32,5 ; Mo ≈ 24,29" },
+      { type: "pb", q: "Examen, exercice 2 B. Un cycliste fait l'aller à v<sub>1</sub> = 30 km/h et le retour à v<sub>2</sub> = 20 km/h sur la même distance d. Montre que sa vitesse moyenne est la moyenne harmonique de v<sub>1</sub> et v<sub>2</sub>, puis calcule-la.", steps: [
+          "Durées : aller t<sub>1</sub> = d/v<sub>1</sub>, retour t<sub>2</sub> = d/v<sub>2</sub>.",
+          "Vitesse moyenne = distance totale / temps total = 2d / (d/v<sub>1</sub> + d/v<sub>2</sub>).",
+          "On simplifie par d : v<sub>m</sub> = 2 / (1/v<sub>1</sub> + 1/v<sub>2</sub>) : c'est la <b>moyenne harmonique</b>.",
+          "v<sub>m</sub> = 2 / (1/30 + 1/20) = 2 / (5/60) = <b>24 km/h</b>.",
+          "La moyenne arithmétique (25 km/h) est fausse : le cycliste passe plus de temps au retour, à la vitesse lente."
+        ], ans: "v<sub>m</sub> = 24 km/h (et non 25 km/h)", check: "Avec d = 60 km : 2 h à l'aller, 3 h au retour, 120 km en 5 h = 24 km/h. ✔" }
     ]
   },
 
@@ -149,7 +156,15 @@ export const stats = defineCourse({
           "P(X ≥ 15) : z = (15 − 12)/3 = 1 → 1 − Φ(1) = 1 − 0,8413 = <b>0,1587</b>, soit environ 15,9 %.",
           "Top 10 % : on cherche x tel que P(X ≤ x) = 0,90 → z = 1,28.",
           "x = μ + zσ = 12 + 1,28 × 3 = <b>15,84</b>."
-        ], ans: "≈ 15,9 % ont au moins 15 ; il faut environ 15,8 pour le top 10 %" }
+        ], ans: "≈ 15,9 % ont au moins 15 ; il faut environ 15,8 pour le top 10 %" },
+      { type: "pb", q: "Examen, exercice 2 A. La longueur X d'une bobine de fil suit N(50 ; 0,2) (σ = 0,2 m). Calcule P(X &lt; 50,19), P(X &gt; 50,16), P(50,16 &lt; X &lt; 50,19), puis le réel a tel que P(50 − a ≤ X ≤ 50 + a) = 0,9.", steps: [
+          "On centre et réduit : Z = (X − 50)/0,2.",
+          "P(X &lt; 50,19) = P(Z &lt; 0,95) = <b>0,8289</b> : environ 83 % des bobines mesurent moins de 50,19 m.",
+          "P(X &gt; 50,16) = 1 − P(Z &lt; 0,8) = 1 − 0,7881 = <b>0,2119</b>.",
+          "P(50,16 &lt; X &lt; 50,19) = 0,8289 − 0,7881 = <b>0,0408</b> : environ 4 % des bobines.",
+          "P(−a/0,2 ≤ Z ≤ a/0,2) = 2Φ(a/0,2) − 1 = 0,9 → Φ(a/0,2) = 0,95 → a/0,2 = 1,645 → <b>a ≈ 0,329 m</b>.",
+          "Interprétation : 90 % des bobines mesurent entre 49,671 m et 50,329 m."
+        ], ans: "0,8289 ; 0,2119 ; 0,0408 ; a ≈ 0,329 m", check: "0,8289 + 0,2119 − 1 = 0,0408 : on retrouve la probabilité de l'intervalle. ✔" }
     ]
   },
 
@@ -232,7 +247,16 @@ export const stats = defineCourse({
           "F = 31/1,333 = <b>23,25</b> &gt; 4,256 → H<sub>0</sub> rejetée. η² = 62/74 = 83,8 %.",
           "LSD = 2,262 × √(1,333 × (1/4 + 1/4)) = 2,262 × 0,816 = <b>1,85</b>.",
           "Toute paire de moyennes qui s'écarte de plus de 1,85 est significativement différente."
-        ], ans: "SCR = 12 ; CMF = 31 ; CMR = 1,333 ; F = 23,25 ; LSD ≈ 1,85" }
+        ], ans: "SCR = 12 ; CMF = 31 ; CMR = 1,333 ; F = 23,25 ; LSD ≈ 1,85" },
+      { type: "pb", q: "Examen, exercice 3 (vaccin). Taux d'anticorps : sans adjuvant 1, 3, 3, 0, 1 ; avec alumine 2, 4, 5, 4, 3, 6 ; avec phosphates 1, 4, 2, 3, 3. La présence d'un adjuvant change-t-elle l'efficacité au seuil de 5 % (F(2 ; 13) = 3,806) ? Si oui, quels groupes diffèrent (LSD, t(0,975 ; 13) = 2,160) ? Et la nature de l'adjuvant compte-t-elle ?", steps: [
+          "Conditions : groupes indépendants, données à peu près normales, variances proches (homogénéité).",
+          "Moyennes : sans = 8/5 = 1,6 ; alumine = 24/6 = 4 ; phosphates = 13/5 = 2,6. N = 16, G = 45/16 = 2,8125.",
+          "SCF = 5(1,6 − 2,8125)² + 6(4 − 2,8125)² + 5(2,6 − 2,8125)² = 7,35 + 8,46 + 0,23 = <b>16,04</b>.",
+          "SCR = 6,8 (sans) + 10 (alumine) + 5,2 (phosphates) = <b>22,4</b>. Vérification : SCT = 165 − 45²/16 = 38,44 = 16,04 + 22,4.",
+          "CMF = 16,04/2 = 8,02 ; CMR = 22,4/13 = 1,723 ; F = 8,02/1,723 ≈ <b>4,65</b> &gt; 3,806 → H<sub>0</sub> rejetée : l'adjuvant a un effet.",
+          "LSD : sans/alumine (5 et 6 sujets) = 2,160 × √(1,723 × (1/5 + 1/6)) ≈ 1,72 ; |1,6 − 4| = 2,4 &gt; 1,72 → différence. Sans/phosphates : LSD ≈ 1,79 et |1,6 − 2,6| = 1 → non. Alumine/phosphates : LSD ≈ 1,72 et |4 − 2,6| = 1,4 → non.",
+          "Nature de l'adjuvant : alumine contre phosphates n'est pas significatif ; seule l'alumine améliore nettement le vaccin par rapport à l'absence d'adjuvant."
+        ], ans: "F ≈ 4,65 &gt; 3,806 : l'adjuvant compte ; seule la différence sans adjuvant / alumine est significative", check: "Test entre alumine et phosphates seuls : F(1 ; 9) ≈ 3,17 &lt; 5,117, même conclusion. ✔" }
     ]
   }
   ]

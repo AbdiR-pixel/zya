@@ -4,7 +4,7 @@
 
 ## Le projet
 **Zya** : copie d'ASH (dépôt `ash-app`, à ne pas modifier) pour les cours d'électrotechnique de la copine de l'auteur. Même code, même design, même moteur de révision ; seuls changent le nom et le contenu : ses cours sont **intégrés à l'app** (`src/content`), en français.
-- Cours installés : Circuits électriques (chapitres 3 à 6) et Statistique et analyse de données. À venir : Systèmes énergétiques, Mesure et instrumentation (voir `docs/adding-a-course.md`).
+- Cours installés : Circuits électriques (chapitres 3 à 6), Statistique et analyse de données, Mesure et instrumentation, Systèmes énergétiques (chapitres 4 à 6) et Academic reporting. Aucun cours annoncé (`UPCOMING` vide). Ajouter un cours : voir `docs/adding-a-course.md`.
 - Deux fonctions propres à Zya : le **Fil** (onglet, cartes plein écran à faire défiler, quiz flash toutes les 4 cartes, favoris, « À revoir ») et les **Problèmes difficiles** (mode de révision `problems`, solution dévoilée étape par étape).
 - Le reste vient d'ASH tel quel : matières ajoutées à la main, import PDF/texte, sessions Leitner, examens, progrès, Bloub, compte facultatif.
 Utilisatrice principale : une étudiante. Pays de l'auteur : Djibouti (langue de l'UI : français).
