@@ -110,14 +110,14 @@ export function ExplanationPanel({ card, onSave }: ExplanationPanelProps) {
         </>
       ) : loading ? (
         <Txt variant="bodySm" tone="muted">
-          Bloub cherche une explication plus simple…
+          Zya cherche une explication plus simple…
         </Txt>
       ) : editing ? (
         <>
           {explanation === null && !fiche ? (
             <Txt variant="bodySm">
               {account.signedIn
-                ? 'Bloub n’a pas trouvé d’explication cette fois. Écris la tienne, avec tes mots, pour la prochaine fois.'
+                ? 'Zya n’a pas trouvé d’explication cette fois. Écris la tienne, avec tes mots, pour la prochaine fois.'
                 : 'Cette carte n’a pas encore d’explication. Sans compte, l’app n’utilise pas d’IA et n’invente rien : écris la tienne, avec tes mots.'}
             </Txt>
           ) : null}

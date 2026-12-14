@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { PanResponder, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -14,40 +14,65 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import type { MoodColor } from '@/constants/colors';
-import { moodSpec, type BloubMood, type Eyes, type Brows, type Mouth, type Prop } from './bloub-moods';
+import { moodSpec, type BloubMood, type Eyes, type Brows, type MoodSpec, type Mouth, type Prop } from './bloub-moods';
 import { motion } from '@/constants/motion';
 import { fontFamilies } from '@/constants/typography';
 import { haptics } from '@/lib/haptics';
+import { t } from '@/i18n';
 import { useTheme } from '@/theme';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 export { MOODS, moodSpec, type BloubMood } from './bloub-moods';
 
 /* ------------------------------------------------------------------ Géométrie */
 
-/** Fenêtre du logo (grille 512) : le visage. */
-const FACE = 255;
-const FACE_R = 50;
-const VIEWBOX = '80 60 350 360';
-
 /**
- * Corps : les deux blocs du logo. `s` écarte le bloc du haut (vers le haut et la droite) :
- * le corps s'étire comme une pâte, les congés deviennent un cou. À s = 0, c'est le logo exact.
+ * Zya : le chaton assis (maquette Framer « Un chaton à la place de Bloub », version B).
+ * Grille 320 : la queue enroulée, le corps en poire, le ventre clair, les pattes,
+ * puis la tête et ses oreilles. `s` (étirement) lève la tête : le cou s'allonge.
  */
-function bodyPath(s: number): string {
+const VIEWBOX = '0 0 320 320';
+/** Centre du visage, sur la tête. */
+const FACE_X = 160;
+const FACE_Y = 102;
+
+const TAIL = 'M196 292C262 296 292 248 280 214C272 192 252 188 244 198';
+const BODY = 'M160 147C93 147 77 224 83 275Q85 296 107 296H213Q235 296 237 275C243 224 227 147 160 147Z';
+const BELLY = 'M128 232A32 40 0 1 0 192 232A32 40 0 1 0 128 232Z';
+const PAWS = 'M112 291A21 13 0 1 0 154 291A21 13 0 1 0 112 291ZM166 291A21 13 0 1 0 208 291A21 13 0 1 0 166 291Z';
+
+function earsPath(s: number): string {
   'worklet';
-  const ax = s * 0.5;
-  const ay = -s;
-  const X = (x: number) => x + ax;
-  const Y = (y: number) => y + ay;
+  const dy = -s * 0.5;
+  return `M96 ${93 + dy}L107 ${16 + dy}L157 ${61 + dy}ZM224 ${93 + dy}L213 ${16 + dy}L163 ${61 + dy}Z`;
+}
+
+function innerEarsPath(s: number): string {
+  'worklet';
+  const dy = -s * 0.5;
+  return `M112 ${75 + dy}L116 ${43 + dy}L139 ${64 + dy}ZM208 ${75 + dy}L204 ${43 + dy}L181 ${64 + dy}Z`;
+}
+
+function headPath(s: number): string {
+  'worklet';
+  const cy = 101 - s * 0.5;
+  return `M83 ${cy}A77 64 0 1 0 237 ${cy}A77 64 0 1 0 83 ${cy}Z`;
+}
+
+/** Nez et moustaches : ce qui fait le chat, quelle que soit l'humeur. */
+function nosePath(cx: number, cy: number): string {
+  'worklet';
+  return `M${cx - 7} ${cy + 9}H${cx + 7}L${cx} ${cy + 16}Z`;
+}
+
+function whiskersPath(cx: number, cy: number): string {
+  'worklet';
   return (
-    `M${X(255)} ${Y(105)}H${X(355)}A50 50 0 0 1 ${X(405)} ${Y(155)}V${Y(255)}A50 50 0 0 1 ${X(355)} ${Y(305)}` +
-    `L355 305A50 50 0 0 0 305 355A50 50 0 0 1 255 405H155A50 50 0 0 1 105 355V255A50 50 0 0 1 155 205` +
-    `A50 50 0 0 0 205 155L${X(205)} ${Y(155)}A50 50 0 0 1 ${X(255)} ${Y(105)}Z`
+    `M${cx - 44} ${cy + 12}L${cx - 80} ${cy + 4}M${cx - 44} ${cy + 22}L${cx - 80} ${cy + 26}` +
+    `M${cx + 44} ${cy + 12}L${cx + 80} ${cy + 4}M${cx + 44} ${cy + 22}L${cx + 80} ${cy + 26}`
   );
 }
 
@@ -62,7 +87,7 @@ function ellipse(cx: number, cy: number, rx: number, ry: number): string {
   return `M${cx - rx} ${cy}A${rx} ${ry} 0 1 0 ${cx + rx} ${cy}A${rx} ${ry} 0 1 0 ${cx - rx} ${cy}Z`;
 }
 
-const EYE_DX = 21;
+const EYE_DX = 28;
 
 function eyesPath(kind: Eyes, cx: number, cy: number, lx: number, ly: number, blink: number): string {
   'worklet';
@@ -333,6 +358,24 @@ function Dot({ t, index, size, color }: { t: SharedValue<number>; index: number;
   return <Animated.View style={[{ width: size, height: size, borderRadius: size, backgroundColor: color }, style]} />;
 }
 
+/* -------------------------------------------------------------- Réactions */
+
+/**
+ * Ce que Zya ressent quand on le touche, par-dessus son humeur du moment.
+ * Trop de tapes d'affilée : il s'énerve. Une caresse : il ronronne.
+ */
+type Reaction = 'angry' | 'purr';
+const REACTIONS: Record<Reaction, MoodSpec> = {
+  angry: { body: 'coral', eyes: 'open', brows: 'focused', mouth: 'frown', cheeks: false, move: 'shiver', prop: 'exclaim', look: [0, 0], blink: false },
+  purr: { body: 'ink', eyes: 'closed', brows: 'none', mouth: 'smile', cheeks: true, move: 'pulse', prop: 'hearts', blink: false },
+};
+/** Tapes tolérées dans la fenêtre avant qu'il s'énerve. */
+const TAPS_BEFORE_ANGRY = 5;
+const TAP_WINDOW_MS = 2000;
+/** Distance du doigt (px) qui compte comme une caresse. */
+const STROKE_PX = 40;
+const REACTION_MS = 2400;
+
 /* -------------------------------------------------------------------- Bloub */
 
 export type BloubProps = {
@@ -340,24 +383,28 @@ export type BloubProps = {
   mood?: BloubMood;
   /** Cligne des yeux et regarde autour de lui de temps en temps. */
   blinking?: boolean;
-  /** Réagit quand on le touche (il s'écrase, cligne, et vibre légèrement). */
+  /** Réagit au toucher : une tape le fait sursauter, trop de tapes l'énervent, une caresse le fait ronronner. */
   pokable?: boolean;
   /** Zya : corps toujours à l'encre, quelle que soit l'humeur (visage et accessoire changent). */
   ink?: boolean;
 };
 
 /**
- * Bloub, le compagnon de révision : le logo ASH qui prend vie.
- * Corps = les deux blocs (ils s'étirent, se tassent, se décalent) ; visage = la fenêtre ronde.
+ * Zya, le chaton compagnon de révision (Bloub reste la mascotte d'ASH ;
+ * le composant garde son nom pour ne rien casser ailleurs).
+ * La tête se lève, le corps se tasse ; les yeux, la bouche et l'accessoire suivent l'humeur.
  * Chaque humeur change sa couleur, son visage, son mouvement et son accessoire.
  * Mouvement réduit : la pose et l'accessoire restent, sans mouvement.
  */
 export function Bloub({ size = 96, mood = 'idle', blinking = true, pokable = false, ink = false }: BloubProps) {
   const { colors, reduceMotion } = useTheme();
-  const spec = moodSpec(mood);
-  const inkBody = ink || spec.body === 'ink';
-  const bodyColor = inkBody ? colors.bloub.body : colors.mood[spec.body as Exclude<typeof spec.body, 'ink'>].fill;
-  const accent = inkBody ? colors.mood.sun.fill : colors.mood[spec.body as Exclude<typeof spec.body, 'ink'>].strong;
+  const [reaction, setReaction] = useState<Reaction | null>(null);
+  const spec = reaction ? REACTIONS[reaction] : moodSpec(mood);
+  // Zya garde son pelage soleil, sauf quand il s'énerve : il rougit.
+  const inkBody = spec.body === 'ink' || (ink && reaction !== 'angry');
+  // Le chaton de Zya est soleil au repos ; une humeur colorée garde sa couleur.
+  const bodyColor = inkBody ? colors.mood.sun.fill : colors.mood[spec.body as Exclude<typeof spec.body, 'ink'>].fill;
+  const accent = inkBody ? colors.ink : colors.mood[spec.body as Exclude<typeof spec.body, 'ink'>].strong;
   const featureColor = colors.bloub.body;
 
   const stretch = useSharedValue(0);
@@ -489,6 +536,17 @@ export function Bloub({ size = 96, mood = 'idle', blinking = true, pokable = fal
     return () => all.forEach((value) => cancelAnimation(value));
   }, [lift, pulse, reduceMotion, shake, spec.move, squash, stretch, tilt]);
 
+  const taps = useRef<number[]>([]);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+  const react = (next: Reaction) => {
+    setReaction(next);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setReaction(null), REACTION_MS);
+  };
+
   const poke = () => {
     haptics.tap();
     if (reduceMotion) return;
@@ -496,6 +554,56 @@ export function Bloub({ size = 96, mood = 'idle', blinking = true, pokable = fal
     stretch.value = withSequence(withTiming(0, { duration: 90 }), withSpring(16, motion.bounce), withSpring(spec.move === 'proud' ? 18 : 0, motion.alive));
     blink.value = withSequence(withTiming(1, { duration: 60 }), withTiming(0, { duration: 160 }));
   };
+
+  const tap = () => {
+    const now = Date.now();
+    taps.current = taps.current.filter((time) => now - time < TAP_WINDOW_MS).concat(now);
+    if (reaction === 'angry' || taps.current.length >= TAPS_BEFORE_ANGRY) {
+      taps.current = [];
+      haptics.warning();
+      react('angry');
+      return;
+    }
+    poke();
+  };
+
+  const stroke = () => {
+    taps.current = [];
+    haptics.select();
+    react('purr');
+  };
+
+  // Le responder est créé une fois : il appelle toujours la dernière version de tap/stroke.
+  const handlers = useRef({ tap, stroke });
+  handlers.current = { tap, stroke };
+  const responder = useMemo(() => {
+    let travel = 0;
+    let moved = 0;
+    let prev = { dx: 0, dy: 0 };
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      // Une caresse ne doit pas être volée par le défilement de la page.
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => {
+        travel = 0;
+        moved = 0;
+        prev = { dx: 0, dy: 0 };
+      },
+      onPanResponderMove: (_event, g) => {
+        const step = Math.hypot(g.dx - prev.dx, g.dy - prev.dy);
+        prev = { dx: g.dx, dy: g.dy };
+        travel += step;
+        moved += step;
+        if (travel >= STROKE_PX) {
+          travel = 0;
+          handlers.current.stroke();
+        }
+      },
+      onPanResponderRelease: () => {
+        if (moved < 12) handlers.current.tap();
+      },
+    });
+  }, []);
 
   const wrapperStyle = useAnimatedStyle(() => ({
     transform: [
@@ -507,34 +615,53 @@ export function Bloub({ size = 96, mood = 'idle', blinking = true, pokable = fal
       { scaleX: 2 - squash.value },
     ],
   }));
-  const bodyProps = useAnimatedProps(() => ({
-    d: bodyPath(stretch.value),
-    fill: interpolateColor(tint.value, [0, 1], [fromColor.value, toColor.value]),
-  }));
-  const faceProps = useAnimatedProps(() => ({ cx: FACE + stretch.value * 0.25, cy: FACE - stretch.value * 0.5 }));
+  const fur = () => {
+    'worklet';
+    return interpolateColor(tint.value, [0, 1], [fromColor.value, toColor.value]);
+  };
+  const tailProps = useAnimatedProps(() => ({ stroke: fur() }));
+  const bodyProps = useAnimatedProps(() => ({ fill: fur() }));
+  const pawsProps = useAnimatedProps(() => ({ fill: fur() }));
+  const earsProps = useAnimatedProps(() => ({ d: earsPath(stretch.value), fill: fur() }));
+  const innerEarsProps = useAnimatedProps(() => ({ d: innerEarsPath(stretch.value) }));
+  const headProps = useAnimatedProps(() => ({ d: headPath(stretch.value), fill: fur() }));
+  const faceY = () => {
+    'worklet';
+    return FACE_Y - stretch.value * 0.5;
+  };
+  const noseProps = useAnimatedProps(() => ({ d: nosePath(FACE_X, faceY()) }));
+  const whiskersProps = useAnimatedProps(() => ({ d: whiskersPath(FACE_X, faceY()) }));
   const eyesKind = spec.eyes;
   const strokeEyes = eyesKind === 'happy' || eyesKind === 'closed' || eyesKind === 'squint';
   const eyesProps = useAnimatedProps(() => ({
-    d: eyesPath(eyesKind, FACE + stretch.value * 0.25, FACE - stretch.value * 0.5, lookX.value, lookY.value, blink.value),
+    d: eyesPath(eyesKind, FACE_X, faceY(), lookX.value, lookY.value, blink.value),
   }));
   const browsKind = spec.brows;
-  const browsProps = useAnimatedProps(() => ({ d: browsPath(browsKind, FACE + stretch.value * 0.25, FACE - stretch.value * 0.5, lookX.value) }));
+  const browsProps = useAnimatedProps(() => ({ d: browsPath(browsKind, FACE_X, faceY(), lookX.value) }));
   const mouthKind = spec.mouth;
   const strokeMouth = mouthKind === 'smile' || mouthKind === 'flat' || mouthKind === 'frown' || mouthKind === 'wavy';
-  const mouthProps = useAnimatedProps(() => ({ d: mouthPath(mouthKind, FACE + stretch.value * 0.25, FACE - stretch.value * 0.5) }));
+  // La bouche descend un peu sous le nez.
+  const mouthProps = useAnimatedProps(() => ({ d: mouthPath(mouthKind, FACE_X, faceY() + 4) }));
   const cheeksProps = useAnimatedProps(() => {
-    const cx = FACE + stretch.value * 0.25;
-    const cy = FACE - stretch.value * 0.5;
-    return { d: ellipse(cx - 35, cy + 11, 8, 5) + ellipse(cx + 35, cy + 11, 8, 5) };
+    const cy = faceY();
+    return { d: ellipse(FACE_X - 40, cy + 12, 9, 6) + ellipse(FACE_X + 40, cy + 12, 9, 6) };
   });
 
+  const outline = { stroke: colors.ink, strokeWidth: 9, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
   const body = (
     <View style={{ width: size, height: size }}>
       <Animated.View style={wrapperStyle}>
         <Svg width={size} height={size} viewBox={VIEWBOX}>
-          <AnimatedPath animatedProps={bodyProps} />
-          <AnimatedCircle r={FACE_R} fill={colors.bloub.face} animatedProps={faceProps} />
+          <Path d={TAIL} fill="none" stroke={colors.ink} strokeWidth={36} strokeLinecap="round" />
+          <AnimatedPath d={TAIL} fill="none" strokeWidth={18} strokeLinecap="round" animatedProps={tailProps} />
+          <AnimatedPath d={BODY} {...outline} animatedProps={bodyProps} />
+          <Path d={BELLY} fill={colors.bloub.face} />
+          <AnimatedPath d={PAWS} {...outline} strokeWidth={8} animatedProps={pawsProps} />
+          <AnimatedPath {...outline} animatedProps={earsProps} />
+          <AnimatedPath fill={colors.mood.coral.fill} fillOpacity={0.55} animatedProps={innerEarsProps} />
+          <AnimatedPath {...outline} animatedProps={headProps} />
           {spec.cheeks ? <AnimatedPath animatedProps={cheeksProps} fill={colors.mood.berry.fill} fillOpacity={0.55} /> : null}
+          <AnimatedPath animatedProps={whiskersProps} fill="none" stroke={featureColor} strokeWidth={5} strokeLinecap="round" />
           <AnimatedPath
             animatedProps={eyesProps}
             fill={strokeEyes ? 'none' : featureColor}
@@ -546,6 +673,7 @@ export function Bloub({ size = 96, mood = 'idle', blinking = true, pokable = fal
           {spec.brows !== 'none' ? (
             <AnimatedPath animatedProps={browsProps} fill="none" stroke={featureColor} strokeWidth={6} strokeLinecap="round" />
           ) : null}
+          <AnimatedPath animatedProps={noseProps} fill={featureColor} stroke={featureColor} strokeWidth={4} strokeLinejoin="round" />
           {spec.mouth !== 'none' ? (
             <AnimatedPath
               animatedProps={mouthProps}
@@ -569,9 +697,18 @@ export function Bloub({ size = 96, mood = 'idle', blinking = true, pokable = fal
     );
   }
   return (
-    <Pressable onPress={poke} accessibilityRole="button" accessibilityLabel="Bloub" accessibilityHint="Le toucher le fait réagir" hitSlop={8}>
+    <View
+      {...responder.panHandlers}
+      hitSlop={8}
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={t('Zya, le chaton')}
+      accessibilityHint={t('Tape pour le faire réagir, caresse-le pour qu’il ronronne')}
+      accessibilityActions={[{ name: 'activate' }]}
+      onAccessibilityAction={() => handlers.current.tap()}
+    >
       {body}
-    </Pressable>
+    </View>
   );
 }
 

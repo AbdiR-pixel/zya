@@ -134,7 +134,7 @@ export default function HomeScreen() {
             mood="curious"
             icon={BookOpen}
             title="Tu n’as encore aucune matière."
-            description="Ajoute ton premier cours : Bloub en fera des cartes."
+            description="Ajoute ton premier cours : Zya en fera des cartes."
             actionLabel="Ajouter une matière"
             onAction={() => router.navigate(`/library?create=${Date.now()}`)}
           />
@@ -228,7 +228,7 @@ export default function HomeScreen() {
         <View style={styles.corner}>
           <Pressable
             accessibilityRole={nudge.subjectId ? 'button' : 'text'}
-            accessibilityLabel={t('Bloub dit : {0}', t(nudge.message, ...nudge.values))}
+            accessibilityLabel={t('Zya dit : {0}', t(nudge.message, ...nudge.values))}
             disabled={!nudge.subjectId}
             onPress={() => nudge.subjectId && study(nudge.subjectId)}
             style={({ pressed }) => [styles.bubble, { backgroundColor: colors.raised, borderColor: colors.ink }, pressed && { opacity: 0.7 }]}

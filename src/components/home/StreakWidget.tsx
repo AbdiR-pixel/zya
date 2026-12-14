@@ -79,7 +79,7 @@ export function StreakWidget({ streak, doneToday, activity, onPress }: Props) {
                 {line}
               </Txt>
             </View>
-            <Bloub size={76} mood={streak > 0 ? 'proud' : 'sleepy'} ink />
+            <Bloub size={84} mood={streak > 0 ? 'proud' : 'sleepy'} ink pokable />
           </HardShadow>
 
           <HardShadow

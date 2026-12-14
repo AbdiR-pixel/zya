@@ -13,7 +13,7 @@ export function AiThinking({ ai }: { ai: boolean }) {
     <Surface style={styles.thinking} accessibilityLiveRegion="polite">
       <Bloub size={88} mood="questioning" />
       <View style={styles.text}>
-        <AsciiReveal text={ai ? 'Bloub lit ton cours' : 'Préparation des cartes'} variant="cardTitle" loop />
+        <AsciiReveal text={ai ? 'Zya lit ton cours' : 'Préparation des cartes'} variant="cardTitle" loop />
         <Txt variant="bodySm" tone="muted" center>
           {ai
             ? 'L’IA écrit des questions, des QCM et des explications simples. Ça peut prendre une demi-minute.'

@@ -156,7 +156,7 @@ export default function StudySetupScreen() {
               key={choice}
               accessibilityRole="button"
               accessibilityState={{ disabled: !enabled }}
-              accessibilityLabel={`${t(info.title)}. ${t(info.description)}${choice === suggested ? `. ${t('Bloub conseille')}` : ''}`}
+              accessibilityLabel={`${t(info.title)}. ${t(info.description)}${choice === suggested ? `. ${t('Zya conseille')}` : ''}`}
               disabled={!enabled}
               onPress={() => start(choice)}
               offset={5}
@@ -173,7 +173,7 @@ export default function StudySetupScreen() {
                     {t(info.title)}
                   </Txt>
                   {choice === suggested ? (
-                    <Tag label="Bloub conseille" />
+                    <Tag label="Zya conseille" />
                   ) : null}
                 </View>
                 <Txt variant="bodySm" raw style={[styles.description, { color: colors.ink }]}>
