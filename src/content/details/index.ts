@@ -6,6 +6,7 @@ import { energieDetails } from './energie';
 import { academicDetails } from './academic';
 import { mesureDetails } from './mesure';
 import { statsDetails } from './stats';
+import { circuitsDetails } from './circuits';
 
 export type { CardDetail, CourseDetails, DetailText } from './types';
 
@@ -15,6 +16,7 @@ export const DETAILS: Record<string, CourseDetails> = {
   academic: academicDetails,
   mesure: mesureDetails,
   stats: statsDetails,
+  circuits: circuitsDetails,
 };
 
 /** Nom anglais des cours qui ont des fiches (le reste de l'app reste en français). */
@@ -23,6 +25,7 @@ export const COURSE_NAME_EN: Record<string, string> = {
   academic: 'Academic reporting',
   mesure: 'Measurement and instrumentation',
   stats: 'Statistics and data analysis',
+  circuits: 'Electric circuits',
 };
 
 export type DetailEntry = { course: Course; chapter: Chapter; card: ScrollCard; detail: CardDetail };
