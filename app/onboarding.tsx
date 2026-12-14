@@ -4,11 +4,12 @@ import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Switch } from '@/components/ui/switch';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bell, CaretLeft, Check } from '@/components/icons';
+import { Bell, CaretLeft, Check, Fingerprint } from '@/components/icons';
 import { HardShadow, SHADOW, Txt, useToast } from '@/components/kit';
 import { fontFamilies } from '@/constants/typography';
 import { Bloub } from '@/components/brand/Bloub';
 import { GoogleButton } from '@/components/account/GoogleButton';
+import { LockArt } from '@/components/lock/LockArt';
 import { COURSES, UPCOMING } from '@/content';
 import { LEGAL_LINKS } from '@/constants/links';
 import type { MoodColor } from '@/constants/colors';
@@ -16,6 +17,7 @@ import { MIN_TOUCH } from '@/constants/spacing';
 import { useAccount } from '@/features/account/useAccount';
 import { downloadAndRestore } from '@/features/account/backup.service';
 import { googleEnabled, signInWithGoogle } from '@/features/account/google';
+import { canLock } from '@/features/settings/app-lock';
 import { enableDailyReminder } from '@/features/settings/notifications.service';
 import { useSettings } from '@/features/settings/settings.store';
 import { SESSION_SIZES, type SessionSize } from '@/features/study/session-size';
@@ -25,16 +27,18 @@ import { useTheme } from '@/theme';
 /**
  * Premier lancement, d'après la maquette ASH « Mood Blocks » : un écran = une couleur d'humeur,
  * un titre, une action. Accueil (soleil), essai d'une carte (lilas), rythme (ciel), cours et
- * conditions (mousse), puis sauvegarde facultative (lilas) si le serveur est configuré.
+ * conditions (mousse), « Garde Zya privée » (lilas, verrou par empreinte, visage ou code du téléphone),
+ * puis sauvegarde facultative (lilas) si le serveur est configuré.
  * « Passer » mène à l'écran des cours, dont le bouton vaut acceptation des conditions (ligne sous le bouton).
  */
-type StepKey = 'welcome' | 'try' | 'pace' | 'courses' | 'sync';
+type StepKey = 'welcome' | 'try' | 'pace' | 'courses' | 'privacy' | 'sync';
 
 const STEPS: { key: StepKey; mood: MoodColor }[] = [
   { key: 'welcome', mood: 'sun' },
   { key: 'try', mood: 'lilac' },
   { key: 'pace', mood: 'sky' },
   { key: 'courses', mood: 'moss' },
+  { key: 'privacy', mood: 'lilac' },
   ...(googleEnabled ? [{ key: 'sync' as const, mood: 'lilac' as const }] : []),
 ];
 const CONSENT_STEP = STEPS.findIndex((step) => step.key === 'courses');
@@ -204,6 +208,8 @@ export default function OnboardingScreen() {
   const [index, setIndex] = useState(0);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  // Le verrou est proposé allumé ; il n'est enregistré qu'au « Continuer ».
+  const [lockChoice, setLockChoice] = useState(true);
   const step = STEPS[index]!;
   const isLast = index === STEPS.length - 1;
   // Connectée : l'écran de fin passe au soleil.
@@ -217,8 +223,19 @@ export default function OnboardingScreen() {
     if (then) setTimeout(then, 50);
   };
 
-  const next = () => {
+  const next = async () => {
     if (step.key === 'courses') update('consentAt', Date.now());
+    if (step.key === 'privacy') {
+      const possible = lockChoice && (await canLock());
+      update('appLock', possible);
+      if (lockChoice && !possible) toast.show('Ton téléphone n’a ni code ni empreinte : ajoute-en un, puis allume le verrou dans Réglages.', 'error');
+    }
+    if (isLast) finish();
+    else setIndex(index + 1);
+  };
+
+  const skipPrivacy = () => {
+    update('appLock', false);
     if (isLast) finish();
     else setIndex(index + 1);
   };
@@ -277,7 +294,13 @@ export default function OnboardingScreen() {
             <View key={item.key} style={[styles.dash, { backgroundColor: position <= index ? colors.ink : INK_TODO }]} />
           ))}
         </View>
-        {done ? null : step.key === 'sync' ? (
+        {step.key === 'privacy' ? (
+          <Pressable accessibilityRole="button" onPress={skipPrivacy} style={styles.skip} hitSlop={8}>
+            <T font={fontFamilies.bodyBold} size={15}>
+              Pas maintenant
+            </T>
+          </Pressable>
+        ) : done ? null : step.key === 'sync' ? (
           <Pressable accessibilityRole="button" onPress={() => finish()} style={styles.skip} hitSlop={8}>
             <T font={fontFamilies.bodyBold} size={15}>
               Plus tard
@@ -362,6 +385,32 @@ export default function OnboardingScreen() {
             </>
           ) : null}
 
+          {step.key === 'privacy' ? (
+            <>
+              <Title size={36}>Garde Zya privée.</Title>
+              <T font={fontFamilies.body} size={15}>
+                Ouvre Zya avec ton empreinte ou ton visage. Personne d’autre ne voit tes cours.
+              </T>
+              <LockArt />
+              <View style={styles.flexEnd}>
+                <HardShadow offset={4} radius={22} style={styles.lockRow}>
+                  <View style={[styles.lockTile, { backgroundColor: colors.canvas }]}>
+                    <Fingerprint size={22} color={colors.ink} />
+                  </View>
+                  <View style={styles.flex}>
+                    <T font={fontFamilies.bodyBlack} size={16}>
+                      Empreinte ou visage
+                    </T>
+                    <T font={fontFamilies.body} size={13} color={colors.inkMuted}>
+                      Code du téléphone si besoin
+                    </T>
+                  </View>
+                  <Switch accessibilityLabel={t('Verrouiller avec empreinte ou visage')} checked={lockChoice} onCheckedChange={setLockChoice} />
+                </HardShadow>
+              </View>
+            </>
+          ) : null}
+
           {step.key === 'sync' ? (
             signedIn ? (
               <>
@@ -396,7 +445,15 @@ export default function OnboardingScreen() {
         <View style={{ paddingBottom: insets.bottom + 12 }} />
       ) : (
         <View style={[styles.footer, { paddingBottom: insets.bottom + 28 }]}>
-          <HardShadow offset={5} radius={22} color={colors.raised} accessibilityRole="button" accessibilityLabel={t(ctaLabel)} onPress={next} style={styles.cta}>
+          <HardShadow
+            offset={5}
+            radius={22}
+            color={step.key === 'privacy' ? colors.primary : colors.raised}
+            accessibilityRole="button"
+            accessibilityLabel={t(ctaLabel)}
+            onPress={() => void next()}
+            style={styles.cta}
+          >
             <T font={fontFamilies.bodyBlack} size={16}>
               {ctaLabel}
             </T>
@@ -404,6 +461,11 @@ export default function OnboardingScreen() {
           {step.key === 'welcome' ? (
             <T font={fontFamilies.body} size={13} center>
               Marche hors ligne · sans compte
+            </T>
+          ) : null}
+          {step.key === 'privacy' ? (
+            <T font={fontFamilies.body} size={12} center>
+              Tu peux changer ça plus tard dans Réglages.
             </T>
           ) : null}
           {step.key === 'courses' ? (
@@ -455,6 +517,8 @@ const styles = StyleSheet.create({
   coursesBloub: { alignItems: 'center', flexGrow: 1, justifyContent: 'center' },
   courses: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   course: { width: '48%', flexGrow: 1, height: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 },
+  lockRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, paddingHorizontal: 16 },
+  lockTile: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   syncArt: { height: 150, alignItems: 'center', justifyContent: 'center' },
   syncBlock: { position: 'absolute', width: 96, height: 96, borderRadius: 28, borderWidth: 2, right: '18%', top: 0, transform: [{ rotate: '10deg' }] },
   doneBloub: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },

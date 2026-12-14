@@ -25,6 +25,12 @@ export type Settings = {
   sessionSize: SessionSize;
   /** Révision bilingue : anglais pour retenir, français dessous pour comprendre. */
   bilingual: boolean;
+  /** Prénom affiché dans Réglages, gardé sur le téléphone. */
+  profileName: string;
+  /** Photo de profil : fichier copié dans le dossier de l'app, jamais envoyé. */
+  profilePhoto: string | null;
+  /** Verrou de Zya : empreinte, visage ou code du téléphone à l'ouverture. */
+  appLock: boolean;
 };
 
 const DEFAULTS: Settings = {
@@ -39,6 +45,9 @@ const DEFAULTS: Settings = {
   language: 'system',
   sessionSize: DEFAULT_SESSION_SIZE,
   bilingual: true,
+  profileName: '',
+  profilePhoto: null,
+  appLock: false,
 };
 
 const STORAGE_KEY = 'revision.settings.v1';

@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { setLanguage, type Language } from '@/i18n';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { BricolageGrotesque_600SemiBold } from '@expo-google-fonts/bricolage-grotesque/600SemiBold';
 import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque/700Bold';
@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ToastProvider } from '@/components/kit';
+import { LockScreen } from '@/components/lock/LockScreen';
 import { LaunchScreen } from '@/components/motion/LaunchScreen';
 import { fonts } from '@/components/primitives/font';
 import { PortalHost } from '@/components/primitives/portal';
@@ -43,6 +44,33 @@ function useDatabaseReady(): boolean {
   return ready;
 }
 
+/** Retour après plus de 30 s hors de l'app : Zya se verrouille de nouveau (choisir une photo ne suffit pas). */
+const RELOCK_AFTER_MS = 30_000;
+
+/**
+ * Verrou de Zya : décidé une fois au lancement, puis à chaque retour depuis l'arrière-plan.
+ * Allumer le verrou dans Réglages ne bloque pas l'écran en cours.
+ */
+function useAppLock(ready: boolean, lockOn: boolean) {
+  const [locked, setLocked] = useState<boolean | null>(null);
+  const leftAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (ready && locked === null) setLocked(lockOn);
+  }, [ready, locked, lockOn]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background') leftAt.current = Date.now();
+      if (state === 'active' && leftAt.current !== null) {
+        const away = Date.now() - leftAt.current;
+        leftAt.current = null;
+        if (lockOn && away > RELOCK_AFTER_MS) setLocked(true);
+      }
+    });
+    return () => subscription.remove();
+  }, [lockOn]);
+  return { locked: lockOn && locked === true, unlock: () => setLocked(false) };
+}
+
 function RootNavigator() {
   const { colors, isDark } = useTheme();
   const { settings, ready: settingsReady } = useSettings();
@@ -68,6 +96,7 @@ function RootNavigator() {
 
   // Sans consentement enregistré, l'onboarding s'affiche, même avec un ancien drapeau `onboarded`.
   const needsOnboarding = !settings.onboarded || settings.consentAt === null;
+  const lock = useAppLock(ready, settings.appLock && !needsOnboarding);
 
   if (!ready) {
     // Même couleur que l'écran natif : aucun saut avant l'écran de lancement.
@@ -97,6 +126,7 @@ function RootNavigator() {
           <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
         </Stack.Protected>
       </Stack>
+      {lock.locked && !launching ? <LockScreen onUnlock={lock.unlock} /> : null}
       {launching ? <LaunchScreen onDone={() => setLaunching(false)} /> : null}
     </View>
   );

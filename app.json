@@ -2,7 +2,7 @@
   "expo": {
     "name": "Zya",
     "slug": "zya",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "scheme": "zya",
     "userInterfaceStyle": "light",
@@ -35,7 +35,13 @@
       "expo-sharing",
       "expo-secure-store",
       "expo-web-browser",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Zya utilise Face ID pour garder tes cours privés."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

@@ -1,20 +1,19 @@
 import React, { useCallback, useState } from 'react';
 import { t, tp } from '@/i18n';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { BottomSheet, HardShadow, Screen, Segmented, Txt, confirmDestructive, useToast } from '@/components/kit';
+import { BottomSheet, Button, HardShadow, Input, Screen, Segmented, Txt, confirmDestructive, useToast } from '@/components/kit';
 import { Switch } from '@/components/ui/switch';
-import { Bloub } from '@/components/brand/Bloub';
 import {
   Book,
+  Camera,
   CaretRight,
   CloudUpload,
   Fire,
   FileText,
-  Globe,
-  Lightning,
+  Language,
+  Lock,
   Music,
-  Sparkles,
   Target,
   type Icon as AppIcon,
 } from '@/components/icons';
@@ -22,12 +21,11 @@ import { LEGAL_LINKS } from '@/constants/links';
 import type { MoodColor } from '@/constants/colors';
 import { fontFamilies } from '@/constants/typography';
 import { wipeDatabase } from '@/db/database';
-import { authClient } from '@/features/account/auth-client';
-import { forgetMe } from '@/features/account/api';
 import { lastBackupAt, uploadBackup } from '@/features/account/backup.service';
 import { useAccount } from '@/features/account/useAccount';
-import { exportBackup } from '@/features/progress/export.service';
+import { askUnlock, canLock } from '@/features/settings/app-lock';
 import { disableDailyReminder, enableDailyReminder } from '@/features/settings/notifications.service';
+import { pickProfilePhoto, removeProfilePhoto } from '@/features/settings/profile-photo';
 import { useSettings } from '@/features/settings/settings.store';
 import { SESSION_SIZES } from '@/features/study/session-size';
 import { useTheme } from '@/theme';
@@ -40,29 +38,60 @@ function ago(at: number, now: number): string {
   return tp(Math.round(minutes / 60), 'il y a {0} heure', 'il y a {0} heures');
 }
 
-/** Réglages (maquette ASH « Settings ») : profil, puis des groupes courts de lignes. */
+/**
+ * Réglages (maquette Zya « Réglages ») : son prénom et sa photo, gardés sur le téléphone,
+ * puis Étude, App, Sécurité et À propos. Le compte n'apparaît que si le serveur est configuré.
+ */
 export default function SettingsScreen() {
   const { colors } = useTheme();
   const { settings, update } = useSettings();
   const toast = useToast();
   const router = useRouter();
   const account = useAccount();
-  const [exporting, setExporting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [legalOpen, setLegalOpen] = useState(false);
   const [goalOpen, setGoalOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [nameDraft, setNameDraft] = useState(settings.profileName);
   const [now, setNow] = useState(Date.now());
   // L'âge de la sauvegarde se relit à chaque retour sur l'onglet.
   useFocusEffect(useCallback(() => setNow(Date.now()), []));
   const lastSync = lastBackupAt();
 
-  const name = account.me?.user.name?.trim() || account.email?.split('@')[0] || '';
+  const name = settings.profileName.trim();
 
-  const handleExport = async () => {
-    setExporting(true);
-    const result = await exportBackup();
-    setExporting(false);
-    toast.show(result.ok ? 'Sauvegarde créée : revision-backup.json' : result.message, result.ok ? 'success' : 'error');
+  const openProfile = () => {
+    setNameDraft(settings.profileName);
+    setProfileOpen(true);
+  };
+
+  const closeProfile = () => {
+    update('profileName', nameDraft.trim());
+    setProfileOpen(false);
+  };
+
+  const handlePhoto = async () => {
+    try {
+      const uri = await pickProfilePhoto(settings.profilePhoto);
+      if (uri) update('profilePhoto', uri);
+    } catch {
+      toast.show('Impossible d’ajouter cette photo. Essaie une autre image.', 'error');
+    }
+  };
+
+  const handleRemovePhoto = () => {
+    removeProfilePhoto(settings.profilePhoto);
+    update('profilePhoto', null);
+  };
+
+  // Allumer ou éteindre le verrou demande l'empreinte, le visage ou le code du téléphone.
+  const handleLock = async (next: boolean) => {
+    if (next && !(await canLock())) {
+      toast.show('Ajoute d’abord un code ou une empreinte dans les réglages du téléphone.', 'error');
+      return;
+    }
+    const ok = await askUnlock(t(next ? 'Allumer le verrou de Zya' : 'Éteindre le verrou de Zya'));
+    if (ok) update('appLock', next);
   };
 
   const handleSync = async () => {
@@ -84,13 +113,6 @@ export default function SettingsScreen() {
     if (!granted) toast.show('Autorise les notifications dans les réglages du téléphone pour recevoir le rappel.', 'error');
   };
 
-  const handleSignOut = async () => {
-    await authClient.signOut().catch(() => undefined);
-    forgetMe();
-    account.refresh();
-    toast.show('Tu es déconnectée. Tes cours restent sur ce téléphone.', 'neutral');
-  };
-
   const handleWipe = () => {
     confirmDestructive({
       title: 'Supprimer toutes tes données ?',
@@ -110,82 +132,71 @@ export default function SettingsScreen() {
         {t('Réglages')}
       </Txt>
 
-      {account.enabled ? (
-        <HardShadow
-          accessibilityRole="button"
-          accessibilityLabel={account.signedIn ? t('Mon compte, {0}', name) : t('Se connecter')}
-          onPress={() => router.push('/account')}
-          offset={5}
-          radius={22}
-          color={colors.mood.lilac.fill}
-          style={styles.profile}
-        >
-          {account.signedIn ? (
-            <View style={[styles.avatar, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
-              <Txt raw style={[styles.initial, { color: colors.ink }]}>
-                {(name[0] ?? '?').toLocaleUpperCase()}
-              </Txt>
-            </View>
+      <HardShadow
+        accessibilityRole="button"
+        accessibilityLabel={name ? t('Mon profil, {0}', name) : t('Ajouter ton prénom et ta photo')}
+        onPress={openProfile}
+        offset={5}
+        radius={22}
+        color={colors.mood.lilac.fill}
+        style={styles.profile}
+      >
+        <View style={[styles.avatar, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
+          {settings.profilePhoto ? (
+            <Image source={{ uri: settings.profilePhoto }} style={styles.photo} accessibilityIgnoresInvertColors />
           ) : (
-            <Bloub size={56} blinking={false} ink />
+            <Camera size={22} color={colors.ink} />
           )}
-          <View style={styles.flex}>
-            <Txt raw numberOfLines={1} style={[styles.name, { color: colors.ink }]}>
-              {account.signedIn ? name : t('Se connecter')}
-            </Txt>
-            <Txt raw numberOfLines={1} style={[styles.email, { color: colors.ink }]}>
-              {account.signedIn ? (account.email ?? '') : t('Sauvegarde tes cartes avec Google')}
-            </Txt>
-          </View>
-          <CaretRight size={20} color={colors.ink} weight="bold" />
-        </HardShadow>
-      ) : null}
+        </View>
+        <View style={styles.flex}>
+          <Txt raw numberOfLines={1} style={[styles.name, { color: colors.ink }]}>
+            {name || t('Ton prénom')}
+          </Txt>
+          <Txt raw numberOfLines={1} style={[styles.email, { color: colors.ink }]}>
+            {settings.profilePhoto ? t('Touche pour modifier') : t('Touche pour ajouter une photo')}
+          </Txt>
+        </View>
+        <CaretRight size={20} color={colors.ink} weight="bold" />
+      </HardShadow>
 
-      {account.signedIn ? (
+      {account.enabled ? (
         <Group label="Compte">
-          <Row
-            icon={CloudUpload}
-            mood="sky"
-            label="Sauvegarde"
-            value={syncing ? undefined : lastSync ? t('Synchronisé {0}', ago(lastSync, now)) : t('Sauvegarder maintenant')}
-            busy={syncing}
-            onPress={handleSync}
-          />
+          {account.signedIn ? (
+            <Row
+              icon={CloudUpload}
+              mood="sky"
+              label="Sauvegarde"
+              value={syncing ? undefined : lastSync ? t('Synchronisé {0}', ago(lastSync, now)) : t('Sauvegarder maintenant')}
+              busy={syncing}
+              onPress={handleSync}
+            />
+          ) : null}
+          <Row icon={CloudUpload} mood="lilac" label={account.signedIn ? 'Mon compte' : 'Se connecter'} onPress={() => router.push('/account')} />
         </Group>
       ) : null}
 
-      <Group label="Révision">
+      <Group label="Étude">
         <Row icon={Target} mood="sun" label="Objectif du jour" value={t('{0} cartes', settings.sessionSize)} onPress={() => setGoalOpen(true)} />
         <Row icon={Fire} mood="coral" label="Rappel du soir" toggle={settings.notifications} onToggle={(v) => void handleReminder(v)} />
-        <Row icon={Globe} mood="sky" label="Révision bilingue" toggle={settings.bilingual} onToggle={(v) => update('bilingual', v)} />
       </Group>
 
       <Group label="App">
-        <Row icon={Sparkles} mood="lilac" label="Animations" toggle={settings.animations} onToggle={(v) => update('animations', v)} />
-        <Row icon={Lightning} mood="moss" label="Vibrations" toggle={settings.haptics} onToggle={(v) => update('haptics', v)} />
+        <Row icon={Language} mood="sky" label="Révision bilingue" toggle={settings.bilingual} onToggle={(v) => update('bilingual', v)} />
         <Row icon={Music} mood="berry" label="Sons" toggle={settings.sounds} onToggle={(v) => update('sounds', v)} />
       </Group>
 
-      <Group label="Données">
-        <Row icon={FileText} mood="sky" label="Exporter mes données" busy={exporting} onPress={() => void handleExport()} />
+      <Group label="Sécurité">
+        <Row icon={Lock} mood="sky" label="Verrouiller Zya" toggle={settings.appLock} onToggle={(v) => void handleLock(v)} />
       </Group>
 
       <Group label="À propos">
-        <Row icon={Book} mood="moss" label="Confidentialité, conditions, cookies" onPress={() => setLegalOpen(true)} />
+        <Row icon={Book} mood="moss" label="Confidentialité et conditions" value={t('Ouvrir')} onPress={() => setLegalOpen(true)} />
       </Group>
 
       <Txt raw style={[styles.about, { color: colors.inkMuted }]}>
-        {t('Zya, version 1.0. Polices Bricolage Grotesque et Figtree (licence OFL). Icônes : UIcons de Flaticon.')}
+        {t('Ta photo et tes réglages restent sur ce téléphone.')}
       </Txt>
-
       <View style={styles.bottom}>
-        {account.signedIn ? (
-          <Pressable accessibilityRole="button" onPress={() => void handleSignOut()} hitSlop={10} style={styles.link}>
-            <Txt raw style={[styles.signOut, { color: colors.ink }]}>
-              {t('Se déconnecter')}
-            </Txt>
-          </Pressable>
-        ) : null}
         <Pressable accessibilityRole="button" onPress={handleWipe} hitSlop={10} style={styles.link}>
           <Txt raw style={[styles.wipe, { color: colors.dangerStrong }]}>
             {t('Supprimer toutes mes données')}
@@ -205,6 +216,18 @@ export default function SettingsScreen() {
               onPress={() => void Linking.openURL(link.url)}
             />
           ))}
+        </View>
+      </BottomSheet>
+
+      <BottomSheet visible={profileOpen} title={t('Mon profil')} onClose={closeProfile}>
+        <View style={styles.sheet}>
+          <Input label={t('Ton prénom')} value={nameDraft} onChangeText={setNameDraft} autoCapitalize="words" maxLength={40} returnKeyType="done" onSubmitEditing={closeProfile} />
+          <Button label={settings.profilePhoto ? t('Changer la photo') : t('Ajouter une photo')} icon={Camera} variant="secondary" onPress={() => void handlePhoto()} />
+          {settings.profilePhoto ? <Button label={t('Retirer la photo')} variant="ghost" onPress={handleRemovePhoto} /> : null}
+          <Txt variant="meta" tone="muted">
+            {t('Ta photo reste sur ce téléphone. Elle n’est envoyée nulle part.')}
+          </Txt>
+          <Button label={t('Terminé')} onPress={closeProfile} />
         </View>
       </BottomSheet>
 
@@ -298,8 +321,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   title: { fontFamily: fontFamilies.display, fontSize: 32, lineHeight: 36, letterSpacing: -0.6, marginBottom: 4 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
-  avatar: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: fontFamilies.display, fontSize: 24, lineHeight: 28 },
+  avatar: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  photo: { width: '100%', height: '100%' },
   name: { fontFamily: fontFamilies.bodyBlack, fontSize: 20, lineHeight: 25 },
   email: { fontFamily: fontFamilies.bodyStrong, fontSize: 13, lineHeight: 18 },
   group: { gap: 6, marginTop: 4 },
@@ -313,7 +336,6 @@ const styles = StyleSheet.create({
   about: { fontFamily: fontFamilies.body, fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 8 },
   bottom: { alignItems: 'center', gap: 14, marginTop: 4 },
   link: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
-  signOut: { fontFamily: fontFamilies.bodyBlack, fontSize: 15, lineHeight: 20, textDecorationLine: 'underline' },
   wipe: { fontFamily: fontFamilies.bodyBold, fontSize: 13, lineHeight: 18 },
   sheet: { gap: 10 },
 });
