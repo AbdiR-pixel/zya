@@ -43,7 +43,6 @@ export const ExclamationMark = icon('ExclamationMark');
 export const FilePdf = icon('FilePdf');
 export const Leaf = icon('Leaf');
 export const Lightbulb = icon('Lightbulb');
-export const Lightning = icon('Lightning');
 export const Menu = icon('Menu');
 export const Music = icon('Music');
 export const SmileyMeh = icon('SmileyMeh');
@@ -199,6 +198,9 @@ export const Calculator = ashIcon('Calculator', [
   'M10 3H14C18.1 3 19 3.9 19 8V16C19 20.1 18.1 21 14 21H10C5.9 21 5 20.1 5 16V8C5 3.9 5.9 3 10 3Z',
   'M8.5 7.5H15.5', 'M9 12H9.01', 'M12 12H12.01', 'M15 12H15.01', 'M9 16H9.01', 'M12 16H12.01', 'M15 16H15.01',
 ]);
+/** Éclair (physique, électricité) : dessiné pour Zya sur la grille ASH, trait de 2 arrondi. */
+const BOLT = 'M13.5 3 5.5 13.5H11.5L10.5 21 18.5 10.5H12.5Z';
+export const Lightning = ashIcon('Lightning', [BOLT], [{ d: BOLT }]);
 export const Atom = ashIcon('Atom', [
   'M13.2 12A1.2 1.2 0 1 1 10.8 12 1.2 1.2 0 0 1 13.2 12Z',
   'M12 3.5C14.5 3.5 16 7.3 16 12S14.5 20.5 12 20.5 8 16.7 8 12 9.5 3.5 12 3.5Z',

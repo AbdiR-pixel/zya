@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import {
-  Atom,
   Book,
   Brain,
   Calculator,
@@ -11,6 +10,7 @@ import {
   Globe,
   Language,
   Laptop,
+  Lightning,
   Palette,
   Stethoscope,
   type Icon,
@@ -27,7 +27,7 @@ export type SubjectIconOption = { key: string; label: string; icon: Icon; tint: 
 export const SUBJECT_ICONS: readonly SubjectIconOption[] = [
   { key: 'book', label: 'Livre', icon: Book, tint: 'blue' },
   { key: 'math', label: 'Mathématiques', icon: Calculator, tint: 'violet' },
-  { key: 'physics', label: 'Physique', icon: Atom, tint: 'amber' },
+  { key: 'physics', label: 'Physique', icon: Lightning, tint: 'amber' },
   { key: 'computer', label: 'Informatique', icon: Laptop, tint: 'teal' },
   { key: 'chemistry', label: 'Chimie', icon: Flask, tint: 'rose' },
   { key: 'geography', label: 'Géographie', icon: Globe, tint: 'green' },
