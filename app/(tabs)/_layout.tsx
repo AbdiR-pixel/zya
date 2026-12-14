@@ -2,7 +2,7 @@ import React from 'react';
 import { t } from '@/i18n';
 import { StyleSheet, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
-import { BookOpen, GearSix, House, Stats, type Icon as AppIcon } from '@/components/icons';
+import { GearSix, House, Notebook, Stats, type Icon as AppIcon } from '@/components/icons';
 import { FloatingTabBar } from '@/components/kit/FloatingTabBar';
 import { CoachMarks } from '@/components/onboarding/CoachMarks';
 import { useSettings } from '@/features/settings/settings.store';
@@ -15,7 +15,7 @@ import { nextToStudy } from '@/features/progress/buddy';
  */
 const PILL: Record<string, { label: string; icon: AppIcon }> = {
   index: { label: 'Accueil', icon: House },
-  library: { label: 'Matières', icon: BookOpen },
+  library: { label: 'Matières', icon: Notebook },
   progress: { label: 'Progrès', icon: Stats },
   settings: { label: 'Réglages', icon: GearSix },
 };
