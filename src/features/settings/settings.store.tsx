@@ -23,6 +23,8 @@ export type Settings = {
   language: LanguageSetting;
   /** Rythme choisi à l'accueil : cartes par session (5, 10 ou 20). */
   sessionSize: SessionSize;
+  /** Révision bilingue : anglais pour retenir, français dessous pour comprendre. */
+  bilingual: boolean;
 };
 
 const DEFAULTS: Settings = {
@@ -36,6 +38,7 @@ const DEFAULTS: Settings = {
   coachSeen: false,
   language: 'system',
   sessionSize: DEFAULT_SESSION_SIZE,
+  bilingual: true,
 };
 
 const STORAGE_KEY = 'revision.settings.v1';

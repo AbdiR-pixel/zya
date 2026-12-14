@@ -2,7 +2,7 @@ import React from 'react';
 import { Check, X } from '@/components/icons';
 import { StyleSheet, View } from 'react-native';
 import { Txt } from '@/components/kit';
-import { Rich } from '@/components/content/Rich';
+import { Bi } from '@/components/content/Bilingual';
 import { plainText } from '@/features/content/rich';
 import { HardShadow, SHADOW } from '@/components/kit/HardShadow';
 import { fontFamilies } from '@/constants/typography';
@@ -52,7 +52,9 @@ export function QuizOption({ letter, label, state, disabled, onPress }: QuizOpti
           </Txt>
         )}
       </View>
-      <Rich variant="option" style={[styles.label, { color: colors.ink }]} text={label} />
+      <View style={styles.labelWrap}>
+        <Bi variant="option" style={[styles.label, { color: colors.ink }]} text={label} />
+      </View>
       {state === 'correct' || state === 'incorrect' ? (
         <Txt variant="badge">{state === 'correct' ? 'Correct' : 'Raté'}</Txt>
       ) : null}
@@ -64,5 +66,6 @@ const styles = StyleSheet.create({
   option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 16, minHeight: 58 },
   letter: { width: 30, height: 30, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   letterLabel: { fontFamily: fontFamilies.bodyBlack, fontSize: 13, lineHeight: 17 },
-  label: { flex: 1, fontFamily: fontFamilies.bodyBold, fontSize: 15, lineHeight: 20 },
+  labelWrap: { flex: 1 },
+  label: { fontFamily: fontFamilies.bodyBold, fontSize: 15, lineHeight: 20 },
 });

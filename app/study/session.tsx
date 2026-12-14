@@ -14,6 +14,7 @@ import { ExplanationPanel } from '@/components/study/ExplanationPanel';
 import { FeedbackBar } from '@/components/study/FeedbackBar';
 import { ProblemSteps } from '@/components/study/ProblemSteps';
 import { QuizOption } from '@/components/study/QuizOption';
+import { Bi } from '@/components/content/Bilingual';
 import { Rich } from '@/components/content/Rich';
 import { COURSE_PREFIX, courseSubjectId } from '@/features/content/course.mapper';
 import { COURSES } from '@/content';
@@ -210,7 +211,7 @@ export default function SessionScreen() {
           <ScrollView ref={scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           {card.type === 'mcq' || card.type === 'true_false' ? (
             <View style={styles.quiz}>
-              <Rich text={card.question} style={styles.quizQuestion} />
+              <Bi text={card.question} style={styles.quizQuestion} />
               <View style={styles.options}>
                 {(card.choices ?? []).map((choice, index) => {
                   const isCorrect = checkAnswer(card, { kind: 'choice', index });

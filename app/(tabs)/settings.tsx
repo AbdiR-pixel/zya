@@ -11,6 +11,7 @@ import {
   CloudUpload,
   Fire,
   FileText,
+  Globe,
   Lightning,
   Music,
   Sparkles,
@@ -156,6 +157,7 @@ export default function SettingsScreen() {
       <Group label="Révision">
         <Row icon={Target} mood="sun" label="Objectif du jour" value={t('{0} cartes', settings.sessionSize)} onPress={() => setGoalOpen(true)} />
         <Row icon={Fire} mood="coral" label="Rappel du soir" toggle={settings.notifications} onToggle={(v) => void handleReminder(v)} />
+        <Row icon={Globe} mood="sky" label="Révision bilingue" toggle={settings.bilingual} onToggle={(v) => update('bilingual', v)} />
       </Group>
 
       <Group label="App">

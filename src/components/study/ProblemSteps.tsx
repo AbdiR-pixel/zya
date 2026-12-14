@@ -2,6 +2,7 @@ import React from 'react';
 import { t } from '@/i18n';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { Bi } from '@/components/content/Bilingual';
 import { Rich } from '@/components/content/Rich';
 import { HardShadow, Txt } from '@/components/kit';
 import { fontFamilies } from '@/constants/typography';
@@ -40,7 +41,7 @@ export function ProblemSteps({ question, steps, shown, solved, answer, check, ch
         <Txt raw style={[styles.eyebrow, { color: colors.mood.coral.strong }]}>
           {(chapter ? t('Problème · {0}', chapter) : t('Problème')).toUpperCase()}
         </Txt>
-        <Rich text={question} style={[styles.statementText, { color: colors.ink }]} />
+        <Bi text={question} style={[styles.statementText, { color: colors.ink }]} />
         {shown === 0 && !solved ? (
           <Txt variant="meta" tone="muted">
             Essaie d’abord sur papier, puis dévoile la solution une étape à la fois.
@@ -54,7 +55,7 @@ export function ProblemSteps({ question, steps, shown, solved, answer, check, ch
             <Txt raw style={[styles.stepLabel, { color: colors.ink }]}>
               {t('Étape {0}', index + 1)}
             </Txt>
-            <Rich text={step} style={[styles.stepText, { color: colors.ink }]} />
+            <Bi text={step} style={[styles.stepText, { color: colors.ink }]} />
           </HardShadow>
         </Animated.View>
       ))}
@@ -86,7 +87,7 @@ export function ProblemSteps({ question, steps, shown, solved, answer, check, ch
             <Txt raw style={[styles.stepLabel, { color: colors.mood.moss.strong }]}>
               {t('Réponse finale')}
             </Txt>
-            <Rich text={answer} style={[styles.answerText, { color: colors.ink }]} />
+            <Bi text={answer} style={[styles.answerText, { color: colors.ink }]} />
             {check ? <Rich variant="caption" text={check} /> : null}
           </HardShadow>
         </Animated.View>

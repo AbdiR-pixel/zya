@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 're
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { interpolate, interpolateColor, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { Txt } from '@/components/kit';
+import { Bi } from '@/components/content/Bilingual';
 import { Rich } from '@/components/content/Rich';
 import { plainText } from '@/features/content/rich';
 import { motion } from '@/constants/motion';
@@ -117,17 +118,17 @@ export function StudyCard({ question, answer, formula, example, topic, revealed,
                   <Txt raw style={[styles.eyebrow, { color: colors.mood.lilac.strong }]}>
                     {(topic ? `${t('Question')} · ${topic}` : t('Question')).toLocaleUpperCase()}
                   </Txt>
-                  <Rich text={question} style={styles.question} />
+                  <Bi text={question} style={styles.question} />
                   {revealed ? (
                     <>
                       <View style={[styles.divider, { backgroundColor: colors.mood.lilac.soft }]} />
                       <Txt raw style={[styles.eyebrow, { color: colors.inkMuted }]}>
                         {t('RÉPONSE')}
                       </Txt>
-                      <Rich text={answer} style={styles.answer} />
+                      <Bi text={answer} style={styles.answer} />
                       {formula ? (
                         <View style={[styles.formula, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
-                          <Rich variant="bodyStrong" center text={formula} />
+                          <Bi variant="bodyStrong" center text={formula} />
                         </View>
                       ) : null}
                       {example ? <Rich variant="caption" tone="muted" text={example} /> : null}

@@ -413,6 +413,7 @@ export const EN: Record<string, string> = {
   'Chargement': 'Loading',
   'NIVEAU': 'LEVEL',
   'Objectif du jour': 'Today’s goal',
+  'Révision bilingue': 'Bilingual revision',
   'CONTENU': 'CONTENT',
   'MODE': 'MODE',
   'LONGUEUR': 'LENGTH',

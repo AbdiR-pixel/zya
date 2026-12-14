@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Bi } from '@/components/content/Bilingual';
 import { Rich } from '@/components/content/Rich';
 import { CaretLeft, CaretRight, Cards, X } from '@/components/icons';
 import { Button, EmptyState, HardShadow, IconButton, Txt } from '@/components/kit';
@@ -117,16 +118,16 @@ export default function LearnScreen() {
                 <Pressable onPress={flip} accessible={false}>
                   {flipped ? (
                     <View style={styles.answer}>
-                      <Rich text={card.answer} style={[styles.answerText, card.answer.length > 140 && styles.answerLong]} />
+                      <Bi text={card.answer} style={[styles.answerText, card.answer.length > 140 && styles.answerLong]} />
                       {card.formula ? (
                         <View style={[styles.formula, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
-                          <Rich variant="bodyStrong" center text={card.formula} />
+                          <Bi variant="bodyStrong" center text={card.formula} />
                         </View>
                       ) : null}
                       {example ? <Rich variant="bodySm" text={example} /> : null}
                     </View>
                   ) : (
-                    <Rich text={card.question} style={styles.question} />
+                    <Bi text={card.question} style={styles.question} />
                   )}
                 </Pressable>
                 {flipped && hasDetail(card.id) ? (

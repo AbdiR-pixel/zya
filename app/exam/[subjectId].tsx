@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Bi } from '@/components/content/Bilingual';
 import { Rich } from '@/components/content/Rich';
 import { Bloub } from '@/components/brand/Bloub';
 import { CheckCircle, X, XCircle } from '@/components/icons';
@@ -129,7 +130,7 @@ export default function ExamScreen() {
           </View>
         </View>
         <ScrollView contentContainerStyle={styles.body}>
-          <Rich text={question.prompt} style={[styles.question, { color: colors.ink }]} />
+          <Bi text={question.prompt} style={[styles.question, { color: colors.ink }]} />
           <View style={styles.options}>
             {question.choices.map((choice, i) => (
               <QuizOption
@@ -237,7 +238,7 @@ export default function ExamScreen() {
                   {t('Question {0}', i + 1)}
                 </Txt>
               </View>
-              <Rich variant="bodyStrong" text={question.prompt} />
+              <Bi variant="bodyStrong" text={question.prompt} />
               {!correct && given !== null ? (
                 <Rich variant="bodySm" style={{ color: colors.mood.coral.strong }} text={t('Ta réponse : {0}. {1}', LETTERS[given], question.choices[given])} />
               ) : null}
