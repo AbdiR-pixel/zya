@@ -48,6 +48,9 @@
         }
       }
     },
-    "owner": "abdir-pixels"
+    "owner": "abdir-pixels",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }
