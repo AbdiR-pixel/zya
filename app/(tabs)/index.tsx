@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bloub } from '@/components/brand/Bloub';
@@ -16,6 +16,7 @@ import { courseSubjectId } from '@/features/content/course.mapper';
 import { useAccount } from '@/features/account/useAccount';
 import { buddyNudge, dayOfYear, nextToStudy } from '@/features/progress/buddy';
 import { DAILY_GOAL, streakRisk } from '@/features/progress/gamification.service';
+import { useSettings } from '@/features/settings/settings.store';
 import { useActivity } from '@/hooks/useActivity';
 import { useProgress } from '@/hooks/useProgress';
 import { useSubjects } from '@/hooks/useSubjects';
@@ -61,6 +62,10 @@ export default function HomeScreen() {
   const { subjects } = useSubjects();
   const { goalDone, streak, stats, level } = useProgress();
   const account = useAccount();
+  const { settings } = useSettings();
+  const [photoBroken, setPhotoBroken] = useState(false);
+  useEffect(() => setPhotoBroken(false), [settings.profilePhoto]);
+  const photo = settings.profilePhoto && !photoBroken ? settings.profilePhoto : null;
   const activity = useActivity();
   const now = new Date();
   const nudge = buddyNudge({
@@ -101,9 +106,13 @@ export default function HomeScreen() {
             onPress={() => router.navigate('/settings')}
             style={[styles.avatar, { backgroundColor: colors.mood.lilac.fill, borderColor: colors.ink }]}
           >
-            <Txt variant="greeting" raw>
-              {initial}
-            </Txt>
+            {photo ? (
+              <Image source={{ uri: photo }} style={styles.photo} onError={() => setPhotoBroken(true)} accessibilityIgnoresInvertColors />
+            ) : (
+              <Txt variant="greeting" raw>
+                {initial}
+              </Txt>
+            )}
           </Pressable>
           <View style={styles.flex}>
             <Txt variant="greeting" accessibilityRole="header" raw>
@@ -249,7 +258,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 46, height: 46, borderRadius: 23, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 46, height: 46, borderRadius: 23, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  photo: { width: '100%', height: '100%' },
   streak: { height: 42, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 },
   stats: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, padding: 10, gap: 4 },

@@ -568,4 +568,6 @@ export const EN: Record<string, string> = {
   'Ajoute ton premier cours : Zya en fera des cartes.': 'Add your first course: Zya will turn it into cards.',
   'Zya, le chaton': 'Zya, the kitten',
   'Tape pour le faire réagir, caresse-le pour qu’il ronronne': 'Tap to make him react, stroke him to make him purr',
+  'Ce format ne s’affiche pas. Choisis une photo JPG ou PNG.': 'This format cannot be shown. Pick a JPG or PNG photo.',
+  'Cette photo est trop lourde (plus de 15 Mo). Choisis-en une plus légère.': 'This photo is too large (over 15 MB). Pick a lighter one.',
 };

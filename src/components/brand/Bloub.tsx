@@ -53,7 +53,7 @@ function earsPath(s: number): string {
 function innerEarsPath(s: number): string {
   'worklet';
   const dy = -s * 0.5;
-  return `M112 ${75 + dy}L116 ${43 + dy}L139 ${64 + dy}ZM208 ${75 + dy}L204 ${43 + dy}L181 ${64 + dy}Z`;
+  return `M106 ${60 + dy}L110 ${30 + dy}L134 ${51 + dy}ZM214 ${60 + dy}L210 ${30 + dy}L186 ${51 + dy}Z`;
 }
 
 function headPath(s: number): string {

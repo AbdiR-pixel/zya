@@ -25,7 +25,7 @@ import { lastBackupAt, uploadBackup } from '@/features/account/backup.service';
 import { useAccount } from '@/features/account/useAccount';
 import { askUnlock, canLock } from '@/features/settings/app-lock';
 import { disableDailyReminder, enableDailyReminder } from '@/features/settings/notifications.service';
-import { pickProfilePhoto, removeProfilePhoto } from '@/features/settings/profile-photo';
+import { PhotoError, pickProfilePhoto, removeProfilePhoto } from '@/features/settings/profile-photo';
 import { useSettings } from '@/features/settings/settings.store';
 import { SESSION_SIZES } from '@/features/study/session-size';
 import { useTheme } from '@/theme';
@@ -74,8 +74,16 @@ export default function SettingsScreen() {
     try {
       const uri = await pickProfilePhoto(settings.profilePhoto);
       if (uri) update('profilePhoto', uri);
-    } catch {
-      toast.show('Impossible d’ajouter cette photo. Essaie une autre image.', 'error');
+    } catch (error) {
+      const problem = error instanceof PhotoError ? error.problem : 'unreadable';
+      toast.show(
+        problem === 'format'
+          ? 'Ce format ne s’affiche pas. Choisis une photo JPG ou PNG.'
+          : problem === 'size'
+            ? 'Cette photo est trop lourde (plus de 15 Mo). Choisis-en une plus légère.'
+            : 'Impossible d’ajouter cette photo. Essaie une autre image.',
+        'error',
+      );
     }
   };
 
@@ -143,7 +151,7 @@ export default function SettingsScreen() {
       >
         <View style={[styles.avatar, { backgroundColor: colors.raised, borderColor: colors.ink }]}>
           {settings.profilePhoto ? (
-            <Image source={{ uri: settings.profilePhoto }} style={styles.photo} accessibilityIgnoresInvertColors />
+            <Image key={settings.profilePhoto} source={{ uri: settings.profilePhoto }} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
           ) : (
             <Camera size={22} color={colors.ink} />
           )}

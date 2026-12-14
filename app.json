@@ -25,7 +25,7 @@
         "expo-splash-screen",
         {
           "image": "./assets/brand/splash-ink.png",
-          "imageWidth": 150,
+          "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#E6E2D8"
         }
