@@ -75,6 +75,7 @@ export default function SettingsScreen() {
       const uri = await pickProfilePhoto(settings.profilePhoto);
       if (uri) update('profilePhoto', uri);
     } catch (error) {
+      if (__DEV__) console.warn('[photo] ajout refusé', error);
       const problem = error instanceof PhotoError ? error.problem : 'unreadable';
       toast.show(
         problem === 'format'

@@ -38,27 +38,32 @@ export async function pickProfilePhoto(previous: string | null): Promise<string 
   const asset = result.assets[0];
   if (!asset) return null;
   const extension = FORMATS[(asset.mimeType ?? '').toLowerCase()];
-  if (!extension) throw new PhotoError('format');
+  if (!extension) {
+    if (__DEV__) console.warn('[photo] format refusé', asset.mimeType, asset.uri);
+    throw new PhotoError('format');
+  }
   if (asset.size && asset.size > MAX_BYTES) throw new PhotoError('size');
-  const target = new File(Paths.document, `profile-${Date.now()}.${extension}`);
-  // Copie native : rien ne passe par la mémoire de l'app, même pour une grosse photo.
-  // L'ancienne API lit aussi les adresses content:// d'Android, que File refuse faute de droit de lecture.
+  let saved = new File(Paths.document, `profile-${Date.now()}.${extension}`).uri;
+  // Copie native dans le dossier de l'app : rien ne passe par la mémoire, même pour une grosse photo.
   try {
-    await copyAsync({ from: asset.uri, to: target.uri });
-    const info = await getInfoAsync(target.uri);
-    if (!info.exists || !info.size) throw new PhotoError('unreadable');
+    await copyAsync({ from: asset.uri, to: saved });
+    const info = await getInfoAsync(saved);
+    if (!info.exists || !info.size) throw new Error('copie vide');
   } catch (error) {
-    removeProfilePhoto(target.uri);
-    throw error instanceof PhotoError ? error : new PhotoError('unreadable');
+    // Expo Go peut refuser de lire le cache du sélecteur : on garde alors la copie du cache.
+    if (__DEV__) console.warn('[photo] copie impossible, on garde le fichier du sélecteur', asset.uri, error);
+    removeProfilePhoto(saved);
+    saved = asset.uri;
   }
   try {
-    await checkDisplays(target.uri);
+    await checkDisplays(saved);
   } catch (error) {
-    removeProfilePhoto(target.uri);
+    if (__DEV__) console.warn('[photo] image illisible', saved, error);
+    if (saved !== asset.uri) removeProfilePhoto(saved);
     throw error;
   }
-  removeProfilePhoto(previous);
-  return target.uri;
+  if (previous !== saved) removeProfilePhoto(previous);
+  return saved;
 }
 
 export function removeProfilePhoto(uri: string | null): void {
