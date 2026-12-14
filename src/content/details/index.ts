@@ -3,17 +3,20 @@ import type { Chapter, Course, ScrollCard } from '@/content/types';
 import { builtInCardId, chapterDocumentId } from '@/features/content/course.mapper';
 import type { CardDetail, CourseDetails } from './types';
 import { energieDetails } from './energie';
+import { academicDetails } from './academic';
 
 export type { CardDetail, CourseDetails, DetailText } from './types';
 
 /** Fiches détaillées par cours. Un cours sans fiche garde ses cartes simples. */
 export const DETAILS: Record<string, CourseDetails> = {
   energie: energieDetails,
+  academic: academicDetails,
 };
 
 /** Nom anglais des cours qui ont des fiches (le reste de l'app reste en français). */
 export const COURSE_NAME_EN: Record<string, string> = {
   energie: 'Energy systems',
+  academic: 'Academic reporting',
 };
 
 export type DetailEntry = { course: Course; chapter: Chapter; card: ScrollCard; detail: CardDetail };
