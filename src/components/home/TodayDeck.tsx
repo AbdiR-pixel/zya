@@ -14,7 +14,9 @@ import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
 import type { SubjectWithStats } from '@/types';
 
-const STAGE = 300;
+/** Hauteur de la pile, réservée aussi pendant le chargement de l'accueil. */
+export const DECK_HEIGHT = 300;
+const STAGE = DECK_HEIGHT;
 const CARD_W = 230;
 const CARD_H = 250;
 const RADIUS = 30;

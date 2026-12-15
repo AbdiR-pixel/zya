@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bloub } from '@/components/brand/Bloub';
 import { StreakWidget } from '@/components/home/StreakWidget';
-import { TodayDeck } from '@/components/home/TodayDeck';
+import { DECK_HEIGHT, TodayDeck } from '@/components/home/TodayDeck';
 import { BookOpen, Cards, CaretRight, CheckCircle, Fire, Target, Trophy, type Icon as AppIcon } from '@/components/icons';
 import { EmptyState, HardShadow, Screen, SectionHeader, SHADOW, Txt } from '@/components/kit';
 import { TAB_BAR_SPACE } from '@/components/kit/FloatingTabBar';
@@ -59,7 +59,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { subjects } = useSubjects();
+  const { subjects, state: subjectsState } = useSubjects();
   const { goalDone, streak, stats, level } = useProgress();
   const account = useAccount();
   const { settings } = useSettings();
@@ -137,7 +137,10 @@ export default function HomeScreen() {
           </HardShadow>
         </View>
 
-        {subjects.length === 0 ? (
+        {subjects.length === 0 && subjectsState !== 'success' && subjectsState !== 'error' ? (
+          // Pendant le premier chargement : la place de la pile, sans afficher « aucune matière » une fraction de seconde.
+          <View style={styles.deckSpace} />
+        ) : subjects.length === 0 ? (
           <EmptyState
             mascot
             mood="curious"
@@ -255,6 +258,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  deckSpace: { height: DECK_HEIGHT },
   root: { flex: 1 },
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
